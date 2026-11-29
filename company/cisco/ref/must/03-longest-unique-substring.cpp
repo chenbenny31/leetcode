@@ -54,4 +54,4 @@ int main() {
 // follow-up:
 // 1. C version -> int last[128] filled with -1; return start + len, not a str
 // 2. bytes > 127 -> the (unsigned char) cast keeps the idx in 0..255 (use 256 slots)
-// 3. at most k distinct -> company/cisco/ref/recommended/20-longest-subarray-k-distinct
+// 3. at most k distinct -> company/cisco/ref/recommended/23-longest-subarray-k-distinct

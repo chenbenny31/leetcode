@@ -130,3 +130,5 @@ main()
 # 3. sim is expensive -> k^2 calls; sim(a, b) = sim(b, a), so compute each pair once
 # 4. Jaccard on sets, repeats ignored -> len(set(a) & set(b)) / len(set(a) | set(b))
 # 5. Counter shortcut -> sum((cnt_a & cnt_b).values()) / sum((cnt_a | cnt_b).values())
+# 6. Jaccard on tokens (reported 2025-12) -> set(a.split()) and set(b.split()), same
+#    formula as 4; ask what two empty strs give (0 or 1)

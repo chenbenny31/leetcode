@@ -58,12 +58,13 @@ reported variants that need different code); `must/00` is his own round 1.
     drills of basics, 15 minutes each: fix the meaning with one tiny example, let the
     constraints pick the data structure, compare the way the statement allows, no
     special cases. `ref/` folders are capped at NeetCode level from now on (AGENTS.md).
-  - **Sat 11-28 · Moveworks in Python, every problem timed (15 min).** ✍
+  - **Sat 11-28 · Moveworks in Python, every problem timed (15 min).** Start each one out
+    loud with the three steps in `~/Code/interview/LESSONS.md` §2. ✍
     `moveworks/ref/must/07` reachability from a blank file (10 min) · ✍ `must/01` Hangman
     · ✍ `must/02` all 3 parts · ✍ `must/03` both parts. Evening: ✍ `cisco/ref/must/08`
     reachability in C++ (10 min) · ✍ `cisco/ref/must/01` easy set (20-minute sitting).
   - **Sun 11-29 · Moveworks rest, timed.** ✍ `must/04` citation + merge · ✍ `must/05` Word
-    Break · ✍ `must/06` LRU · 📖 `recommended/08`–`16`. Say the 30-second versions in
+    Break · ✍ `must/06` LRU · 📖 `recommended/08` guess the word, `09`–`17`. Say the 30-second versions in
     `~/Code/interview/cv/PROJECT_GRILL.md` out loud (§1–§5) and fill its §10 (Microsoft: one
     concrete pair of errors that became one candidate). Read the ★ items in
     `~/Code/interview/bagu/CORE.md` (20 min, Python part).
@@ -71,11 +72,12 @@ reported variants that need different code); `must/00` is his own round 1.
   - **Mon 11-30 · Moveworks interview.** Morning: re-type Hangman and reachability only;
     `PROJECT_GRILL.md` §0–§1 once.
     After it, Cisco: ✍ `cisco/ref/must/03` LC 3 returning the substring · ✍ `must/04`
-    register bits · ✍ `must/05` K-step bit flip · notes 3.6 (C pointers), 3.8
+    register bits · ✍ `must/05` K-step bit flip · ✍ `must/09` LC 88 with scattered slots,
+    once on paper · notes 3.6 (C pointers), 3.8
     (switching), 3.1 in `~/Code/interview/coding/cisco_moveworks_round_notes.md`.
   - **Tue 12-01 · Cisco interview.** Mon evening: `CORE.md` ★ items with the C++ part and the
     Cisco add-ons (30 min). Morning: ✍ `must/06` LC 287 · ✍ `must/07` LRU · ✍
-    `must/08` reachability · 📖 `recommended/09`–`13`.
+    `must/08` reachability · 📖 `recommended/10`–`16`.
   - **After 12-01.** `select/README.md` Tier 1, five files a day, 15 minutes each.
 - Cisco (2026-11-20, Software Engineer Embedded Systems II, live rounds, no OA) and
   Moveworks (2026-11-20, Software Engineer Graduate (AI/ML)): full problem lists and

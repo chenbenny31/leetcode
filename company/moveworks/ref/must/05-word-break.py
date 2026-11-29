@@ -71,7 +71,7 @@ def main():
 main()
 
 # follow-up:
-# 1. return all sentences (LC 140) -> ref/optional/25-word-break-ii
+# 1. return all sentences (LC 140) -> ref/optional/26-word-break-ii
 # 2. huge dict -> try only s[j:i] for j in [i - max word len, i)
 # 3. return one split -> keep cut[start] = the end that worked, follow it from 0
 # 4. decode ways (LC 91) -> dp[i] += dp[i - 1] if s[i - 1] != '0', += dp[i - 2] if 10..26

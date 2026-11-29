@@ -17,7 +17,7 @@ Tags = companies whose reports included the same LeetCode problem (historical; t
 - **Difficulty cap.** Core holds LeetCode Easy / Medium at NeetCode level: one standard pattern, typed in 15 minutes. Two files that are Hard by label stay because each is a 15-line heap pattern asked everywhere (LC 23, LC 295). Other Hard problems and company-specific ones live in `optional/` (nine core files moved there on 2026-11-27: LC 239, 224, 127, 1293, 778, 329, 698, 967 and pair-up-no-rematch).
 - **Size cap.** Tier 1 has at most 30 files and core at most 90. To add one, move a colder one to `optional/`. A new core file needs a real interview or two reports behind it.
 - **Company-neutral order.** Company weights (for example `STUDY_ORDER.md` Part A for Google) only reorder Tier 2 for that company's rounds.
-- **In the round.** Settle the semantics with one minimal example, then code. When a test fails, print got and want before changing the solution.
+- **In the round.** Three steps before coding: repeat the problem back, settle the output with one minimal example, state the approach in one sentence. When a test fails, print got and want before changing the solution. Full notes: `~/Code/interview/LESSONS.md`. Say the three steps out loud on every Tier 1 drill.
 
 ### Tier 1 (doing order)
 
