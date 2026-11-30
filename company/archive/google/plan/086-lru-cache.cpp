@@ -1,5 +1,5 @@
 // 086 · LRU Cache — LC 146
-// Mother: select/14-design/01-lru-cache.cpp
+// Mother: select/cpp/14-design/01-lru-cache.cpp
 // get(key) returns the value or -1; put(key, value) inserts or updates
 // over capacity -> evict the least recently used key; both O(1) average
 // reported: LC 146 ×3, resize at runtime, LRU ×3 (1p3a)

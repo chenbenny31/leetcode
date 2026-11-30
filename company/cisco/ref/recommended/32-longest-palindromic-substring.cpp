@@ -1,5 +1,5 @@
 // 32 · Cisco full-time OA
-// copy of `select/optional/13-dp/09-longest-palindromic-substring.cpp`
+// copy of `select/cpp/optional/13-dp/09-longest-palindromic-substring.cpp`
 // LC 5 Longest Palindromic Substring (Medium). Pattern: expand around center.
 // Return the longest substring of s that reads the same both ways (any one if tied).
 

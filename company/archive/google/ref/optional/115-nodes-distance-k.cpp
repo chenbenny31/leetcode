@@ -1,5 +1,5 @@
 // 115 · All Nodes Distance K in Binary Tree — LC 863
-// Mother: select/optional/07-trees/08-nodes-distance-k.cpp
+// Mother: select/cpp/optional/07-trees/08-nodes-distance-k.cpp
 // return values of all nodes at distance k from target node, any order
 //
 // clarify:

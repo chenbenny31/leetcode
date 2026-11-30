@@ -1,5 +1,5 @@
 // 34 · ThousandEyes phone 2026-05
-// copy of `select/optional/14-design/08-lfu-cache.cpp`
+// copy of `select/cpp/optional/14-design/08-lfu-cache.cpp`
 // LC 460 LFU Cache (Hard). Pattern: list per frequency + minFreq.
 // get(key) returns the value or -1; put(key, value) inserts or updates. When full,
 // evict the least frequently used key, ties -> least recently used. get and put both

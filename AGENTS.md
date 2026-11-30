@@ -1,6 +1,6 @@
 # Notes for AI assistants
 
-C++17 LeetCode / interview prep repo. Read these before helping:
+LeetCode / interview prep repo, Python by default (2026-11-30). Read these before helping:
 
 1. `STUDY_ORDER.md`, section **Now**: the next interview, the current plan (`company/google/plan/`:
    copies of the solutions numbered 001… in doing order, table in its README) and the progress log. When the user says what they
@@ -10,10 +10,11 @@ C++17 LeetCode / interview prep repo. Read these before helping:
 2. `select/README.md`: the main problem bank — one mother problem per file in 16 topic
    folders, comments as terse one-line notes (`// clarify:` one point per line,
    `// core idea:` one line, `// T: .., S: ..`, follow-ups as one-line ideas, no code for
-   variants) and harder ones in `select/optional/`. Its **How to use** section sets the
+   variants) and harder ones in `select/cpp/optional/`. C++ files are under `select/cpp/`,
+   Python files under `select/py/` with the same relative paths. Its **How to use** section sets the
    company-neutral order: Tier 1 (30 files, typed cold), Tier 2 (rest of core, read).
 3. `company/<company>/README.md`: that company's session workflow, code conventions and tier
-   tables (current companies: `cisco`, `moveworks`; finished ones are under
+   tables (current companies: `cisco`, `moveworks`, `ironsite`; finished ones are under
    `company/archive/`: `google`, `cloudflare`, `scientech`).
 4. `README.md`: the older 300-problem bank in `topic/` (reference only).
 
@@ -49,10 +50,16 @@ Rules that hold across the repo:
 - Comment wording: write short words in full (`with`, `without`, never `w/`, `w/o`);
   abbreviate long common words (`num`, `str`, `init`, `idx`, `len`, `prev`, `cur`,
   `max`, `min`). Problem titles keep their official wording.
-- "check" = compile with `g++ -std=c++17 -Wall -Wextra`, run the file's own tests, and report
-  only errors.
-- Exception: `company/moveworks/ref/` is Python (`NN-slug.py`, python-interview-style
-  skill); he codes Moveworks rounds in Python. There "check" = `python3 file.py`.
+- Language (2026-11-30 request): Python by default, written in the python-interview-style
+  skill. C++ (cpp-live-interview-style skill) only for a problem that needs it: a C++ or
+  quant role that tests the language (smart pointers, RAII, a class), or C-style questions
+  (pointers, bit registers, `malloc` / `free`). Existing C++ files stay; new solutions are
+  Python. In `select/` the two languages live in `cpp/` and `py/` with the same paths.
+- "check" = run the file's own tests and report only errors: `python3 file.py`, or for C++
+  `g++ -std=c++17 -Wall -Wextra` and run.
+- `company/moveworks/ref/` (2026-11-30): Python only; it holds only problems reported from
+  Moveworks or ServiceNow interviews (no OA problems), all in `must/`, whatever their
+  difficulty.
 - `company/cisco/ref/`, `company/archive/scientech/ref/` and `company/moveworks/ref/` are numbered
   in priority order (01 first, across the tier folders) instead of stable ids: `must/` =
   type it cold once, then `recommended/` and `optional/` by importance; renumber when the
@@ -67,8 +74,13 @@ Rules that hold across the repo:
   time on timed drills of basics instead.
 - `select/` follows the same cap (2026-11-27 request: lower intensity, company-neutral,
   bounded). Core holds LeetCode Easy / Medium only (LC 23 and LC 295 are the two
-  exceptions); Hard and company-specific problems go in `select/optional/` and keep their
+  exceptions); Hard and company-specific problems go in `select/cpp/optional/` and keep their
   number. Tier 1 has at most 30 files and core at most 90: to add one, move a colder one to
   `optional/`. When a file moves between core and `optional/`, update `select/README.md`
   and every `select/...` path that names it.
+- Tests in company `ref/` files (2026-11-29 request, replaces the old 2–4 case habit):
+  no cap on the count. Cover every case the `clarify:` list and the code's branches
+  name, each with the smallest input that shows it (`test("dup", ["a", "a"], ["", ""])`).
+  Only the base version (part 1) gets tests; later parts and follow-ups are code only.
+  Done for `moveworks/ref/must/`; apply to other files when they are touched.
 - Commit only when asked.

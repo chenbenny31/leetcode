@@ -1,5 +1,5 @@
 // 10 · Cisco guides: ring buffer
-// copy of `select/14-design/02-circular-queue.cpp`
+// copy of `select/cpp/14-design/02-circular-queue.cpp`
 // LC 622 Design Circular Queue (Medium) — ring buffer, head + count
 // fixed capacity k; enQueue / deQueue return false when full / empty
 // Front / Rear return -1 when empty; isEmpty, isFull

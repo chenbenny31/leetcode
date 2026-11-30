@@ -1,5 +1,5 @@
 // 090 · Pow(x, n) (Fast Power) — LC 50, 1922
-// Mother: select/16-bit-math-matrix/04-bit-ops.cpp
+// Mother: select/cpp/16-bit-math-matrix/04-bit-ops.cpp
 // return x^n for a double x and any int n
 // reported: pow(x, n), count good numbers
 //

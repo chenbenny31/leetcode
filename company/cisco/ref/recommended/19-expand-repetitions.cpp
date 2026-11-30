@@ -1,5 +1,5 @@
 // 19 · Expand Nested Repetitions (Cisco OA, Medium) — stack saved at '('
-// Mother: select/05-stack/05-decode-str.cpp (LC 394, where the count comes first)
+// Mother: select/cpp/05-stack/05-decode-str.cpp (LC 394, where the count comes first)
 // "(ab){3}(cd){2}" -> "abababcdcd"; groups nest: "(a(b){2}){2}" -> "abbabb"
 //
 // clarify:
@@ -70,7 +70,7 @@ int main() {
 }
 
 // follow-up:
-// 1. count first, "3[ab]" (LC 394) -> push the count too, select/05-stack/05
+// 1. count first, "3[ab]" (LC 394) -> push the count too, select/cpp/05-stack/05
 // 2. recursive -> dfs(v, parent) adds child time + 2 for children with apples below
 // 3. only the output len -> same stack with lens (long long) instead of strs
 // 4. k-th char without building (LC 880) -> compute lens, walk back with k %= group len

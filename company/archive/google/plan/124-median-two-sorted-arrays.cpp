@@ -1,5 +1,5 @@
 // 124 · Median of Two Sorted Arrays — LC 4
-// Mother: select/optional/04-binary-search/06-median-two-sorted-arrays.cpp
+// Mother: select/cpp/optional/04-binary-search/06-median-two-sorted-arrays.cpp
 // median of two sorted arrays as a double; even total -> mean of middle two
 // reported: LC tag #3; 1p3a x2
 //

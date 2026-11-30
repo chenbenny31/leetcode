@@ -1,5 +1,5 @@
 // 125 · Longest Palindromic Substring — LC 5
-// Mother: select/optional/13-dp/09-longest-palindromic-substring.cpp
+// Mother: select/cpp/optional/13-dp/09-longest-palindromic-substring.cpp
 // longest substring of s that reads the same both ways; any one if tied
 // reported: LC tag #7
 //

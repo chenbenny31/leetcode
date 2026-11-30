@@ -1,5 +1,5 @@
 // 113 · Subsets — LC 78, 90, 22
-// Mother: select/12-backtracking/01-subsets.cpp
+// Mother: select/cpp/12-backtracking/01-subsets.cpp
 // return all subsets (the power set) of nums; values are distinct
 // reported: LC 22, LC 90, subsequences are words, subsets with / without dups ×2
 //

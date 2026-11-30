@@ -88,7 +88,7 @@ int main() {
 }
 
 // follow-up:
-// 1. plain binary tree, not a BST (LC 1740) -> LCA by post-order (select/07-trees/02-lca)
+// 1. plain binary tree, not a BST (LC 1740) -> LCA by post-order (select/cpp/07-trees/02-lca)
 // 2. deep chain (sorted input, n ~ 1e5) -> iterative insert to avoid stack overflow
 // 3. many queries -> store depth + parent per node, lift the deeper one first
 // 4. only the LCA (LC 235) -> the same split walk, return lca

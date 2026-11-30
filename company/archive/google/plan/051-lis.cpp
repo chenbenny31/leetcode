@@ -1,5 +1,5 @@
 // 051 · Longest Increasing Subsequence — LC 300, 354, 1048
-// Mother: select/13-dp/03-longest-increasing-subsequence.cpp
+// Mother: select/cpp/13-dp/03-longest-increasing-subsequence.cpp
 // return len of the longest strictly increasing subsequence of nums
 // reported: envelopes ×3, longest string chain
 //

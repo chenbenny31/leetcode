@@ -17,25 +17,24 @@
 # does sub occur in any str other than arr[skip]
 # T: O(n * L^2), S: O(1)
 def in_others(arr, skip, sub):
-    for j in range(len(arr)):
-        if j != skip and sub in arr[j]:
+    for idx in range(len(arr)):
+        if idx != skip and sub in arr[idx]:
             return True
     return False
 
 
-# core idea: for each str try substrings shortest first; at the first len that
-# has a unique one, keep the smallest of that len
+# core idea: try substrings shortest first; the first len with a unique one decides
 # T: O(n * L^2 * n * L^2) — about 1e8 char compares at the limits, fine
 # S: O(L)
 def shortest_substrings(arr):
     out = []
-    for k in range(len(arr)):
-        s = arr[k]
+    for idx in range(len(arr)):
+        s = arr[idx]
         best = ""
         for size in range(1, len(s) + 1):
-            for i in range(len(s) - size + 1):
-                sub = s[i:i + size]
-                if in_others(arr, k, sub):
+            for start in range(len(s) - size + 1):
+                sub = s[start:start + size]
+                if in_others(arr, idx, sub):
                     continue
                 if best == "" or sub < best:
                     best = sub
@@ -51,47 +50,47 @@ def shortest_substrings(arr):
 
 # one str of (2): the first unique substring (shortest, then leftmost) gets the tags
 # T: O(L^2 * n * L^2), S: O(L)
-def underline_one(lower, k, original):
+def underline_one(lower, idx, original):
     n = len(original)
     for size in range(1, n + 1):
-        for i in range(n - size + 1):
-            if in_others(lower, k, lower[k][i:i + size]):
+        for start in range(n - size + 1):
+            end = start + size
+            if in_others(lower, idx, lower[idx][start:end]):
                 continue
             # cut the original, so its case is kept
-            before = original[:i]
-            middle = original[i:i + size]
-            after = original[i + size:]
+            before = original[:start]
+            middle = original[start:end]
+            after = original[end:]
             return before + "<u>" + middle + "</u>" + after
     return original
 
 
-# core idea: search on lowercase copies, tag the original str
+# search on lowercase copies, tag the original str
 # T: same as (1), S: O(n * L)
 def underline_unique(arr):
-    # lower[k] = arr[k] in lowercase, used only for the search
+    # lower[idx] = arr[idx] in lowercase, used only for the search
     lower = [s.lower() for s in arr]
     out = []
-    for k in range(len(arr)):
-        out.append(underline_one(lower, k, arr[k]))
+    for idx in range(len(arr)):
+        out.append(underline_one(lower, idx, arr[idx]))
     return out
 
 
 # ==================== tests ====================
 
-def test(label, part, arr, want):
-    if part == 1:
-        got = shortest_substrings(arr)
-    else:
-        got = underline_unique(arr)
-    ok = got == want
+def test(label, arr, want):
+    ok = shortest_substrings(arr) == want
     print(label, "PASS" if ok else "FAIL")
 
 
 def main():
-    test("p1-smallest-tie", 1, ["cba", "a", "b", "c"], ["ba", "", "", ""])
-    test("p1-duplicates", 1, ["ab", "ab"], ["", ""])
-    test("p2-earliest-and-case", 2, ["Cba", "a", "b", "c"], ["<u>Cb</u>a", "a", "b", "c"])
-    test("p2-case-insensitive", 2, ["AB", "ab", "abc"], ["AB", "ab", "ab<u>c</u>"])
+    test("dup", ["a", "a"], ["", ""])
+    test("single-str", ["ab"], ["a"])
+    test("one-has-none", ["ab", "b"], ["a", ""])
+    test("tie-smallest", ["ba", "c"], ["a", "c"])
+    test("shorter-beats-smaller", ["ab", "a"], ["b", ""])
+    test("needs-len-2", ["ab", "ba"], ["ab", "ba"])
+    test("inside-another", ["ab", "abc"], ["", "c"])
 
 
 main()

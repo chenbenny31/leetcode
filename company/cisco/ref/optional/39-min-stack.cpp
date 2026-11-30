@@ -1,5 +1,5 @@
 // 39 · Cisco guides
-// copy of `select/05-stack/09-min-stack.cpp`
+// copy of `select/cpp/05-stack/09-min-stack.cpp`
 // LC 155 Min Stack (Medium) — stack of (value, min so far) pairs
 // stack with push, pop, top, getMin (smallest stored), each O(1)
 //

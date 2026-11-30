@@ -1,5 +1,5 @@
 // 009 · Longest Substring Without Repeating Chars (Sliding Window) — LC 3, 340, 904, 992
-// Mother: select/03-sliding-window/01-longest-substring-no-repeat.cpp
+// Mother: select/cpp/03-sliding-window/01-longest-substring-no-repeat.cpp
 // (1) LC 3: len of longest substring of s with no repeated char
 // (2) shortest subarray of ints with >= k distinct values; -1 if none
 //

@@ -29,7 +29,7 @@ add others (no per-problem notes).
 ## What we know about the interview
 
 - NG SWE. Round 1 (2026-11-12, his own): isPrime → right-truncatable "super" prime check →
-  print all up to n (see `select/16-bit-math-matrix/08-count-primes.cpp` and
+  print all up to n (see `select/cpp/16-bit-math-matrix/08-count-primes.cpp` and
   `09-numbers-same-consecutive-differences.cpp`). Problems come from interview reports he collected (three batches pasted on
   2026-11-11, the FastPrep list with sighting counts, and earlier ones); tiers are a prep
   judgment. The top FastPrep counts: car rental assignment ×14 (meeting rooms II), min chairs
@@ -154,40 +154,40 @@ line 2. `00` is his own round 1. The `prep/` column names his file(s) (— = not
 |---|---|---|---|---|
 | 00 | `00-round1-super-primes.cpp` | his round 1, 2026-11-12 | isPrime → super (right-truncatable) prime → all of them up to n: √n trial division, sieve + dp[i / 10], grow from 2 / 3 / 5 / 7 by digits | done in the interview |
 | | **Graphs: BFS, topological sort, union-find** | | | |
-| 01 | `01-number-of-islands.cpp` | LC 200, 305, 1254, 695, 419 | number of islands family: count, add land (union-find), enclosed, max area, battleships → `select/08-graphs/01-number-of-islands.cpp` | `num-islands.cpp` |
-| 02 | `02-multi-source-bfs.cpp` | LC 994, 286, 1091 | multi-source BFS: rotting oranges, walls and gates, shortest path in a binary matrix → `select/08-graphs/03-rotting-oranges.cpp` | — |
+| 01 | `01-number-of-islands.cpp` | LC 200, 305, 1254, 695, 419 | number of islands family: count, add land (union-find), enclosed, max area, battleships → `select/cpp/08-graphs/01-number-of-islands.cpp` | `num-islands.cpp` |
+| 02 | `02-multi-source-bfs.cpp` | LC 994, 286, 1091 | multi-source BFS: rotting oranges, walls and gates, shortest path in a binary matrix → `select/cpp/08-graphs/03-rotting-oranges.cpp` | — |
 | 03 | `03-server-bfs-series.cpp` | phone ×4 | BFS distance, reachability avoiding failed servers, all distances, failure radius | — |
-| 04 | `04-topological-sort.cpp` | LC 207, 210, 2115, 444 | topological sort: course schedule, order, recipes, unique reconstruction → `select/08-graphs/02-course-schedule.cpp` | — |
-| 05 | `05-union-find.cpp` | LC 547, 721, 1101, 1319 | union-find: provinces, accounts merge, cables (earliest all friends → 06) → `select/08-graphs/07-accounts-merge.cpp` | — |
+| 04 | `04-topological-sort.cpp` | LC 207, 210, 2115, 444 | topological sort: course schedule, order, recipes, unique reconstruction → `select/cpp/08-graphs/02-course-schedule.cpp` | — |
+| 05 | `05-union-find.cpp` | LC 547, 721, 1101, 1319 | union-find: provinces, accounts merge, cables (earliest all friends → 06) → `select/cpp/08-graphs/07-accounts-merge.cpp` | — |
 | 06 | `06-friend-graph-timeline.cpp` | 1p3a ×6 (LC 1101; Q4 list ×3, onsite ×3) | friend logs: earliest time all connected (union-find); + every pair within k hops (binary search on the log prefix, BFS from each person); max hops and unfriend (run time backwards) as ideas | — |
 | 07 | `07-grid-shortest-path-one-break.cpp` | phone, onsite ×3 | multi-source BFS left→right column with path; maze BFS; one wall break = state BFS | — |
 | | **Scheduling: intervals + heaps** | | | |
-| 08 | `08-meeting-rooms-ii.cpp` | LC 253, 1942, 2406 | meeting rooms II family: min rooms, car rental assignment, smallest chair → `select/11-intervals-greedy/02-meeting-rooms-ii.cpp` | — |
+| 08 | `08-meeting-rooms-ii.cpp` | LC 253, 1942, 2406 | meeting rooms II family: min rooms, car rental assignment, smallest chair → `select/cpp/11-intervals-greedy/02-meeting-rooms-ii.cpp` | — |
 | 09 | `09-meeting-rooms-iii.cpp` | onsite ×6, CPU tasks L4 ×2 | LC 2402 (free-room heap + busy heap), CPU tasks with k CPUs, min cars for orders | — |
 | 10 | `10-roster-merge-shifts.cpp` | onsite ×3 (L3, L4, PhD NG) | merge shift roster into [start, end, names] rows incl. gaps (cut points; sweep) | — |
 | 11 | `11-restaurant-waitlist.cpp` | FastPrep ×8 | join / leave / seat earliest party that fits: list scan; buckets by size of (order, id) sets; exact-size tables | — |
 | | **Heap / top-k** | | | |
-| 12 | `12-top-k-frequent.cpp` | LC 347, 692 | top-k frequent (count map + heap / bucket) → `select/10-heap/02-top-k-frequent.cpp` | — |
+| 12 | `12-top-k-frequent.cpp` | LC 347, 692 | top-k frequent (count map + heap / bucket) → `select/cpp/10-heap/02-top-k-frequent.cpp` | — |
 | 13 | `13-ad-service.cpp` | interview report | AdService: highest score, no repeat in a row, score −1 (scan; max-heap) | — |
 | | **Binary search** | | | |
-| 14 | `14-binary-search-bounds.cpp` | LC 34, 35, 69, 278 | binary search bounds: first / last position, insert position, sqrt, first bad version → `select/04-binary-search/01-first-last-position.cpp` | — |
-| 15 | `15-binary-search-on-answer.cpp` | LC 875, 1011, 1891 | binary search on the answer: koko, ship capacity, cutting ribbons → `select/04-binary-search/04-koko-bananas.cpp` | — |
+| 14 | `14-binary-search-bounds.cpp` | LC 34, 35, 69, 278 | binary search bounds: first / last position, insert position, sqrt, first bad version → `select/cpp/04-binary-search/01-first-last-position.cpp` | — |
+| 15 | `15-binary-search-on-answer.cpp` | LC 875, 1011, 1891 | binary search on the answer: koko, ship capacity, cutting ribbons → `select/cpp/04-binary-search/04-koko-bananas.cpp` | — |
 | 16 | `16-random-pick-weight.cpp` | LC tag #48, FastPrep ×3 | LC 528: prefix sums + upper_bound on a draw in [0, total); recorded-draws variant | — |
 | | **Hash + prefix sums, sliding window** | | | |
-| 17 | `17-prefix-sum-hash.cpp` | LC 560, 523, 974, 1590, 325, 525, 1109 | prefix sum + hash map family → `select/01-arrays-hashing/02-subarray-sum-k.cpp` | — |
+| 17 | `17-prefix-sum-hash.cpp` | LC 560, 523, 974, 1590, 325, 525, 1109 | prefix sum + hash map family → `select/cpp/01-arrays-hashing/02-subarray-sum-k.cpp` | — |
 | 18 | `18-max-subarray-equal-endpoints.cpp` | onsite, FastPrep ×6, LC tag #94 | max sum of a[i..j] with a[i] == a[j]: prefix sums + hash map of best start per value; LC 3026 (\|a[i] − a[j]\| == k) | — |
 | 19 | `19-max-ends-score.cpp` | interview report | max of first + last − middle over subarrays (Kadane variant) | `max-end-score.cpp` |
-| 20 | `20-sliding-window-distinct.cpp` | LC 3, 340, 904, 992 | variable window + counts: no repeat, at most k distinct, exactly k distinct → `select/03-sliding-window/01-longest-substring-no-repeat.cpp` | — |
+| 20 | `20-sliding-window-distinct.cpp` | LC 3, 340, 904, 992 | variable window + counts: no repeat, at most k distinct, exactly k distinct → `select/cpp/03-sliding-window/01-longest-substring-no-repeat.cpp` | — |
 | 21 | `21-range-duplicate-check.cpp` | 1p3a Q4 ×3, L4 onsite | are nums[l..r] all distinct, O(1) per query: next-same-value index + suffix min | — |
 | | **Stack and parsing** | | | |
-| 22 | `22-calculator.cpp` | LC 227, 772, 150 | calculator II / III, RPN evaluation → `select/05-stack/02-basic-calculator-ii.cpp` | — |
+| 22 | `22-calculator.cpp` | LC 227, 772, 150 | calculator II / III, RPN evaluation → `select/cpp/05-stack/02-basic-calculator-ii.cpp` | — |
 | 23 | `23-nested-function-eval.cpp` | onsite ×2, LC tag #73 (LC 3749) | evaluate add(1, mul(2, sub(5, 3))): recursive descent with a shared index | — |
-| 24 | `24-decode-string.cpp` | LC 394, 339 | decode string, nested list weight sum from a raw string → `select/05-stack/05-decode-string.cpp` | — |
-| 25 | `25-monotonic-stack.cpp` | LC 739, 496, 503, 1944 | monotonic stack: next greater, daily temperatures, visible people → `select/05-stack/03-daily-temperatures.cpp` | — |
+| 24 | `24-decode-string.cpp` | LC 394, 339 | decode string, nested list weight sum from a raw string → `select/cpp/05-stack/05-decode-string.cpp` | — |
+| 25 | `25-monotonic-stack.cpp` | LC 739, 496, 503, 1944 | monotonic stack: next greater, daily temperatures, visible people → `select/cpp/05-stack/03-daily-temperatures.cpp` | — |
 | 26 | `26-string-substitution.cpp` | 1p3a ×3 (Q4 list ×2, L4 phone, L4 onsite), L5 onsite | replace %KEY% from a dict; follow-up nested values + cycle check (DFS); agree on literal % and `%%X%%` first | — |
 | 27 | `27-url-router.cpp` | 1p3a ×3 (Q4 list ×2, L4 onsite R2) | register `/users/{id}` patterns: trie over segments with a wildcard child, DFS literal first | — |
 | | **Trees** | | | |
-| 28 | `28-level-order.cpp` | LC 102, 199 | level order, right side view → `select/07-trees/01-level-order.cpp` | — |
+| 28 | `28-level-order.cpp` | LC 102, 199 | level order, right side view → `select/cpp/07-trees/01-level-order.cpp` | — |
 | 29 | `29-validate-tree.cpp` | onsite ×3 | tree from a parent array; undirected edges form a binary tree, pick the root | — |
 | 30 | `30-file-system-size.cpp` | phone, onsite ×2 | directory size by DFS; cached sizes updated along parent pointers | — |
 | 31 | `31-merge-trees-by-name.cpp` | FastPrep ×3, 1p3a ×3 (Q4 list ×2, L4 onsite) | merge two ordered trees: same-name children merge recursively, others copied in order | — |
@@ -209,15 +209,15 @@ line 2. `00` is his own round 1. The `prep/` column names his file(s) (— = not
 
 | # | `ref/` file | Source | Problem | `prep/` |
 |---|---|---|---|---|
-| 36 | `36-group-anagrams.cpp` | LC 49, 249, 242 | group anagrams / shifted strings → `select/01-arrays-hashing/03-group-anagrams.cpp` | — |
-| 37 | `37-dijkstra.cpp` | LC 743, 1514, 3970, 1368 | Dijkstra: network delay, max probability, labels with run limit, 0-1 BFS → `select/09-advanced-graphs/01-network-delay.cpp` | — |
-| 38 | `38-minimax-path.cpp` | LC 778, 1631 | minimax path: swim in rising water, min effort path → `select/optional/09-advanced-graphs/04-swim-rising-water.cpp` | — |
+| 36 | `36-group-anagrams.cpp` | LC 49, 249, 242 | group anagrams / shifted strings → `select/cpp/01-arrays-hashing/03-group-anagrams.cpp` | — |
+| 37 | `37-dijkstra.cpp` | LC 743, 1514, 3970, 1368 | Dijkstra: network delay, max probability, labels with run limit, 0-1 BFS → `select/cpp/09-advanced-graphs/01-network-delay.cpp` | — |
+| 38 | `38-minimax-path.cpp` | LC 778, 1631 | minimax path: swim in rising water, min effort path → `select/cpp/optional/09-advanced-graphs/04-swim-rising-water.cpp` | — |
 | 39 | `39-safest-path-grid.cpp` | LC tag #64, phone | LC 2812: multi-source BFS distances, then maximin Dijkstra; binary search + BFS | — |
 | 40 | `40-people-with-secret.cpp` | phone | LC 2092: union-find per timestamp group, reset people not linked to 0 | — |
 | 41 | `41-two-travelers-shared-route.cpp` | FastPrep ×3 | LC 2203 style: BFS from a, b and dest, min over meeting city of the three distances | — |
 | 42 | `42-logger-dedup.cpp` | FastPrep ×4 + ×3 | out-of-order rate limiter (map → set of printed times, check neighbors); drop messages with a copy within the window (two passes; streaming queue) | — |
-| 43 | `43-merge-intervals.cpp` | LC 56, 57, 759, 1229 | merge / insert intervals, employee free time, meeting scheduler → `select/11-intervals-greedy/01-merge-intervals.cpp` | — |
-| 44 | `44-median-stream.cpp` | LC 295, 480 | median of a stream, sliding window median → `select/10-heap/04-median-stream.cpp` | — |
+| 43 | `43-merge-intervals.cpp` | LC 56, 57, 759, 1229 | merge / insert intervals, employee free time, meeting scheduler → `select/cpp/11-intervals-greedy/01-merge-intervals.cpp` | — |
+| 44 | `44-median-stream.cpp` | LC 295, 480 | median of a stream, sliding window median → `select/cpp/10-heap/04-median-stream.cpp` | — |
 | 45 | `45-sliding-window-trimmed-average.cpp` | FastPrep ×3 + ×2 | window average without the k largest: two multisets + running sum; trim both ends | — |
 | 46 | `46-interval-membership.cpp` | phone, LC tag #99 | disjoint intervals, is x covered: scan; map start → end + upper_bound; Range Module (LC 715) | — |
 | 47 | `47-count-wrapped-lines.cpp` | FastPrep ×4 + ×2 | greedy word wrap line count; two columns: try every left width, min of max heights | — |
@@ -231,13 +231,13 @@ line 2. `00` is his own round 1. The `prep/` column names his file(s) (— = not
 | 55 | `55-sum-of-distances-in-tree.cpp` | LC 834, NG onsite ×2 | sum of distances in a tree by rerooting; weighted edges (the reported version) | — |
 | 56 | `56-nth-license-plate.cpp` | NG onsite ×2 | n-th plate of 00000 … 99999, 0000A … ZZZZZ: skip whole blocks, then mixed radix (format assumed from older reports) | — |
 | 57 | `57-subtree-pair-sum-product.cpp` | intern phone | count nodes where every (left-subtree value, right-subtree value) pair has sum ≤ node ≤ product: post-order (min, max), 4 corner products (comparison assumed) | — |
-| 58 | `58-lca.cpp` | LC 236, 1676, 1110 | LCA: two nodes, k nodes, delete nodes into a forest → `select/07-trees/02-lca.cpp` | — |
-| 59 | `59-bst-ops.cpp` | LC 98, 701, 450 | BST validate / insert / delete → `select/07-trees/03-validate-bst.cpp` | — |
-| 60 | `60-two-sum.cpp` | LC 1, 217, 219 | two sum, contains duplicate I / II → `select/01-arrays-hashing/01-two-sum.cpp` | — |
-| 61 | `61-three-sum.cpp` | LC 15, 259 | 3Sum, 3Sum smaller → `select/02-two-pointers/01-three-sum.cpp` | — |
-| 62 | `62-kadane-stock.cpp` | LC 121, 53, 1911 | stock I, Kadane, max alternating sum → `select/13-dp/11-best-time-stock.cpp` | — |
-| 63 | `63-lis.cpp` | LC 300, 354, 1048 | LIS, Russian doll envelopes, string chain → `select/13-dp/03-longest-increasing-subsequence.cpp` | — |
-| 64 | `64-word-break.cpp` | LC 139, 91 | word break, decode ways → `select/13-dp/06-word-break.cpp` | — |
+| 58 | `58-lca.cpp` | LC 236, 1676, 1110 | LCA: two nodes, k nodes, delete nodes into a forest → `select/cpp/07-trees/02-lca.cpp` | — |
+| 59 | `59-bst-ops.cpp` | LC 98, 701, 450 | BST validate / insert / delete → `select/cpp/07-trees/03-validate-bst.cpp` | — |
+| 60 | `60-two-sum.cpp` | LC 1, 217, 219 | two sum, contains duplicate I / II → `select/cpp/01-arrays-hashing/01-two-sum.cpp` | — |
+| 61 | `61-three-sum.cpp` | LC 15, 259 | 3Sum, 3Sum smaller → `select/cpp/02-two-pointers/01-three-sum.cpp` | — |
+| 62 | `62-kadane-stock.cpp` | LC 121, 53, 1911 | stock I, Kadane, max alternating sum → `select/cpp/13-dp/11-best-time-stock.cpp` | — |
+| 63 | `63-lis.cpp` | LC 300, 354, 1048 | LIS, Russian doll envelopes, string chain → `select/cpp/13-dp/03-longest-increasing-subsequence.cpp` | — |
+| 64 | `64-word-break.cpp` | LC 139, 91 | word break, decode ways → `select/cpp/13-dp/06-word-break.cpp` | — |
 | 65 | `65-horizontal-bisect-squares.cpp` | FastPrep ×3 | LC 3453: binary search on y over doubles; exact sweep over sorted edges | — |
 | 66 | `66-connected-crop-garden.cpp` | FastPrep ×3 | k crops as connected regions: fill along the snake order; stacked squares follow-up | — |
 | 67 | `67-belt-packer-triples.cpp` | onsite ×3 | stream of sizes, remove three with max − min < threshold: multiset, check neighbor windows | — |
@@ -247,13 +247,13 @@ line 2. `00` is his own round 1. The `prep/` column names his file(s) (— = not
 | 71 | `71-directed-reachability-queries.cpp` | FastPrep ×3 | BFS per query; precompute reach[u][v] by BFS from every node; SCC condensation note | — |
 | 72 | `72-count-zero-request-servers.cpp` | LC tag #22 | LC 2747: sort logs and queries, slide a time window with a server count map | — |
 | 73 | `73-longest-duplicate-substring.cpp` | FastPrep ×3 | LC 1044: binary search on length + Rabin-Karp, verify hash hits with compare | — |
-| 74 | `74-house-robber.cpp` | LC 198, 213, 70 | house robber I / II, climbing stairs → `select/13-dp/01-house-robber.cpp` | — |
-| 75 | `75-coin-change.cpp` | LC 322 | coin change → `select/13-dp/02-coin-change.cpp` | — |
-| 76 | `76-subsets.cpp` | LC 78, 90, 22 | subsets I / II, generate parentheses → `select/12-backtracking/01-subsets.cpp` | — |
-| 77 | `77-permutations.cpp` | LC 46, 47 | permutations I / II → `select/12-backtracking/02-permutations.cpp` | — |
-| 78 | `78-combination-sum.cpp` | LC 39 | combination sum → `select/12-backtracking/03-combination-sum.cpp` | — |
-| 79 | `79-word-search.cpp` | LC 79 | word search → `select/12-backtracking/04-word-search.cpp` | — |
-| 80 | `80-lcs.cpp` | LC 1143 | longest common subsequence → `select/13-dp/04-longest-common-subsequence.cpp` | — |
+| 74 | `74-house-robber.cpp` | LC 198, 213, 70 | house robber I / II, climbing stairs → `select/cpp/13-dp/01-house-robber.cpp` | — |
+| 75 | `75-coin-change.cpp` | LC 322 | coin change → `select/cpp/13-dp/02-coin-change.cpp` | — |
+| 76 | `76-subsets.cpp` | LC 78, 90, 22 | subsets I / II, generate parentheses → `select/cpp/12-backtracking/01-subsets.cpp` | — |
+| 77 | `77-permutations.cpp` | LC 46, 47 | permutations I / II → `select/cpp/12-backtracking/02-permutations.cpp` | — |
+| 78 | `78-combination-sum.cpp` | LC 39 | combination sum → `select/cpp/12-backtracking/03-combination-sum.cpp` | — |
+| 79 | `79-word-search.cpp` | LC 79 | word search → `select/cpp/12-backtracking/04-word-search.cpp` | — |
+| 80 | `80-lcs.cpp` | LC 1143 | longest common subsequence → `select/cpp/13-dp/04-longest-common-subsequence.cpp` | — |
 | 81 | `81-count-square-submatrices.cpp` | onsite | LC 1277 / LC 221: dp = 1 + min(up, left, diag), sum or max | — |
 | 82 | `82-grid-paths-checkpoints.cpp` | 1p3a, FastPrep ×2 | paths moving one column right with row −1 / 0 / +1: rolling column DP; checkpoints in column order | — |
 | 83 | `83-nondecreasing-one-replacement.cpp` | onsite ×2 | longest non-decreasing subarray after one replacement: left / right run arrays | — |
@@ -262,16 +262,16 @@ line 2. `00` is his own round 1. The `prep/` column names his file(s) (— = not
 | 86 | `86-top-k-pair-sums.cpp` | onsite | K largest nums[i] + nums[j]: sorted desc, heap expanding (i, j+1), (i+1, j) with visited | — |
 | 87 | `87-temperature-monitor.cpp` | 1p3a | last-k readings: queue + running sum for the average, monotonic deque for the max | — |
 | 88 | `88-max-profit-job-scheduling.cpp` | 1p3a | LC 1235: sort by end, dp + upper_bound for the last compatible job | — |
-| 89 | `89-trie.cpp` | LC 208 | implement trie → `select/15-trie/01-implement-trie.cpp` | — |
-| 90 | `90-lru-cache.cpp` | LC 146 | LRU cache → `select/14-design/01-lru-cache.cpp` | — |
-| 91 | `91-longest-consecutive.cpp` | LC 128 | longest consecutive sequence → `select/01-arrays-hashing/04-longest-consecutive.cpp` | — |
-| 92 | `92-container-most-water.cpp` | LC 11 | container with most water → `select/02-two-pointers/04-container-most-water.cpp` | — |
-| 93 | `93-floyd-cycle.cpp` | LC 142, 287 | linked list cycle II, find the duplicate number → `select/06-linked-list/03-list-cycle-ii.cpp` | — |
-| 94 | `94-merge-two-lists.cpp` | LC 21, 2 | merge two lists, add two numbers → `select/06-linked-list/02-merge-two-lists.cpp` | — |
-| 95 | `95-valid-parentheses.cpp` | LC 20 | valid parentheses → `select/05-stack/01-valid-parentheses.cpp` | — |
-| 96 | `96-kth-largest.cpp` | LC 215, 462, 912 | kth largest, min moves to median, sort an array → `select/10-heap/01-kth-largest.cpp` | — |
-| 97 | `97-fast-power.cpp` | LC 50, 1922 | pow(x, n), count good numbers → `select/16-bit-math-matrix/04-bit-ops.cpp` | — |
-| 98 | `98-interval-list-intersections.cpp` | LC 986, L4 / L5 loop | interval list intersections; union of the two lists (K lists / out of memory as ideas) → `select/11-intervals-greedy/04-interval-list-intersections.cpp` | — |
+| 89 | `89-trie.cpp` | LC 208 | implement trie → `select/cpp/15-trie/01-implement-trie.cpp` | — |
+| 90 | `90-lru-cache.cpp` | LC 146 | LRU cache → `select/cpp/14-design/01-lru-cache.cpp` | — |
+| 91 | `91-longest-consecutive.cpp` | LC 128 | longest consecutive sequence → `select/cpp/01-arrays-hashing/04-longest-consecutive.cpp` | — |
+| 92 | `92-container-most-water.cpp` | LC 11 | container with most water → `select/cpp/02-two-pointers/04-container-most-water.cpp` | — |
+| 93 | `93-floyd-cycle.cpp` | LC 142, 287 | linked list cycle II, find the duplicate number → `select/cpp/06-linked-list/03-list-cycle-ii.cpp` | — |
+| 94 | `94-merge-two-lists.cpp` | LC 21, 2 | merge two lists, add two numbers → `select/cpp/06-linked-list/02-merge-two-lists.cpp` | — |
+| 95 | `95-valid-parentheses.cpp` | LC 20 | valid parentheses → `select/cpp/05-stack/01-valid-parentheses.cpp` | — |
+| 96 | `96-kth-largest.cpp` | LC 215, 462, 912 | kth largest, min moves to median, sort an array → `select/cpp/10-heap/01-kth-largest.cpp` | — |
+| 97 | `97-fast-power.cpp` | LC 50, 1922 | pow(x, n), count good numbers → `select/cpp/16-bit-math-matrix/04-bit-ops.cpp` | — |
+| 98 | `98-interval-list-intersections.cpp` | LC 986, L4 / L5 loop | interval list intersections; union of the two lists (K lists / out of memory as ideas) → `select/cpp/11-intervals-greedy/04-interval-list-intersections.cpp` | — |
 | 134 | `134-longest-water-flow-path.cpp` | onsite ×3 (L3 early career, L4, L5) | longest path where water goes downhill, or uphill when the cell before is higher still: DFS + memo over (cell, entry move); strict comparisons assumed | — |
 | 135 | `135-house-flower-planting.cpp` | onsite ×2 (early-career NG, L4) | houses and flowers: one flower next to each house, ≤ 1 flower per row / column, no flower shared: backtracking house by house; one planting and all plantings | — |
 | 136 | `136-unique-rank-players.cpp` | phone, L4 onsite, L5 onsite | players whose rank is fixed by match results: BFS on the win graph and on the reversed graph, below + above == n − 1 | — |
@@ -282,31 +282,31 @@ line 2. `00` is his own round 1. The `prep/` column names his file(s) (— = not
 
 | # | `ref/` file | Source | Problem | `prep/` |
 |---|---|---|---|---|
-| 99 | `99-median-two-sorted-arrays.cpp` | LC 4 | median two sorted arrays → `select/optional/04-binary-search/06-median-two-sorted-arrays.cpp` | — |
-| 100 | `100-longest-palindromic-substring.cpp` | LC 5 | longest palindromic substring → `select/optional/13-dp/09-longest-palindromic-substring.cpp` | — |
-| 101 | `101-split-array-largest-sum.cpp` | LC 410 | split array largest sum → `select/optional/04-binary-search/05-split-array-largest-sum.cpp` | — |
-| 102 | `102-min-window-substring.cpp` | LC 76 | min window substring → `select/optional/03-sliding-window/02-min-window-substring.cpp` | — |
-| 103 | `103-sliding-window-max.cpp` | LC 239 | sliding window max → `select/optional/03-sliding-window/04-sliding-window-max.cpp` | — |
-| 104 | `104-largest-rectangle-histogram.cpp` | LC 84 | largest rectangle histogram → `select/optional/05-stack/04-largest-rectangle-histogram.cpp` | — |
-| 105 | `105-basic-calculator.cpp` | LC 224 | basic calculator → `select/optional/05-stack/06-basic-calculator.cpp` | — |
-| 106 | `106-serialize-tree.cpp` | LC 297 | serialize tree → `select/optional/07-trees/09-serialize-tree.cpp` | — |
-| 107 | `107-alien-dictionary.cpp` | LC 269 | alien dictionary → `select/optional/08-graphs/08-alien-dictionary.cpp` | — |
-| 108 | `108-grid-obstacles-elimination.cpp` | LC 1293 | grid obstacles elimination → `select/optional/09-advanced-graphs/03-grid-obstacles-elimination.cpp` | — |
-| 109 | `109-single-threaded-cpu.cpp` | LC 1834 | single threaded cpu → `select/optional/10-heap/08-single-threaded-cpu.cpp` | — |
-| 110 | `110-task-scheduler.cpp` | LC 621 | task scheduler → `select/optional/10-heap/06-task-scheduler.cpp` | — |
-| 111 | `111-partition-equal-subset-sum.cpp` | LC 416 | partition equal subset sum → `select/13-dp/07-partition-equal-subset-sum.cpp` | — |
-| 112 | `112-edit-distance.cpp` | LC 72 | edit distance → `select/optional/13-dp/05-edit-distance.cpp` | — |
-| 113 | `113-string-to-integer-atoi.cpp` | LC 8 | string to integer atoi → `select/optional/16-bit-math-matrix/07-string-to-integer-atoi.cpp` | — |
-| 114 | `114-first-missing-positive.cpp` | LC 41 | first missing positive → `select/optional/01-arrays-hashing/07-first-missing-positive.cpp` | — |
-| 115 | `115-nodes-distance-k.cpp` | LC 863 | nodes distance k → `select/optional/07-trees/08-nodes-distance-k.cpp` | — |
-| 116 | `116-vertical-order-traversal.cpp` | LC 314 | vertical order traversal → `select/optional/07-trees/10-vertical-order-traversal.cpp` | — |
-| 117 | `117-lfu-cache.cpp` | LC 460 | lfu cache → `select/optional/14-design/08-lfu-cache.cpp` | — |
-| 118 | `118-cheapest-flights-k-stops.cpp` | LC 787 | cheapest flights k stops → `select/09-advanced-graphs/02-cheapest-flights-k-stops.cpp` | — |
-| 119 | `119-clone-graph.cpp` | LC 133 | clone graph → `select/08-graphs/05-clone-graph.cpp` | — |
-| 120 | `120-non-overlapping-intervals.cpp` | LC 435, 452 | non overlapping intervals → `select/11-intervals-greedy/03-non-overlapping-intervals.cpp` | — |
-| 121 | `121-insert-delete-getrandom.cpp` | LC 380 | insert delete getrandom → `select/14-design/05-insert-delete-getrandom.cpp` | — |
-| 122 | `122-time-map.cpp` | LC 981 | time map → `select/14-design/06-time-map.cpp` | — |
-| 123 | `123-hit-counter.cpp` | LC 362 | hit counter → `select/14-design/03-hit-counter.cpp` | — |
+| 99 | `99-median-two-sorted-arrays.cpp` | LC 4 | median two sorted arrays → `select/cpp/optional/04-binary-search/06-median-two-sorted-arrays.cpp` | — |
+| 100 | `100-longest-palindromic-substring.cpp` | LC 5 | longest palindromic substring → `select/cpp/optional/13-dp/09-longest-palindromic-substring.cpp` | — |
+| 101 | `101-split-array-largest-sum.cpp` | LC 410 | split array largest sum → `select/cpp/optional/04-binary-search/05-split-array-largest-sum.cpp` | — |
+| 102 | `102-min-window-substring.cpp` | LC 76 | min window substring → `select/cpp/optional/03-sliding-window/02-min-window-substring.cpp` | — |
+| 103 | `103-sliding-window-max.cpp` | LC 239 | sliding window max → `select/cpp/optional/03-sliding-window/04-sliding-window-max.cpp` | — |
+| 104 | `104-largest-rectangle-histogram.cpp` | LC 84 | largest rectangle histogram → `select/cpp/optional/05-stack/04-largest-rectangle-histogram.cpp` | — |
+| 105 | `105-basic-calculator.cpp` | LC 224 | basic calculator → `select/cpp/optional/05-stack/06-basic-calculator.cpp` | — |
+| 106 | `106-serialize-tree.cpp` | LC 297 | serialize tree → `select/cpp/optional/07-trees/09-serialize-tree.cpp` | — |
+| 107 | `107-alien-dictionary.cpp` | LC 269 | alien dictionary → `select/cpp/optional/08-graphs/08-alien-dictionary.cpp` | — |
+| 108 | `108-grid-obstacles-elimination.cpp` | LC 1293 | grid obstacles elimination → `select/cpp/optional/09-advanced-graphs/03-grid-obstacles-elimination.cpp` | — |
+| 109 | `109-single-threaded-cpu.cpp` | LC 1834 | single threaded cpu → `select/cpp/optional/10-heap/08-single-threaded-cpu.cpp` | — |
+| 110 | `110-task-scheduler.cpp` | LC 621 | task scheduler → `select/cpp/optional/10-heap/06-task-scheduler.cpp` | — |
+| 111 | `111-partition-equal-subset-sum.cpp` | LC 416 | partition equal subset sum → `select/cpp/13-dp/07-partition-equal-subset-sum.cpp` | — |
+| 112 | `112-edit-distance.cpp` | LC 72 | edit distance → `select/cpp/optional/13-dp/05-edit-distance.cpp` | — |
+| 113 | `113-string-to-integer-atoi.cpp` | LC 8 | string to integer atoi → `select/cpp/optional/16-bit-math-matrix/07-string-to-integer-atoi.cpp` | — |
+| 114 | `114-first-missing-positive.cpp` | LC 41 | first missing positive → `select/cpp/optional/01-arrays-hashing/07-first-missing-positive.cpp` | — |
+| 115 | `115-nodes-distance-k.cpp` | LC 863 | nodes distance k → `select/cpp/optional/07-trees/08-nodes-distance-k.cpp` | — |
+| 116 | `116-vertical-order-traversal.cpp` | LC 314 | vertical order traversal → `select/cpp/optional/07-trees/10-vertical-order-traversal.cpp` | — |
+| 117 | `117-lfu-cache.cpp` | LC 460 | lfu cache → `select/cpp/optional/14-design/08-lfu-cache.cpp` | — |
+| 118 | `118-cheapest-flights-k-stops.cpp` | LC 787 | cheapest flights k stops → `select/cpp/09-advanced-graphs/02-cheapest-flights-k-stops.cpp` | — |
+| 119 | `119-clone-graph.cpp` | LC 133 | clone graph → `select/cpp/08-graphs/05-clone-graph.cpp` | — |
+| 120 | `120-non-overlapping-intervals.cpp` | LC 435, 452 | non overlapping intervals → `select/cpp/11-intervals-greedy/03-non-overlapping-intervals.cpp` | — |
+| 121 | `121-insert-delete-getrandom.cpp` | LC 380 | insert delete getrandom → `select/cpp/14-design/05-insert-delete-getrandom.cpp` | — |
+| 122 | `122-time-map.cpp` | LC 981 | time map → `select/cpp/14-design/06-time-map.cpp` | — |
+| 123 | `123-hit-counter.cpp` | LC 362 | hit counter → `select/cpp/14-design/03-hit-counter.cpp` | — |
 | 124 | `124-shortest-distance-all-buildings.cpp` | LC 317 | shortest distance all buildings | — |
 | 125 | `125-shortest-bridge.cpp` | LC 934 | shortest bridge | — |
 | 126 | `126-car-pooling.cpp` | LC 1094 | car pooling | — |
@@ -365,28 +365,28 @@ line 2. `00` is his own round 1. The `prep/` column names his file(s) (— = not
 | BST to sorted circular doubly linked list (LC 426) ×2 | FastPrep | in-order DFS with `prev` and `head`, link head and tail at the end |
 | Balanced parentheses with left deletions ×2 | FastPrep | stack of kept chars; digit d pops d chars, then check balance |
 | Rightward grid paths (row −1 / 0 / +1 per column) ×2 | FastPrep | column-by-column DP, ways[c][r] = sum of three neighbors in c − 1 |
-| Winning electoral coalitions ×2; task reward in a time budget ×2 | FastPrep | 0/1 knapsack (count subsets with sum > half; max reward), see `select/13-dp/07-partition-equal-subset-sum` |
+| Winning electoral coalitions ×2; task reward in a time budget ×2 | FastPrep | 0/1 knapsack (count subsets with sum > half; max reward), see `select/cpp/13-dp/07-partition-equal-subset-sum` |
 | Town judge (LC 997) ×2 | FastPrep | trust in / out degree, judge has in = n − 1, out = 0 |
 | Fountain safety ×2 | FastPrep | from each fountain walk left / right while heights don't rise; mark covered cells |
 | Longest dictionary word from nine letters ×2 | FastPrep | letter counts, check each word's counts ≤ available |
 | Match shops and buyers within a distance ×2 | FastPrep | sort both, two pointers: pair if close, else advance the one further left |
-| Maximal rectangle in a binary matrix (LC 85) ×2 | FastPrep | per-row histogram + `select/optional/05-stack/04-largest-rectangle-histogram` |
+| Maximal rectangle in a binary matrix (LC 85) ×2 | FastPrep | per-row histogram + `select/cpp/optional/05-stack/04-largest-rectangle-histogram` |
 | Minimum direction violations ×2 | FastPrep | 0-1 BFS: forward edge cost 0, reversed edge cost 1, deque |
 | Return a book via trains ×2 | FastPrep | multi-source BFS from stations seeded with walk + station-to-library cost (Dijkstra if costs differ) |
 | Recover coins from change counts ×2 | FastPrep | ascending a: if ways[a] still > 0 after current coins, a is a coin; run the unbounded-knapsack update for it |
 | Select FIRST / LAST / DISTINCT k stream words ×2 | FastPrep | vector + hash set; LAST_DISTINCT scans from the back |
-| Grid shortest path with k eliminations (LC 1293) ×2 | FastPrep | state BFS (r, c, used), see `select/optional/09-advanced-graphs/03-grid-obstacles-elimination` |
+| Grid shortest path with k eliminations (LC 1293) ×2 | FastPrep | state BFS (r, c, used), see `select/cpp/optional/09-advanced-graphs/03-grid-obstacles-elimination` |
 | Simplify a nested variable expression ×2 | FastPrep | stack of signs for parentheses, accumulate coefficient per variable |
 | Sliding window median (LC 480) ×2 | FastPrep | two multisets kept balanced (as in ref 45), erase the outgoing value |
 | Text justification (LC 68) ×2 | FastPrep | greedy pack words, spread spaces left-heavy; last line left-aligned |
 | Skyline (LC 218) ×2 | FastPrep | sweep x events with a max multiset of active heights |
 | Most talkative chat users / most active caller ×2 each | FastPrep | parse with `istringstream`, hash count (word count or distinct-contact set), top k; stream of chat pairs A-B (L4): set of partners per user + ordered map count → users, self-chat ignored |
-| Peak task concurrency intervals ×2; ranges where exactly X run (L5 onsite) | FastPrep, 1p3a | sweep events (ends before starts at a tie), record ranges where the running count equals the max / X (`select/11-intervals-greedy/02-meeting-rooms-ii` note) |
+| Peak task concurrency intervals ×2; ranges where exactly X run (L5 onsite) | FastPrep, 1p3a | sweep events (ends before starts at a tie), record ranges where the running count equals the max / X (`select/cpp/11-intervals-greedy/02-meeting-rooms-ii` note) |
 | Ad scheduler with delay ×2 | FastPrep | heap by (score) of ads whose ready time ≤ now; delayed ads in a second heap by ready time |
-| Median of two sorted arrays (LC 4), LC tag #3 | LC tag | binary search on the cut of the shorter array, see `select/optional/04-binary-search/06-median-two-sorted-arrays` |
-| Longest palindromic substring (LC 5), LC tag #7 | LC tag | expand around each center, see `select/optional/13-dp/09-longest-palindromic-substring` |
-| Split array largest sum (LC 410), LC tag #19 | LC tag | binary search on the answer, see `select/optional/04-binary-search/05-split-array-largest-sum` |
-| atoi (LC 8) #34, partition equal subset (LC 416) #45, task scheduler (LC 621) #50, edit distance (LC 72) #58, first missing positive (LC 41) #68, largest rectangle (LC 84) #84 | LC tag | already in `select/optional/` |
+| Median of two sorted arrays (LC 4), LC tag #3 | LC tag | binary search on the cut of the shorter array, see `select/cpp/optional/04-binary-search/06-median-two-sorted-arrays` |
+| Longest palindromic substring (LC 5), LC tag #7 | LC tag | expand around each center, see `select/cpp/optional/13-dp/09-longest-palindromic-substring` |
+| Split array largest sum (LC 410), LC tag #19 | LC tag | binary search on the answer, see `select/cpp/optional/04-binary-search/05-split-array-largest-sum` |
+| atoi (LC 8) #34, partition equal subset (LC 416) #45, task scheduler (LC 621) #50, edit distance (LC 72) #58, first missing positive (LC 41) #68, largest rectangle (LC 84) #84 | LC tag | already in `select/cpp/optional/` |
 | Largest number (LC 179), LC tag #43 | LC tag | sort strings with comparator a + b > b + a; all zeros → "0" |
 | Substring with concatenation of all words (LC 30), LC tag #53 | LC tag | for each offset in [0, wordLen), sliding window over words with a count map |
 | Smallest rectangle enclosing black pixels (LC 302), LC tag #54 | LC tag | binary search on the row / column projections from the given black pixel (or BFS bounding box) |
@@ -418,10 +418,10 @@ line 2. `00` is his own round 1. The `prep/` column names his file(s) (— = not
 | Print zero / even / odd with 3 threads (LC 1116) | 1p3a Q4 ×1 | one mutex + condition variable + a `turn` state; each thread waits until it is its turn, prints, sets the next turn, `notify_all` |
 | Lowest-bid auction | 1p3a Q4 ×1, L4 onsite | class with bid / query lowest: min-heap of (price, id); bids in a known range → count per price bucket; cancel → set of cancelled ids, skipped lazily at the top |
 | Path with the minimum product of weights | 1p3a Q4 ×1, L4 R1 | Dijkstra with multiplication when all weights ≥ 1 (or sum of logs), see ref 37 |
-| Jump game variant (L4 onsite, "hard", no statement) | 1p3a | start from `select/11-intervals-greedy/05-jump-game`; BFS / DP if jumps have costs |
+| Jump game variant (L4 onsite, "hard", no statement) | 1p3a | start from `select/cpp/11-intervals-greedy/05-jump-game`; BFS / DP if jumps have costs |
 | Dorm assignment OOD (students prefer 2- or 4-person rooms) | L3 onsite | classes Student / Room; free rooms per size in a queue or set; assign = pop a room with space of the preferred size, fall back to the other size |
 | All strings of 1s and 2s whose digits sum to N | PhD NG L4 | backtracking, append 1 or 2; the count is Fibonacci(N + 1), so output is exponential |
-| Top-k IPs in a file of several GB | PhD NG L4 | hash-partition into shards that fit in memory, count each, size-k heap, merge (see `select/10-heap/02-top-k-frequent` follow-up) |
+| Top-k IPs in a file of several GB | PhD NG L4 | hash-partition into shards that fit in memory, count each, size-k heap, merge (see `select/cpp/10-heap/02-top-k-frequent` follow-up) |
 | Binary search in a sorted array of strings | L4 R2 | ref 14 with string compare; each compare costs O(L) |
 | Longest univalue path (LC 687) | L4 VO | post-order returning the longest same-value arm; answer = left arm + right arm (diameter shape) |
 | Two indices maximizing the sum outside both ends | PhD NG onsite | simplifies to the two largest values; state brute force, then prefix sums, then the simplification |
@@ -450,9 +450,9 @@ above. A new report from such a loop goes here, not into `select/` or `ref/`. Id
 | Two-day log intersection under a memory limit | 1p3a, PhD research intern | hash set per day in memory; otherwise external sort both files by obj_id, merge with two pointers |
 | Spreadsheet `set_cell` / `get_cell` with formulas (3 requirements at once) | 1p3a, Applied AI senior | cell → value or formula; `get` = DFS with memo over references, cycle check with an on-path set; `set` invalidates dependents (reverse edges) — ask which part must be finished |
 | Swipe typing: words hidden in a swiped string (`"cxsasert"` → cat, sat; `"gokgle"` → google) | 1p3a, onsite in the L5 section | trie + DFS over the input: at each char either match and go down or skip it; a doubled letter may reuse the same char; return a set (no shared `found` member) |
-| Longest subarray with max − min ≤ limit (LC 1438) | 1p3a, same loop | sliding window + max deque + min deque, see `select/optional/03-sliding-window/04-sliding-window-max` |
+| Longest subarray with max − min ≤ limit (LC 1438) | 1p3a, same loop | sliding window + max deque + min deque, see `select/cpp/optional/03-sliding-window/04-sliding-window-max` |
 | Find the edge cases a given piece of code misses, then LC 528 | 1p3a, L5 onsite | read for empty input, one element, duplicates, overflow, off-by-one at both ends; LC 528 = ref 16 |
-| Car rental with car ids; Russian doll envelopes (LC 354); meeting rooms III variant; LC 1109-style difference array | 1p3a, L5 / FDE loops | already covered: ref 08, ref 63, ref 09, `select/11-intervals-greedy/09-car-pooling` |
+| Car rental with car ids; Russian doll envelopes (LC 354); meeting rooms III variant; LC 1109-style difference array | 1p3a, L5 / FDE loops | already covered: ref 08, ref 63, ref 09, `select/cpp/11-intervals-greedy/09-car-pooling` |
 | System design questions (token rate limiter, web crawler, offline-first sync, news aggregator, BigQuery slowest query, customer-service agent, ML SD) | 1p3a, L4+ | not an NG round; notes in `~/Code/interview/system-design/google/README.md` |
 | Quickselect with a discussion of pivot choice; distance between two nodes given a tree's edge list; count substrings that start with a target, then the shortest substring containing it | 1p3a, Cloud L5 | random pivot / median of three; BFS from one node (first ask: duplicate edges, really a tree, do both nodes exist); count = occurrences × possible ends |
 | LC 79 variant with the board given as a node list; an easy string task scaled up (more data → threads on one machine → shards across machines, name the bottleneck) | 1p3a, Staff | build adjacency from the node list, same DFS; for scaling say which of CPU / memory / network / disk limits each step |

@@ -1,5 +1,5 @@
 // 12 · Top K Frequent Elements — LC 347, 692
-// Mother: select/10-heap/02-top-k-frequent.cpp
+// Mother: select/cpp/10-heap/02-top-k-frequent.cpp
 // (1) LC 347: k most frequent values of nums, any order
 // (2) stream of words: add(word); topK(k) = most frequent first, ties alphabetical
 //

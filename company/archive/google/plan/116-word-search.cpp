@@ -1,5 +1,5 @@
 // 116 · Word Search — LC 79
-// Mother: select/12-backtracking/04-word-search.cpp
+// Mother: select/cpp/12-backtracking/04-word-search.cpp
 // is word a path of 4-adjacent cells in board, each cell used at most once?
 // reported: word search (1p3a)
 //

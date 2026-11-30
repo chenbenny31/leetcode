@@ -1,5 +1,5 @@
 // 01 · Number of Islands — LC 200, 305, 1254, 695, 419
-// Mother: select/08-graphs/01-number-of-islands.cpp
+// Mother: select/cpp/08-graphs/01-number-of-islands.cpp
 // (1) LC 200: grid of '1' land / '0' water; cnt islands (land joined in 4 dirs)
 // (2) LC 305: all water, cells turn into land one by one; island cnt after each add
 //

@@ -1,5 +1,5 @@
 // 114 · Permutations — LC 46, 47
-// Mother: select/12-backtracking/02-permutations.cpp
+// Mother: select/cpp/12-backtracking/02-permutations.cpp
 // return all permutations of distinct ints nums, any order
 // reported: permutations II (1p3a)
 //

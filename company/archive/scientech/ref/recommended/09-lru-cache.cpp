@@ -1,5 +1,5 @@
 // 09 · quant core
-// copy of `select/14-design/01-lru-cache.cpp`
+// copy of `select/cpp/14-design/01-lru-cache.cpp`
 // LC 146 LRU Cache (Medium) — doubly linked list + hash map
 // get(key) = value or -1; put(key, value) inserts / updates, evicts LRU key when over cap
 // both O(1) average

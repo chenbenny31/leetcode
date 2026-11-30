@@ -71,17 +71,17 @@ Only 1381 and 780 needed new files (rows 11-12); the rest were already covered:
 
 | LC | Problem | Where it lives |
 |---|---|---|
-| 15 | 3Sum | `select/02-two-pointers/01-three-sum.cpp` |
+| 15 | 3Sum | `select/cpp/02-two-pointers/01-three-sum.cpp` |
 | 18 | 4Sum | `topic/two-pointers/18_four-sum.cpp` |
 | 1381 | Design a Stack With Increment Operation | `ref/11-stack-with-increment.cpp` |
-| 362 | Design Hit Counter | `select/14-design/03-hit-counter.cpp` |
-| 622 | Design Circular Queue | `select/14-design/02-circular-queue.cpp` |
-| 146 | LRU Cache | `select/14-design/01-lru-cache.cpp` (byte-budget variant: `ref/02`) |
-| 200 | Number of Islands | `select/08-graphs/01-number-of-islands.cpp` |
+| 362 | Design Hit Counter | `select/cpp/14-design/03-hit-counter.cpp` |
+| 622 | Design Circular Queue | `select/cpp/14-design/02-circular-queue.cpp` |
+| 146 | LRU Cache | `select/cpp/14-design/01-lru-cache.cpp` (byte-budget variant: `ref/02`) |
+| 200 | Number of Islands | `select/cpp/08-graphs/01-number-of-islands.cpp` |
 | 780 | Reaching Points | `ref/12-reaching-points.cpp` |
 | 359 | Logger Rate Limiter | `topic/design/ref/359_logger-rate-limiter.cpp` |
-| 23 | Merge k Sorted Lists | `select/10-heap/03-merge-k-sorted-lists.cpp` |
-| 207 | Course Schedule | `select/08-graphs/02-course-schedule.cpp` |
+| 23 | Merge k Sorted Lists | `select/cpp/10-heap/03-merge-k-sorted-lists.cpp` |
+| 207 | Course Schedule | `select/cpp/08-graphs/02-course-schedule.cpp` |
 
 Rate-limiter family in priority order: `ref/03` token bucket -> `ref/10` multi-field rules
 -> LC 359 / 362 as warm-ups. Distributed rate limiting theory:

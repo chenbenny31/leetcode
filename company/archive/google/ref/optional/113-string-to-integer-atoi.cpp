@@ -1,5 +1,5 @@
 // 113 · String to Integer (atoi) — LC 8
-// Mother: select/optional/16-bit-math-matrix/07-string-to-integer-atoi.cpp
+// Mother: select/cpp/optional/16-bit-math-matrix/07-string-to-integer-atoi.cpp
 // parse s as int: skip leading spaces, one optional sign, digits until first non-digit
 // no digits -> 0; clamp to [INT_MIN, INT_MAX]
 // reported: LC tag #34

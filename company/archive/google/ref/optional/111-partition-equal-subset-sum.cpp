@@ -1,5 +1,5 @@
 // 111 · Partition Equal Subset Sum — LC 416
-// Mother: select/13-dp/07-partition-equal-subset-sum.cpp
+// Mother: select/cpp/13-dp/07-partition-equal-subset-sum.cpp
 // can nums (positive ints) be split into 2 subsets with equal sums?
 // reported: LC tag #45; winning electoral coalitions x2; task reward in a budget x2
 //

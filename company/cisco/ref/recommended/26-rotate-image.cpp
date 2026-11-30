@@ -1,5 +1,5 @@
 // 26 · Cisco OA, new grad 2025
-// copy of `select/16-bit-math-matrix/02-rotate-image.cpp`
+// copy of `select/cpp/16-bit-math-matrix/02-rotate-image.cpp`
 // LC 48 Rotate Image (Medium) — transpose + reverse rows
 // rotate an n x n matrix 90 degrees clockwise, in place
 //

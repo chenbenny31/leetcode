@@ -64,6 +64,6 @@ int main() {
 }
 
 // follow-up:
-// 1. clockwise (LC 54) -> right along the top first, select/16-bit-math-matrix/01
+// 1. clockwise (LC 54) -> right along the top first, select/cpp/16-bit-math-matrix/01
 // 2. O(1) space -> skip whole rings (2 * (h + w) - 4 cells each), walk the last one
 // 3. jump every k-th cell -> last landing = position ((N * M - 1) / k) * k

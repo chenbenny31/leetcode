@@ -1,5 +1,5 @@
 // 143 · Non-overlapping Intervals — LC 435, 452
-// Mother: select/11-intervals-greedy/03-non-overlapping-intervals.cpp
+// Mother: select/cpp/11-intervals-greedy/03-non-overlapping-intervals.cpp
 // return min num of intervals to remove so the rest don't overlap
 //
 // clarify:

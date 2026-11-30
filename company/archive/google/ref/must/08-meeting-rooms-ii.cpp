@@ -1,5 +1,5 @@
 // 08 · Meeting Rooms II — LC 253, 1942, 2406
-// Mother: select/11-intervals-greedy/02-meeting-rooms-ii.cpp
+// Mother: select/cpp/11-intervals-greedy/02-meeting-rooms-ii.cpp
 // (1) LC 253: meetings [start, end); min rooms so every meeting has one
 // (2) car rental: fewest cars for [start, end) requests + car id of each request
 // (3) peak concurrency: time ranges where the most meetings are in progress

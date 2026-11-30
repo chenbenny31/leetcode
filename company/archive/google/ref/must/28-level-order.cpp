@@ -1,5 +1,5 @@
 // 28 · Binary Tree Level Order Traversal — LC 102, 199
-// Mother: select/07-trees/01-level-order.cpp
+// Mother: select/cpp/07-trees/01-level-order.cpp
 // LC 102: node values level by level, top first, left to right; null root -> {}
 // reported: LC 102 x2, right side view x2, color-root variants (29)
 //

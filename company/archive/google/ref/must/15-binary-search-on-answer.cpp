@@ -1,5 +1,5 @@
 // 15 · Koko Eating Bananas (Binary Search on the Answer) — LC 875, 1011, 1891
-// Mother: select/04-binary-search/04-koko-bananas.cpp
+// Mother: select/cpp/04-binary-search/04-koko-bananas.cpp
 // (1) LC 875: each hour eat up to k bananas from one pile; min k to finish within h hours
 // (2) LC 1891: cut ribbons into >= k pieces of one integer len; max such len, 0 if none
 // reported: bisecting squares (65) x3, minimax path, cutting ribbons, min workers
@@ -109,4 +109,4 @@ int main() {
 // (2) ribbon lens are floats -> same halving on doubles; pieces = floor(len / mid)
 // (2) why O(n log(max)) -> log(max) guesses, each one O(n) cnt
 // minimax path -> binary search on the limit + BFS check
-// minimax path ref -> select/optional/09-advanced-graphs/04-swim-rising-water.cpp
+// minimax path ref -> select/cpp/optional/09-advanced-graphs/04-swim-rising-water.cpp

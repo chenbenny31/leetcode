@@ -1,5 +1,5 @@
 // 111 · House Robber — LC 198, 213, 70
-// Mother: select/13-dp/01-house-robber.cpp
+// Mother: select/cpp/13-dp/01-house-robber.cpp
 // houses in a row hold nums[i] >= 0; max total without robbing two adjacent houses
 // reported: return the robbed houses
 //

@@ -1,5 +1,5 @@
 // 10 · codec family
-// copy of `select/optional/16-bit-math-matrix/07-string-to-integer-atoi.cpp`
+// copy of `select/cpp/optional/16-bit-math-matrix/07-string-to-integer-atoi.cpp`
 // LC 8 String to Integer (atoi) (Medium). Pattern: char scan, overflow check.
 // Skip leading spaces, read an optional sign, then digits until a non-digit. Clamp to
 // [INT_MIN, INT_MAX]; return 0 if there are no digits.

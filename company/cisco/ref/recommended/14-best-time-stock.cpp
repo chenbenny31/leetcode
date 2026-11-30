@@ -1,5 +1,5 @@
 // 14 · Cisco OA ×3, max difference
-// copy of `select/13-dp/11-best-time-stock.cpp`
+// copy of `select/cpp/13-dp/11-best-time-stock.cpp`
 // LC 121 Best Time to Buy and Sell Stock (Easy) — running min, one pass
 // prices[i] = price on day i; buy once, sell on a later day; return max profit, 0 if none
 //

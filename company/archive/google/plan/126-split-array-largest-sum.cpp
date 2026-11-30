@@ -1,5 +1,5 @@
 // 126 · Split Array Largest Sum — LC 410
-// Mother: select/optional/04-binary-search/05-split-array-largest-sum.cpp
+// Mother: select/cpp/optional/04-binary-search/05-split-array-largest-sum.cpp
 // split non-negative nums into k non-empty contiguous subarrays; min the largest sum
 // reported: LC tag #19
 //

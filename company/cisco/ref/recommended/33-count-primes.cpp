@@ -1,5 +1,5 @@
 // 33 · Cisco intern OA
-// copy of `select/16-bit-math-matrix/08-count-primes.cpp`
+// copy of `select/cpp/16-bit-math-matrix/08-count-primes.cpp`
 // LC 204 Count Primes (Medium) — trial division + sieve of Eratosthenes
 // isPrime(n): is n prime; countPrimes(n): num of primes strictly < n
 //

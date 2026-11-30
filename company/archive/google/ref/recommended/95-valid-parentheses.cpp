@@ -1,5 +1,5 @@
 // 95 · Valid Parentheses — LC 20
-// Mother: select/05-stack/01-valid-parentheses.cpp
+// Mother: select/cpp/05-stack/01-valid-parentheses.cpp
 // s holds only ()[]{}; true if every bracket is closed by the same type, in order
 // reported: parentheses with deletions x2 (Optional table)
 //

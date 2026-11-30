@@ -98,4 +98,4 @@ int main() {
 // O(n) space for the cnt -> one-row trick of maximalSquare, sum row[c]
 // where is the largest square -> max grows at (r, c): top-left = (r-side+1, c-side+1)
 // largest all-ones rectangle (LC 85) -> per row, column heights of ones = histogram
-// histogram code -> select/optional/05-stack/04-largest-rectangle-histogram, once per row
+// histogram code -> select/cpp/optional/05-stack/04-largest-rectangle-histogram, once per row

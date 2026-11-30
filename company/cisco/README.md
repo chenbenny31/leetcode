@@ -11,8 +11,8 @@ don't add others (no per-problem notes).
   device drivers and kernel components, Python test automation; preferred: networking
   (TCP/IP, BGP, OSPF), bootloaders, hardware bring-up. The posting does not name a team.
 - 2026-11-20: he was invited to interview. There is no OA: the process goes straight to
-  live interviews, and the algorithm coding round comes first. Date and number of rounds
-  are not known yet. He also has a Moveworks (ServiceNow) interview
+  live interviews, and the algorithm coding round comes first. The interview is Fri
+  2026-12-04 (moved twice: 11-24 → 12-01 → 12-04); the number of rounds is not known. He also has a Moveworks (ServiceNow) interview
   (`company/moveworks/`) and prepares both sets together.
 - His own summary of 1point3acres and fastprep.io reports (collected 2026-11-20, ranked by
   how close to new grad): `~/Code/interview/coding/cisco_servicenow_moveworks_mianjing.md`.
@@ -48,8 +48,9 @@ don't add others (no per-problem notes).
   frequent: Row Max / Column Min (×4), House Robber (×6), Maximum Difference = LC 121
   (×3), Find Last Cell (×4), digit-sum count (×3), `(ab){3}` expansion, look-and-say,
   compress ranges (input may be unsorted: don't sort).
-- He codes in C++. Ask at the start of the round whether C++ with the STL is fine; if the
-  interviewer wants plain C, `ref/must/02` is written that way.
+- Language: Python by default since 2026-11-30 (ask at the start whether Python is fine);
+  the `ref/` files are C++ so far. If the interviewer wants C, `ref/must/02` (plain C
+  lists) and `ref/must/04` (register bits) are the ones to know in C.
 
 ## Folders
 
@@ -173,9 +174,9 @@ block says which reading it takes. Files whose header says "copy of" mirror a `s
 | Create new version: `cisco2India` → `ciscociscoIndia` | OA, SDE1 new grad | letter → append; digit d ≥ 2 → result becomes result repeated d times; 0 and 1 do nothing |
 | Mean and mode; first out-of-order character | intern pool | floor of `sum / n` in `long long`, mode by count map (ask the tie rule); first i with `s[i] < s[i - 1]`, -1 if none |
 | Odd birthday count | SWE II OA | count map date → count, count dates with an odd count |
-| Meraki full-stack phone: times with no signal | new grad 2024 | merge the on-intervals (`select/11-intervals-greedy/01-merge-intervals.cpp`), report the gaps between merged ranges; the two follow-ups build on it |
+| Meraki full-stack phone: times with no signal | new grad 2024 | merge the on-intervals (`select/cpp/11-intervals-greedy/01-merge-intervals.cpp`), report the gaps between merged ranges; the two follow-ups build on it |
 | Auction sniping window minimum | full-time OA 2026-07 | two pointers on time; count map x → count inside the window plus an ordered set of x with count ≥ K; answer = smallest in the set or -1 |
-| Drone delivery with battery swap stations | full-time OA 2026-07, Hard | BFS on (row, col, battery left, swaps left); a swap station refills to B and uses one swap; like `select/optional/09-advanced-graphs/03-grid-obstacles-elimination.cpp` |
+| Drone delivery with battery swap stations | full-time OA 2026-07, Hard | BFS on (row, col, battery left, swaps left); a swap station refills to B and uses one swap; like `select/cpp/optional/09-advanced-graphs/03-grid-obstacles-elimination.cpp` |
 | Chessboard OOD: place / remove / print, opposite colors never share a row, column or diagonal | 1point3acres question bank | `Board` with an 8×8 grid of pieces and per-color counters for each row, column, diagonal (r - c) and anti-diagonal (r + c), so `place` checks in O(1) |
 | Collect Coins in a tree (LC 2603, Hard) | full-time OA | trim leaves without coins, then two layers of leaves; answer = 2 × remaining edges |
 | Parse and filter the data an API call returns (OOP style) | Galway graduate 2025 (Glassdoor) | ask the input format first; a small class per record, one parse function, then filter with a predicate |
@@ -196,61 +197,61 @@ paths are inside this folder, the rest from the repo root.
 |---|---|---|
 | 1 | Two Sum | `ref/recommended/31-two-sum.cpp` |
 | 5 | Longest Palindromic Substring | `ref/recommended/32-longest-palindromic-substring.cpp` |
-| 20 | Valid Parentheses | `select/05-stack/01-valid-parentheses.cpp`, `ref/must/01` |
+| 20 | Valid Parentheses | `select/cpp/05-stack/01-valid-parentheses.cpp`, `ref/must/01` |
 | 48 | Rotate Image | `ref/recommended/26-rotate-image.cpp` |
 | 53 | Maximum Subarray | `ref/recommended/16-maximum-subarray.cpp` |
-| 54 | Spiral Matrix | `select/16-bit-math-matrix/01-spiral-matrix.cpp` (counter-clockwise OA variant: `ref/recommended/17`) |
-| 56 | Merge Intervals | `select/11-intervals-greedy/01-merge-intervals.cpp` |
+| 54 | Spiral Matrix | `select/cpp/16-bit-math-matrix/01-spiral-matrix.cpp` (counter-clockwise OA variant: `ref/recommended/17`) |
+| 56 | Merge Intervals | `select/cpp/11-intervals-greedy/01-merge-intervals.cpp` |
 | 2016 | Maximum Difference Between Increasing Elements | follow-up line in `ref/recommended/14-best-time-stock.cpp` |
 | 121 | Best Time to Buy and Sell Stock | `ref/recommended/14-best-time-stock.cpp` |
 | 141 | Linked List Cycle | `ref/must/02`, `topic/linked-list/ref/141_list-cycle.cpp` |
 | 146 | LRU Cache | `ref/must/07-lru-cache.cpp` |
-| 149 | Max Points on a Line | `select/optional/16-bit-math-matrix/12-max-points-on-a-line.cpp` |
+| 149 | Max Points on a Line | `select/cpp/optional/16-bit-math-matrix/12-max-points-on-a-line.cpp` |
 | 198 | House Robber | `ref/recommended/13-house-robber.cpp` |
 | 200 | Number of Islands | `ref/optional/35-number-of-islands.cpp` |
-| 202 | Happy Number | follow-up line in `select/06-linked-list/03-list-cycle-ii.cpp` |
-| 212 | Word Search II | `select/optional/15-trie/03-word-search-ii.cpp` |
-| 283 | Move Zeroes | `select/02-two-pointers/06-move-zeroes.cpp` |
+| 202 | Happy Number | follow-up line in `select/cpp/06-linked-list/03-list-cycle-ii.cpp` |
+| 212 | Word Search II | `select/cpp/optional/15-trie/03-word-search-ii.cpp` |
+| 283 | Move Zeroes | `select/cpp/02-two-pointers/06-move-zeroes.cpp` |
 | 412 | Fizz Buzz | idea table below |
 | 1380 | Lucky Numbers in a Matrix | `ref/recommended/12` (Cisco's reverse direction; LC 1380 is its follow-up line) |
-| 88 | Merge Sorted Array | `select/02-two-pointers/05-merge-sorted-array.cpp` |
-| 206 | Reverse Linked List | `ref/must/02`, `select/06-linked-list/01-reverse-list.cpp` |
+| 88 | Merge Sorted Array | `select/cpp/02-two-pointers/05-merge-sorted-array.cpp` |
+| 206 | Reverse Linked List | `ref/must/02`, `select/cpp/06-linked-list/01-reverse-list.cpp` |
 | 2 | Add Two Numbers | `ref/recommended/25-add-two-numbers.cpp` |
-| 49 | Group Anagrams | `select/01-arrays-hashing/03-group-anagrams.cpp` |
+| 49 | Group Anagrams | `select/cpp/01-arrays-hashing/03-group-anagrams.cpp` |
 | 17 | Letter Combinations of a Phone Number | `topic/backtracking/ref/17_phone-letters.cpp` |
 | 151 | Reverse Words in a String | `topic/parser/ref/151_reverse-words.cpp` |
-| 125 | Valid Palindrome | `select/02-two-pointers/02-valid-palindrome.cpp` |
-| 26 | Remove Duplicates from Sorted Array | follow-up line in `select/02-two-pointers/06-move-zeroes.cpp` |
-| 3 | Longest Substring Without Repeating Characters | `ref/must/03`, `select/03-sliding-window/01-longest-substring-no-repeat.cpp` |
-| 72 | Edit Distance | `select/optional/13-dp/05-edit-distance.cpp` |
-| 567 | Permutation in String | `select/03-sliding-window/05-permutation-in-string.cpp` |
+| 125 | Valid Palindrome | `select/cpp/02-two-pointers/02-valid-palindrome.cpp` |
+| 26 | Remove Duplicates from Sorted Array | follow-up line in `select/cpp/02-two-pointers/06-move-zeroes.cpp` |
+| 3 | Longest Substring Without Repeating Characters | `ref/must/03`, `select/cpp/03-sliding-window/01-longest-substring-no-repeat.cpp` |
+| 72 | Edit Distance | `select/cpp/optional/13-dp/05-edit-distance.cpp` |
+| 567 | Permutation in String | `select/cpp/03-sliding-window/05-permutation-in-string.cpp` |
 | 287 | Find the Duplicate Number | `ref/must/06-find-duplicate.cpp` |
-| 253 | Meeting Rooms II | `select/11-intervals-greedy/02-meeting-rooms-ii.cpp` |
+| 253 | Meeting Rooms II | `select/cpp/11-intervals-greedy/02-meeting-rooms-ii.cpp` |
 | 486 | Predict the Winner | `ref/optional/49-predict-the-winner.cpp` |
 | 3508 | Implement Router | `ref/optional/47-implement-router.cpp` |
-| 380 | Insert Delete GetRandom O(1) | `select/14-design/05-insert-delete-getrandom.cpp` |
-| 84 | Largest Rectangle in Histogram | `select/optional/05-stack/04-largest-rectangle-histogram.cpp` |
+| 380 | Insert Delete GetRandom O(1) | `select/cpp/14-design/05-insert-delete-getrandom.cpp` |
+| 84 | Largest Rectangle in Histogram | `select/cpp/optional/05-stack/04-largest-rectangle-histogram.cpp` |
 | 3607 | Power Grid Maintenance | `ref/optional/41-power-grid-maintenance.cpp` |
-| 1047 | Remove All Adjacent Duplicates In String | follow-up line in `select/05-stack/01-valid-parentheses.cpp` |
-| 25 | Reverse Nodes in k-Group | `select/optional/06-linked-list/05-reverse-k-group.cpp` |
+| 1047 | Remove All Adjacent Duplicates In String | follow-up line in `select/cpp/05-stack/01-valid-parentheses.cpp` |
+| 25 | Reverse Nodes in k-Group | `select/cpp/optional/06-linked-list/05-reverse-k-group.cpp` |
 | 1443 | Minimum Time to Collect All Apples in a Tree | `ref/optional/50-apples-in-tree.cpp` |
 | 2603 | Collect Coins in a Tree | idea table below; follow-up line in `ref/optional/50` |
-| 33 | Search in Rotated Sorted Array | `select/04-binary-search/02-search-rotated-array.cpp` |
-| 75 | Sort Colors | `select/02-two-pointers/07-sort-colors.cpp` |
-| 394 | Decode String | `select/05-stack/05-decode-string.cpp` (count-after variant: `ref/recommended/19`) |
-| 50 | Pow(x, n) | `select/16-bit-math-matrix/10-pow-x-n.cpp` |
+| 33 | Search in Rotated Sorted Array | `select/cpp/04-binary-search/02-search-rotated-array.cpp` |
+| 75 | Sort Colors | `select/cpp/02-two-pointers/07-sort-colors.cpp` |
+| 394 | Decode String | `select/cpp/05-stack/05-decode-string.cpp` (count-after variant: `ref/recommended/19`) |
+| 50 | Pow(x, n) | `select/cpp/16-bit-math-matrix/10-pow-x-n.cpp` |
 | 498 | Diagonal Traverse | `ref/recommended/24-diagonal-traverse.cpp` |
-| 79 | Word Search | `select/12-backtracking/04-word-search.cpp` |
+| 79 | Word Search | `select/cpp/12-backtracking/04-word-search.cpp` |
 | 273 | Integer to English Words | `topic/parser/ref/273_integer-to-english.cpp` |
 | 642 | Design Search Autocomplete System | `ref/optional/51-autocomplete-system.cpp` |
-| 236 | Lowest Common Ancestor of a Binary Tree | `select/07-trees/02-lca.cpp` |
+| 236 | Lowest Common Ancestor of a Binary Tree | `select/cpp/07-trees/02-lca.cpp` |
 | 1143 | Longest Common Subsequence | `ref/recommended/30-longest-common-subsequence.cpp` |
-| 76 | Minimum Window Substring | `select/optional/03-sliding-window/02-min-window-substring.cpp` |
-| 312 | Burst Balloons | `select/optional/13-dp/14-burst-balloons.cpp` |
-| 242 | Valid Anagram | follow-up line in `select/01-arrays-hashing/03-group-anagrams.cpp` |
-| 15 | 3Sum | `select/02-two-pointers/01-three-sum.cpp` |
+| 76 | Minimum Window Substring | `select/cpp/optional/03-sliding-window/02-min-window-substring.cpp` |
+| 312 | Burst Balloons | `select/cpp/optional/13-dp/14-burst-balloons.cpp` |
+| 242 | Valid Anagram | follow-up line in `select/cpp/01-arrays-hashing/03-group-anagrams.cpp` |
+| 15 | 3Sum | `select/cpp/02-two-pointers/01-three-sum.cpp` |
 | 207 | Course Schedule | `ref/optional/38-course-schedule.cpp` |
-| 239 | Sliding Window Maximum | `select/optional/03-sliding-window/04-sliding-window-max.cpp` |
+| 239 | Sliding Window Maximum | `select/cpp/optional/03-sliding-window/04-sliding-window-max.cpp` |
 
 ## Doing order
 
@@ -272,7 +273,7 @@ each `must/` problem: 15 minutes, 10 for the reachability drill.
 5. The idea table, read once; then the LeetCode tag table (already-solved problems
    only need a re-read); `optional/` only if time is left.
 
-Moveworks (Python, 2026-11-30) has its own Doing order.
+Moveworks (Python, 2026-11-30) and Ironsite (C++, 2026-12-03) have their own Doing order.
 
 Fundamentals asked in the same rounds: the round notes above, then
 `~/Code/interview/bagu/foundation/` (`networking.md`, `os_processes_scheduling.md`,

@@ -1,5 +1,5 @@
 // 44 · Max Coins Summing To Target (Cisco OA, Medium) — 0/1 knapsack, max count
-// Mother: select/13-dp/07-partition-equal-subset-sum.cpp
+// Mother: select/cpp/13-dp/07-partition-equal-subset-sum.cpp
 // each coin used at most once; return max num of coins summing to exactly target, -1 if
 // none
 //
@@ -52,5 +52,5 @@ int main() {
 // 1. why not greedy (smallest first) -> {1, 2, 4}, target 5: takes 1 + 2, answer is 1 + 4
 // 2. target huge, n <= 20 -> try all 2^n subsets with a bitmask
 // 3. target huge, n <= 40 -> meet in the middle: sum -> max count per half
-// 4. min num of coins, unlimited use (LC 322) -> select/13-dp/02-coin-change (sum upward)
+// 4. min num of coins, unlimited use (LC 322) -> select/cpp/13-dp/02-coin-change (sum upward)
 // 5. which coins -> keep took[i][s], walk back from target

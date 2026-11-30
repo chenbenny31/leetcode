@@ -1,5 +1,5 @@
 // 054 · Word Break — LC 139, 91
-// Mother: select/13-dp/06-word-break.cpp
+// Mother: select/cpp/13-dp/06-word-break.cpp
 // can s be split into a sequence of words from wordDict?
 // reported: LC 139 ×2, element-symbol spellings ×2, Morse decodings
 //

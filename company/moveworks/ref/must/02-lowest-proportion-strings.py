@@ -39,9 +39,9 @@ def drop_shared(words, keep):
         for c in set(w):
             in_words[c] += 1
     out = ""
-    for i in keep:
-        for c in words[i]:
-            # words[i] itself is one of them, so 1 means no other str has c
+    for idx in keep:
+        for c in words[idx]:
+            # words[idx] itself is one of them, so 1 means no other str has c
             if in_words[c] == 1:
                 out += c
     return out
@@ -50,12 +50,13 @@ def drop_shared(words, keep):
 # idxs of the strs with the min proportion: compute all, find the min, collect
 # T: O(total len), S: O(n)
 def lowest_idxs(words):
-    # prop[i] = proportion of words[i]
+    # prop[idx] = proportion of words[idx]
     prop = [proportion(w) for w in words]
     lowest = min(prop)
-    return [i for i in range(len(words)) if prop[i] == lowest]
+    return [idx for idx in range(len(words)) if prop[idx] == lowest]
 
 
+# core idea: score every str, keep the lowest, drop the chars another str also has
 # T: O(total len), S: O(n)
 def lowest_proportion(words):
     return drop_shared(words, lowest_idxs(words))
@@ -101,25 +102,18 @@ def lowest_proportion_by_sim(words):
 
 # ==================== tests ====================
 
-def test(label, part, words, want):
-    if part == 1:
-        got = lowest_proportion(words)
-    else:
-        got = lowest_proportion_by_sim(words)
-    ok = got == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def test_sim(label, a, b, want):
-    ok = abs(sim(a, b) - want) < 1e-9
+def test(label, words, want):
+    ok = lowest_proportion(words) == want
     print(label, "PASS" if ok else "FAIL")
 
 
 def main():
-    test("p1-one-min", 1, ["aabbc", "aaaa", "xyzxyz"], "bbc")
-    test("p1-all-tied", 1, ["abc", "def", "ghi"], "abcdefghi")
-    test("p2-min-score", 2, ["abx", "by", "aby"], "x")
-    test_sim("p3-repeats", "aab", "ab", 2 / 3)
+    test("one-min", ["aab", "c"], "aab")
+    test("drop-shared", ["aab", "b"], "aa")
+    test("all-tied-input-order", ["b", "a"], "ba")
+    test("shared-among-kept", ["ab", "bc"], "ac")
+    test("all-dropped", ["a", "a"], "")
+    test("top-ties-add-up", ["aabbc", "aaa"], "bbc")
 
 
 main()

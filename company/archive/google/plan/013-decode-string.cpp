@@ -1,5 +1,5 @@
 // 013 · Decode String — LC 394, 339
-// Mother: select/05-stack/05-decode-string.cpp
+// Mother: select/cpp/05-stack/05-decode-string.cpp
 // (1) LC 394: decode k[encoded] = encoded repeated k times; brackets may nest
 // (2) LC 339 from a raw string like "[[2],-3]": sum of each int times its depth
 // reported: LC 394 x4, {k} decompression, nested list weight sum x3, 1p3a decode x3

@@ -1,5 +1,5 @@
 // 14 · codec family
-// copy of `select/16-bit-math-matrix/04-bit-ops.cpp`
+// copy of `select/cpp/16-bit-math-matrix/04-bit-ops.cpp`
 // Apple Bit Operations (Easy) — bit masks, x & (x - 1)
 // (1) apply op "flip" or "clear" to bit i (from LSB) of unsigned x, return it
 // (2) cnt set bits of a 32-bit unsigned value without strings or builtins

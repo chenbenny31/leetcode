@@ -1,5 +1,5 @@
 // 033 · First and Last Position (Binary Search Bounds) — LC 34, 35, 69, 278
-// Mother: select/04-binary-search/01-first-last-position.cpp
+// Mother: select/cpp/04-binary-search/01-first-last-position.cpp
 // LC 34: nums sorted ascending; [first, last] idx of target in O(log n), else [-1, -1]
 //
 // clarify:

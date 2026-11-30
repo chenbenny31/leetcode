@@ -1,5 +1,5 @@
 // 047 · Group Anagrams — LC 49, 249, 242
-// Mother: select/01-arrays-hashing/03-group-anagrams.cpp
+// Mother: select/cpp/01-arrays-hashing/03-group-anagrams.cpp
 // LC 49: group lowercase strings that are anagrams; any order of groups and words
 // reported: group shifted ×3, string bag, anagram subsequences
 //

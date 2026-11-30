@@ -1,5 +1,5 @@
 // 128 · Largest Rectangle in Histogram — LC 84
-// Mother: select/optional/05-stack/04-largest-rectangle-histogram.cpp
+// Mother: select/cpp/optional/05-stack/04-largest-rectangle-histogram.cpp
 // bars of width 1 with given heights; return area of largest rectangle
 // reported: LC tag #84; maximal rectangle in binary matrix (LC 85) x2 (FastPrep)
 //

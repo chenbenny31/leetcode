@@ -1,5 +1,5 @@
 // 38 · Cisco guides
-// copy of `select/08-graphs/02-course-schedule.cpp`
+// copy of `select/cpp/08-graphs/02-course-schedule.cpp`
 // LC 207 Course Schedule (Medium) — Kahn / three-color DFS
 // prereq[i] = {a, b} means b -> a; return if can finish all
 //

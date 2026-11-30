@@ -1,5 +1,5 @@
 // 130 · Serialize and Deserialize Binary Tree — LC 297
-// Mother: select/optional/07-trees/09-serialize-tree.cpp
+// Mother: select/cpp/optional/07-trees/09-serialize-tree.cpp
 // design a Codec: binary tree -> string -> the same tree
 // reported: 1p3a
 //

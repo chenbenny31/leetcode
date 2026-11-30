@@ -1,5 +1,5 @@
 // 23 · Longest Subarray With At Most K Distinct (Cisco OA, Medium) — LC 340 on ints
-// Mother: select/03-sliding-window/01-longest-substring-no-repeat.cpp
+// Mother: select/cpp/03-sliding-window/01-longest-substring-no-repeat.cpp
 // return len of the longest contiguous subarray with at most k distinct values
 //
 // clarify:

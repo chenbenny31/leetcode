@@ -1,5 +1,5 @@
 // 75 · Coin Change — LC 322
-// Mother: select/13-dp/02-coin-change.cpp
+// Mother: select/cpp/13-dp/02-coin-change.cpp
 // unlimited coins of each denomination; fewest coins that sum to amount, -1 if impossible
 //
 // clarify:

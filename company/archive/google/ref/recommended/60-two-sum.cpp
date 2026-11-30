@@ -1,5 +1,5 @@
 // 60 · Two Sum — LC 1, 217, 219
-// Mother: select/01-arrays-hashing/01-two-sum.cpp
+// Mother: select/cpp/01-arrays-hashing/01-two-sum.cpp
 // return idx of the two nums that add up to target; exactly one answer exists
 // reported: LC 1 ×2
 //

@@ -1,5 +1,5 @@
 // 122 · Time Based Key-Value Store — LC 981
-// Mother: select/14-design/06-time-map.cpp
+// Mother: select/cpp/14-design/06-time-map.cpp
 // set(key, value, timestamp) stores a version
 // get(key, timestamp) = value with largest timestamp <= given one, "" if none
 // reported: interval membership (46)

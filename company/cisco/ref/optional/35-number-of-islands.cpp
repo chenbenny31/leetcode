@@ -1,5 +1,5 @@
 // 35 · Cisco graduate 2025, guides
-// copy of `select/08-graphs/01-number-of-islands.cpp`
+// copy of `select/cpp/08-graphs/01-number-of-islands.cpp`
 // LC 200 Number of Islands (Medium) — grid flood fill (BFS) / union-find
 // grid of '1' land, '0' water; count islands (land connected up / down / left / right)
 //

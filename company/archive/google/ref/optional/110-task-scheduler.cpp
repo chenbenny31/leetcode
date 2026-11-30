@@ -1,5 +1,5 @@
 // 110 · Task Scheduler — LC 621
-// Mother: select/optional/10-heap/06-task-scheduler.cpp
+// Mother: select/cpp/optional/10-heap/06-task-scheduler.cpp
 // tasks = letters A-Z, 1 unit each, any order; same letter needs >= n units between runs
 // idle allowed; return min total units
 // reported: LC tag #50

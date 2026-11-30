@@ -95,4 +95,4 @@ int main() {
 // 2. ip in a.b.c.d/len -> mask = ~0u << (32 - len) (len 0: 0), compare ip & mask
 // 3. longest prefix match over CIDRs -> binary trie, company/cloudflare/ref/05
 // 4. accept "::" -> at most one empty run, standing for the missing zero groups
-// 5. all valid IPs from a digit str (LC 93) -> select/optional/12-backtracking/05
+// 5. all valid IPs from a digit str (LC 93) -> select/cpp/optional/12-backtracking/05

@@ -1,5 +1,5 @@
 // 119 · Longest Consecutive Sequence — LC 128
-// Mother: select/01-arrays-hashing/04-longest-consecutive.cpp
+// Mother: select/cpp/01-arrays-hashing/04-longest-consecutive.cpp
 // return len of longest run of consecutive ints (x, x+1, ...) present in unsorted nums
 //
 // clarify:

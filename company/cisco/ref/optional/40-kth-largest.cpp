@@ -1,5 +1,5 @@
 // 40 · Cisco guides: top K
-// copy of `select/10-heap/01-kth-largest.cpp`
+// copy of `select/cpp/10-heap/01-kth-largest.cpp`
 // LC 215 Kth Largest Element in an Array (Medium) — size-k min-heap / quickselect
 // return k-th largest of nums = k-th in descending sorted order (dup count)
 //

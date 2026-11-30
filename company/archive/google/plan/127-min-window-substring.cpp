@@ -1,5 +1,5 @@
 // 127 · Minimum Window Substring — LC 76
-// Mother: select/optional/03-sliding-window/02-min-window-substring.cpp
+// Mother: select/cpp/optional/03-sliding-window/02-min-window-substring.cpp
 // shortest substring of s containing every char of t with multiplicity; "" if none
 //
 // clarify:

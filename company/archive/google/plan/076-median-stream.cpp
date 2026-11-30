@@ -1,5 +1,5 @@
 // 076 · Find Median from Data Stream — LC 295, 480
-// Mother: select/10-heap/04-median-stream.cpp
+// Mother: select/cpp/10-heap/04-median-stream.cpp
 // (1) LC 295: addNum(num) from a stream; findMedian() = median so far
 // (2) LC 480: median of every window of k values, 1 <= k <= n
 // reported: LC 295, sliding window median ×2, trimmed average (027) ×5

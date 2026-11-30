@@ -1,5 +1,5 @@
 // 140 · LFU Cache — LC 460
-// Mother: select/optional/14-design/08-lfu-cache.cpp
+// Mother: select/cpp/optional/14-design/08-lfu-cache.cpp
 // get(key) / put(key, value) with capacity; full put evicts least frequently used key
 // ties -> least recently used; both get and put count as a use
 // reported: 1p3a

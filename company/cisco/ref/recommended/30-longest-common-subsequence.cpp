@@ -1,5 +1,5 @@
 // 30 · Cisco OA new grad: LC 583 = len(a) + len(b) - 2 * LCS
-// copy of `select/13-dp/04-longest-common-subsequence.cpp`
+// copy of `select/cpp/13-dp/04-longest-common-subsequence.cpp`
 // LC 1143 Longest Common Subsequence (Medium) — 2D DP over two prefixes
 // return len of the longest subsequence common to text1 and text2 (0 if none)
 //

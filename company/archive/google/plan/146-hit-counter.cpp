@@ -1,5 +1,5 @@
 // 146 · Design Hit Counter — LC 362
-// Mother: select/14-design/03-hit-counter.cpp
+// Mother: select/cpp/14-design/03-hit-counter.cpp
 // hit(timestamp) records a hit; getHits(timestamp) = num hits in last 300 s
 // window = (timestamp - 300, timestamp]; timestamps in seconds
 // reported: five-minute hit counter x2

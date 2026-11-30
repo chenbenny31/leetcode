@@ -1,5 +1,5 @@
 // 117 · Longest Common Subsequence — LC 1143
-// Mother: select/13-dp/04-longest-common-subsequence.cpp
+// Mother: select/cpp/13-dp/04-longest-common-subsequence.cpp
 // return len of longest subsequence common to text1 and text2 (0 if none)
 // reported: common parent sequence
 //

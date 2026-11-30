@@ -1,5 +1,5 @@
 // 78 · Combination Sum — LC 39
-// Mother: select/12-backtracking/03-combination-sum.cpp
+// Mother: select/cpp/12-backtracking/03-combination-sum.cpp
 // distinct positive candidates, each reusable; return all unique combos summing to target
 // reported: 1s and 2s summing to N ×4
 //

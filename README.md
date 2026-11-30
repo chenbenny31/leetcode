@@ -4,7 +4,7 @@ Where to start:
 
 - `STUDY_ORDER.md` — the current plan, and the `select/` problems ranked by Google report weight.
 - `select/` — the main bank: core problems by topic, each with its important follow-ups as code;
-  harder or niche ones in `select/optional/`.
+  harder or niche ones in `select/cpp/optional/`.
 - `company/google/`, `company/cloudflare/` — reported problems for those interviews.
 - `topic/` — the older 300-problem bank described below (reference only).
 

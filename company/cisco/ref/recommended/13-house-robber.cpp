@@ -1,5 +1,5 @@
 // 13 · Cisco OA ×6, "max non-adjacent chocolates"
-// copy of `select/13-dp/01-house-robber.cpp`
+// copy of `select/cpp/13-dp/01-house-robber.cpp`
 // LC 198 House Robber (Medium) — 1D DP, take or skip
 // houses in a row hold nums[i] >= 0; return max total without robbing two adjacent houses
 //

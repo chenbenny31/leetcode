@@ -1,5 +1,5 @@
 // 08 · Reachable nodes — graph basics drill (2026-11-27)
-// copy of `select/08-graphs/10-graph-reachability.cpp`
+// copy of `select/cpp/08-graphs/10-graph-reachability.cpp`
 // Reachable Nodes (graph basics) — hash-map adjacency list + DFS from start
 // edges are directed (u -> v); node ids are any ints, negative too
 // return every node reachable from start, in any order

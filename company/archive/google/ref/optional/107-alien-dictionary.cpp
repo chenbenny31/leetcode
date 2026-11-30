@@ -1,5 +1,5 @@
 // 107 · Alien Dictionary — LC 269
-// Mother: select/optional/08-graphs/08-alien-dictionary.cpp
+// Mother: select/cpp/optional/08-graphs/08-alien-dictionary.cpp
 // words sorted by unknown alien alphabet; return any valid order of the letters present
 // "" if none is consistent (cycle, or a word before its own prefix)
 //

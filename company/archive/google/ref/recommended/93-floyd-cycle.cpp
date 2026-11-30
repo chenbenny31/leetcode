@@ -1,5 +1,5 @@
 // 93 · Linked List Cycle II (Floyd) — LC 142, 287
-// Mother: select/06-linked-list/03-list-cycle-ii.cpp
+// Mother: select/cpp/06-linked-list/03-list-cycle-ii.cpp
 // return the node where the cycle begins, null if no cycle; O(1) extra space
 // reported: find the duplicate
 //

@@ -1,5 +1,5 @@
 // 31 · Cisco OA new grad: distinct pairs with sum K
-// copy of `select/01-arrays-hashing/01-two-sum.cpp`
+// copy of `select/cpp/01-arrays-hashing/01-two-sum.cpp`
 // LC 1 Two Sum (Easy) — hash map of earlier values
 // return idx of the 2 nums that add up to target; same element can't be used twice
 //

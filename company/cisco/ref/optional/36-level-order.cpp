@@ -1,5 +1,5 @@
 // 36 · Cisco graduate 2025, guides
-// copy of `select/07-trees/01-level-order.cpp`
+// copy of `select/cpp/07-trees/01-level-order.cpp`
 // LC 102 Binary Tree Level Order Traversal (Medium) — BFS by level size
 // return node values level by level, top first, each level left -> right
 //

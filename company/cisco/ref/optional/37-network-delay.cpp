@@ -1,5 +1,5 @@
 // 37 · Cisco guides: Dijkstra
-// copy of `select/09-advanced-graphs/01-network-delay.cpp`
+// copy of `select/cpp/09-advanced-graphs/01-network-delay.cpp`
 // LC 743 Network Delay Time (Medium) — Dijkstra with a min-heap
 // directed edges times[i] = [u, v, w], nodes 1..n; signal starts at k
 // return time until every node has it, or -1 if some node never gets it

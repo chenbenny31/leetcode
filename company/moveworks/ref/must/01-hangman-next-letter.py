@@ -25,50 +25,55 @@ def fits(word, board, guessed):
     return True
 
 
-# core idea: keep the dictionary words that fit the board; for each unguessed letter
-# count the fitting words that contain it; the letter in the most words wins
-# T: O(26 * W * L), S: O(W) — W = dictionary size, L = word len
-def next_letter(dictionary, board, guesses):
+# core idea: keep the words that fit the board; the unguessed letter in most of them wins
+# T: O(26 * W * L), S: O(W) — W = num of words, L = word len
+def next_letter(words, board, guesses):
     # letters already guessed, right or wrong
     guessed = set(guesses)
 
-    # dictionary words that still fit the board
-    cands = [w for w in dictionary if fits(w, board, guessed)]
+    # words that still fit the board
+    cands = [w for w in words if fits(w, board, guessed)]
 
     best = ""
     # num of fitting words containing best, and its total count in them (tie-break)
-    best_words = 0
+    best_hits = 0
     best_total = 0
     for i in range(26):
         c = chr(ord("a") + i)
         if c in guessed:
             continue
-        words = 0
+        hits = 0
         total = 0
-        for word in cands:
-            k = word.count(c)
-            if k > 0:
-                words += 1
-                total += k
-        # tuples compare words first, then total; scanning a..z with strict >,
+        for w in cands:
+            cnt = w.count(c)
+            if cnt > 0:
+                hits += 1
+                total += cnt
+        # tuples compare hits first, then total; scanning a..z with strict >,
         # the smaller letter wins a full tie
-        if (words, total) > (best_words, best_total):
+        if (hits, total) > (best_hits, best_total):
             best = c
-            best_words = words
+            best_hits = hits
             best_total = total
     return best
 
 
-def test(label, dictionary, board, guesses, want):
-    ok = next_letter(dictionary, board, guesses) == want
+def test(label, words, board, guesses, want):
+    ok = next_letter(words, board, guesses) == want
     print(label, "PASS" if ok else "FAIL")
 
 
 def main():
-    test("most-words", ["apple", "ample", "angle", "maple"], "a___e", "ae", "l")
-    test("wrong-guess-filters", ["bat", "cat", "hat"], "_at", "atc", "b")
-    test("tie-by-occurrences", ["acc", "abd"], "a__", "a", "c")
-    test("no-fit", ["cat", "dog"], "_____", "", "")
+    test("most-words", ["ab", "ac"], "__", "", "a")
+    test("tie-smallest-letter", ["ab"], "__", "", "a")
+    test("tie-more-occurrences", ["abb"], "___", "", "b")
+    test("words-not-occurrences", ["aa", "bc", "bd"], "__", "", "b")
+    test("skip-guessed", ["ab"], "a_", "a", "b")
+    test("wrong-len", ["ab", "c"], "_", "", "c")
+    test("revealed-must-match", ["ab", "cd", "ce"], "a_", "a", "b")
+    test("wrong-guess-filters", ["zy", "cd", "ad"], "__", "c", "a")
+    test("no-fit", ["ab"], "_", "", "")
+    test("all-revealed", ["ab"], "ab", "ab", "")
 
 
 main()

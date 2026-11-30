@@ -169,7 +169,7 @@ int main() {
 // 1. delete without the head special case -> walk a Node** that points at the link to cur
 // 2. delete every node with val (LC 203) -> same walk, don't stop at the first match
 // 3. reverse left..right (LC 92) -> stop before left, head-insert each next node
-// 4. where the cycle starts (LC 142) -> select/06-linked-list/03-list-cycle-ii
+// 4. where the cycle starts (LC 142) -> select/cpp/06-linked-list/03-list-cycle-ii
 // 5. middle node -> slow / fast, slow is the middle when fast hits the end
 // 6. doubly linked list -> fix both next and prev; delete given the node needs no copy
 // 7. binary list to int (LC 1290, reported in the OA) -> ref/recommended/22

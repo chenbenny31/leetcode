@@ -1,5 +1,5 @@
 // 116 · Binary Tree Vertical Order Traversal — LC 314
-// Mother: select/optional/07-trees/10-vertical-order-traversal.cpp
+// Mother: select/cpp/optional/07-trees/10-vertical-order-traversal.cpp
 // return node values column by column, left to right; inside a column top to bottom
 // same row and column -> left to right
 //

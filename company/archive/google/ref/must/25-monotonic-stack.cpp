@@ -1,5 +1,5 @@
 // 25 · Daily Temperatures (Monotonic Stack) — LC 739, 496, 503, 1944
-// Mother: select/05-stack/03-daily-temperatures.cpp
+// Mother: select/cpp/05-stack/03-daily-temperatures.cpp
 // (1) LC 739: for each day, days until a strictly warmer temp; 0 if none
 // (2) visible people to the left: for each person, cnt of people seen on the left
 // reported: visible people to the left x3 (countVisibleLeft); temperature monitor

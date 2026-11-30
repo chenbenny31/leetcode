@@ -1,5 +1,5 @@
 // 110 · Best Time to Buy and Sell Stock / Kadane — LC 121, 53, 1911
-// Mother: select/13-dp/11-best-time-stock.cpp
+// Mother: select/cpp/13-dp/11-best-time-stock.cpp
 // prices[i] = price on day i; buy once, sell on a later day; return max profit
 // reported: Kadane, alternating sum, max ends score (012), grid checkpoints (052)
 //

@@ -1,5 +1,5 @@
 // 006 · Accounts Merge (Union-Find) — LC 547, 721, 1101, 1319
-// Mother: select/08-graphs/07-accounts-merge.cpp
+// Mother: select/cpp/08-graphs/07-accounts-merge.cpp
 // LC 721: accounts[i] = [name, emails...]; accounts sharing an email = one person
 // return [name, sorted distinct emails...] per person, any order
 //

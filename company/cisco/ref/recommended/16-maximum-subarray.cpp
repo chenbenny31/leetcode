@@ -1,5 +1,5 @@
 // 16 · Cisco SDE1 OA, guides
-// copy of `select/13-dp/16-maximum-subarray.cpp`
+// copy of `select/cpp/13-dp/16-maximum-subarray.cpp`
 // LC 53 Maximum Subarray (Medium) — Kadane: best sum ending here
 // return the largest sum of a non-empty contiguous subarray of nums
 //

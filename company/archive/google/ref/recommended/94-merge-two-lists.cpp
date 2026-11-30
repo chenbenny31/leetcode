@@ -1,5 +1,5 @@
 // 94 · Merge Two Sorted Lists — LC 21, 2
-// Mother: select/06-linked-list/02-merge-two-lists.cpp
+// Mother: select/cpp/06-linked-list/02-merge-two-lists.cpp
 // splice the nodes of two sorted lists into one sorted list, return its head
 // reported: add two numbers
 //

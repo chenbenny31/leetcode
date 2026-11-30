@@ -1,5 +1,5 @@
 // 109 · 3Sum — LC 15, 259
-// Mother: select/02-two-pointers/01-three-sum.cpp
+// Mother: select/cpp/02-two-pointers/01-three-sum.cpp
 // return all unique value triplets [a, b, c] (distinct idx) with a + b + c == 0
 // reported: sum below target ×2
 //

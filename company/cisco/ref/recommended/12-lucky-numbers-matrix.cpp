@@ -60,4 +60,4 @@ int main() {
 // 2. distinct values -> at most one answer: min of row maxes == max of column mins
 // 3. O(1) extra space -> for each row find its max col, then scan that column once
 // 4. diagonal zig-zag traverse (LC 498, Cisco OA) -> diagonal d = r + c; reverse even d
-// 5. rotate 90 degrees (LC 48, Cisco OA) -> select/16-bit-math-matrix/02-rotate-image
+// 5. rotate 90 degrees (LC 48, Cisco OA) -> select/cpp/16-bit-math-matrix/02-rotate-image

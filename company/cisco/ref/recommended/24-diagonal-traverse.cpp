@@ -54,4 +54,4 @@ int main() {
 // 1. no zig-zag, every diagonal top-down (LC 1424 style) -> drop the parity branch
 // 2. jagged rows (LC 1424) -> bucket (r + c) -> values, push rows bottom-up, read buckets
 // 3. anti-diagonals only -> same d loop, one direction
-// 4. spiral instead -> select/16-bit-math-matrix/01-spiral-matrix
+// 4. spiral instead -> select/cpp/16-bit-math-matrix/01-spiral-matrix

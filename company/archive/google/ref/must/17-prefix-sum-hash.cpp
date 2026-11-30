@@ -1,5 +1,5 @@
 // 17 · Subarray Sum Equals K (Prefix Sum + Hash) — LC 560, 523, 974, 1590, 325, 525, 1109
-// Mother: select/01-arrays-hashing/02-subarray-sum-k.cpp
+// Mother: select/cpp/01-arrays-hashing/02-subarray-sum-k.cpp
 // (1) LC 560: count non-empty subarrays with sum k (negatives, zeros allowed)
 // (2) remove exactly 1 element; can the rest split into prefix / suffix with equal sums?
 // (3) rects [r1, c1, r2, c2] (inclusive) on m x n grid; max num of rects covering a cell

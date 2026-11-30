@@ -1,5 +1,5 @@
 // 03 · Longest Substring Without Repeats, Return It (Cisco embedded live, Medium) — LC 3
-// Mother: select/03-sliding-window/01-longest-substring-no-repeat.cpp
+// Mother: select/cpp/03-sliding-window/01-longest-substring-no-repeat.cpp
 // return the longest substring of s with no repeated char (not just its len)
 //
 // clarify:

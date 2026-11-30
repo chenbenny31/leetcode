@@ -1,5 +1,5 @@
 // 43 · Merge Intervals — LC 56, 57, 759, 1229
-// Mother: select/11-intervals-greedy/01-merge-intervals.cpp
+// Mother: select/cpp/11-intervals-greedy/01-merge-intervals.cpp
 // LC 56: merge all overlapping closed intervals; touching [1,2] [2,3] merge; unsorted
 // reported: employee free time, LC 56 ×2, roster merge shifts (10)
 //

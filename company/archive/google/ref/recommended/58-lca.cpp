@@ -1,5 +1,5 @@
 // 58 · Lowest Common Ancestor of a Binary Tree — LC 236, 1676, 1110
-// Mother: select/07-trees/02-lca.cpp
+// Mother: select/cpp/07-trees/02-lca.cpp
 // (1) LC 236: lowest common ancestor of p and q; a node may be its own ancestor
 // (2) LC 1110: delete nodes with val in toDelete; return the forest's roots
 // reported: common ancestor / manager of k ×2, pedigree ×2, delete -> forest ×2

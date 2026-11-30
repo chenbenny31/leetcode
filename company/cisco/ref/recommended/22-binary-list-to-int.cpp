@@ -54,5 +54,5 @@ int main() {
 // 1. more than 64 nodes -> return value % mod, taken at each step
 // 2. least significant bit first -> value += bit << i, i = idx of the node
 // 3. delete given only the node (LC 237) -> copy next's val, unlink next
-// 4. reverse the list (LC 206, reported in C, both ways) -> select/06-linked-list/01
-// 5. has a cycle (LC 141, reported) -> select/06-linked-list/03, true at first meeting
+// 4. reverse the list (LC 206, reported in C, both ways) -> select/cpp/06-linked-list/01
+// 5. has a cycle (LC 141, reported) -> select/cpp/06-linked-list/03, true at first meeting

@@ -2,7 +2,7 @@
 
 86 core problems (母题) in 16 topic folders, plus 63 harder or niche ones in `optional/<topic>/`. A core file holds one mother problem and nothing else, written as terse one-line notes: the header (title, the problem in 1–2 lines, then `// clarify:` with one point per line), above each solution `// core idea:` in one line and `// T: O(..), S: O(..)` (explained only when unusual, e.g. n * n!), 2–4 hand-made tests printing `label PASS/FAIL`, and a closing `// follow-up:` block where every variant is one line `<variant> -> <idea>`; a snippet, if it is clearer than words, sits in a `/* */` block after it. A file has more than one solution only when the mother problem itself has several standard named techniques (each labelled `// solution k: <name>; <when to use>`) (top-k: heap / buckets / quickselect; course schedule: Kahn / three-color DFS; islands: flood fill / union-find; LIS: O(n²) / tails; sort: merge / quick; primes: trial division / sieve). Code for company-reported variants lives in `company/<company>/ref/`, not here. The topic list was checked against NeetCode 150 (2026-11-12): every one of its patterns has a mother file here (core or `optional/`) or a follow-up idea line. Tiers, order and caps are in **How to use** below. Inside a topic, files are numbered by priority (01 = do first; numbers are shared with `optional/`).
 
-Every problem is one C++ file `NN-slug.cpp`. Run: `g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined F.cpp && ./a.out`.
+Two languages, same layout (2026-11-30): `cpp/<topic>/NN-slug.cpp` and `py/<topic>/NN-slug.py`. Every path in this README is relative to `cpp/`; the Python file, when there is one, sits at the same path under `py/`. Python is the default from now on: `py/` has the 30 Tier 1 files so far, C++ stays for problems that need it. Run: `python3 F.py`, or `g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined F.cpp && ./a.out`.
 
 Tags = companies whose reports included the same LeetCode problem (historical; those company folders are gone).
 
@@ -10,9 +10,9 @@ Tags = companies whose reports included the same LeetCode problem (historical; t
 
 | Tier | What | How | Budget |
 |---|---|---|---|
-| 1 | the 30 files in the table below | type cold, timer on, 15 minutes each, then diff against the file | about 8 hours in total; redo a file only if it took over 15 minutes |
+| 1 | the 30 files in the table below, in Python (`py/`) | type cold, timer on, 15 minutes each, then diff against the file | about 8 hours in total; redo a file only if it took over 15 minutes |
 | 2 | the other 56 core files | read the header, the core idea and the follow-ups; type one only if its pattern felt shaky in Tier 1 | 5 minutes each |
-| optional | `optional/<topic>/` | open a file only when a target company reported that problem | — |
+| optional | `cpp/optional/<topic>/` | open a file only when a target company reported that problem | — |
 
 - **Difficulty cap.** Core holds LeetCode Easy / Medium at NeetCode level: one standard pattern, typed in 15 minutes. Two files that are Hard by label stay because each is a 15-line heap pattern asked everywhere (LC 23, LC 295). Other Hard problems and company-specific ones live in `optional/` (nine core files moved there on 2026-11-27: LC 239, 224, 127, 1293, 778, 329, 698, 967 and pair-up-no-rematch).
 - **Size cap.** Tier 1 has at most 30 files and core at most 90. To add one, move a colder one to `optional/`. A new core file needs a real interview or two reports behind it.

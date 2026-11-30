@@ -1,5 +1,5 @@
 // 123 · Interval List Intersections — LC 986
-// Mother: select/11-intervals-greedy/04-interval-list-intersections.cpp
+// Mother: select/cpp/11-intervals-greedy/04-interval-list-intersections.cpp
 // two sorted, disjoint lists of closed intervals
 // (1) LC 986: every intersection, in order
 // (2) union of the two lists, in order

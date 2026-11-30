@@ -1,5 +1,5 @@
 // 112 · Edit Distance — LC 72
-// Mother: select/optional/13-dp/05-edit-distance.cpp
+// Mother: select/cpp/optional/13-dp/05-edit-distance.cpp
 // min num of single-char inserts, deletes, replaces to turn word1 into word2
 // reported: LC tag #58
 //
