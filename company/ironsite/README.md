@@ -11,8 +11,8 @@ folder; don't add others (no per-problem notes).
   Francisco, on-site. The posting asks for 4+ years (another version says 5+); they
   invited him anyway, so expect a full-bar round.
 - Interview: Thu 2026-12-03, 10:00 Pacific. The invitation describes it as a DSA
-  problem with game elements. Python by default since 2026-11-30 (ask at the start); the
-  `ref/` files are C++ so far.
+  problem with game elements, with Fred on CoderPad. Python by default since 2026-11-30
+  (ask at the start); `ref/must/` has Python and C++ versions.
 - No public interview reports found (2026-11-29: Glassdoor, 1point3acres, Blind,
   PracHub, LeetCode Discuss). The bank below is the usual shape of a "game" DSA round:
   implement the rules of a board or turn-based game, then extend them (win check, a new
@@ -24,8 +24,10 @@ folder; don't add others (no per-problem notes).
 ## Folders
 
 - `prep/` — his own hand-written solutions. Never create, edit or reformat files here.
-- `ref/` — AI reference solutions, `NN-slug.cpp`, in `must/`, `recommended/`,
-  `optional/`. The number is the priority order (01 first, across the three folders).
+- `ref/` — AI reference solutions in `must/`, `extend/`, `optional/`. The
+  number is the priority order (01 first, across the three folders). `must/` has
+  each problem as `NN-slug.py` (2026-12-01: he codes the round in Python) and
+  `NN-slug.cpp`; the other two folders are C++ only.
 
 ## How to run a session
 
@@ -36,7 +38,8 @@ before writing code ("after these three moves, what does `move` return?").
 
 ## Code conventions
 
-The cpp-live-interview-style skill. A game is a small class: data members first (the
+The python-interview-style skill for the `.py` files, the cpp-live-interview-style
+skill for the `.cpp` ones. A game is a small class: data members first (the
 board and whatever makes the next check O(1)), then one public method per action.
 Tests: one `test(label, ..., want)` that plays a list of moves through a small `play`
 helper, as many cases as it takes to cover every `clarify:` point and branch, each the
@@ -51,15 +54,15 @@ The `prep/` column names his file (— = not written yet).
 
 | # | File | Source | Difficulty | Core DS / algorithm | What it tests | `prep/` |
 |---|---|---|---|---|---|---|
-| 01 | `01-tic-tac-toe.cpp` | LC 348; the default "game" question | Medium | counters per row / column / diagonal, +1 / -1 per player | O(1) win check; both diagonals | — |
-| 02 | `02-connect-four.cpp` | classic startup game question (not on LC) | Medium | column heights + count from the last piece in 4 directions | gravity; k in a row; full or invalid column | — |
-| 03 | `03-snake-game.cpp` | LC 353 | Medium | deque of the body + set of cells | the tail moves before the collision check; growing; food in order | — |
-| 04 | `04-game-of-life.cpp` | LC 289 | Medium | two-bit states in place | every cell updates at once; 8 neighbors; edges | — |
-| 05 | `05-minesweeper.cpp` | LC 529 | Medium | BFS reveal, mark when pushed | digits stop the spread; diagonal mines count | — |
-| 06 | `06-snakes-and-ladders.cpp` | LC 909 | Medium | BFS over squares, square → (row, col) | boustrophedon rows; no chaining; unreachable | — |
-| 07 | `07-2048-move.cpp` | classic startup game question (not on LC) | Medium | slide one line: drop zeros, merge once, pad | a tile merges once; the pair nearest the wall merges first; 4 directions | — |
+| 01 | `01-tic-tac-toe.py` (+ `.cpp`) | LC 348; the default "game" question | Medium | counters per row / column / diagonal, +1 / -1 per player | O(1) win check; both diagonals | — |
+| 02 | `02-connect-four.py` (+ `.cpp`) | classic startup game question (not on LC) | Medium | column heights + count from the last piece in 4 directions | gravity; k in a row; full or invalid column | — |
+| 03 | `03-snake-game.py` (+ `.cpp`) | LC 353 | Medium | deque of the body + set of cells | the tail moves before the collision check; growing; food in order | — |
+| 04 | `04-game-of-life.py` (+ `.cpp`) | LC 289 | Medium | two-bit states in place | every cell updates at once; 8 neighbors; edges | — |
+| 05 | `05-minesweeper.py` (+ `.cpp`) | LC 529 | Medium | BFS reveal, mark when pushed | digits stop the spread; diagonal mines count | — |
+| 06 | `06-snakes-and-ladders.py` (+ `.cpp`) | LC 909 | Medium | BFS over squares, square → (row, col) | boustrophedon rows; no chaining; unreachable | — |
+| 07 | `07-2048-move.py` (+ `.cpp`) | classic startup game question (not on LC) | Medium | slide one line: drop zeros, merge once, pad | a tile merges once; the pair nearest the wall merges first; 4 directions | — |
 
-### Recommended — read: say the approach and T/S, read the code once — `ref/recommended/`
+### Extend — read: say the approach and T/S, read the code once — `ref/extend/`
 
 | # | File | Source | Difficulty | Core DS / algorithm | What it tests | `prep/` |
 |---|---|---|---|---|---|---|
@@ -80,11 +83,11 @@ The `prep/` column names his file (— = not written yet).
 
 ## Doing order
 
-1. Tue 12-01: `must/01`, `02`, `03` typed cold, 25 minutes each, out loud.
-2. Wed 12-02: `must/04`–`07`; read `recommended/08`–`12`.
-3. Thu 12-03 morning: re-type `must/02` (Connect Four: the most general win check);
-   read `recommended/13`–`15` if time is left. `optional/16` only if everything else is
-   done.
+1. Tue 12-01: `must/01`, `02`, `03`, `04` typed cold, 25 minutes each, out loud.
+2. Wed 12-02 (after the Mechanize call): `must/05`–`07`, then `must/02` again (Connect
+   Four: the most general win check); read `extend/08`–`12`.
+3. Thu 12-03, 8:30: re-type `must/01` as a warm-up. `extend/13`–`15` and
+   `optional/16` only if everything else is done.
 
 Follow-ups worth saying out loud on every game problem: undo, a bigger board or k in a
 row, enforcing turns, detecting a draw, and how a computer player would choose a move

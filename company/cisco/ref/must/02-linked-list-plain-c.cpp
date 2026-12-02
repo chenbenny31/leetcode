@@ -172,4 +172,4 @@ int main() {
 // 4. where the cycle starts (LC 142) -> select/cpp/06-linked-list/03-list-cycle-ii
 // 5. middle node -> slow / fast, slow is the middle when fast hits the end
 // 6. doubly linked list -> fix both next and prev; delete given the node needs no copy
-// 7. binary list to int (LC 1290, reported in the OA) -> ref/recommended/22
+// 7. binary list to int (LC 1290, reported in the OA) -> ref/oa/42

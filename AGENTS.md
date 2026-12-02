@@ -60,12 +60,18 @@ Rules that hold across the repo:
 - `company/moveworks/ref/` (2026-11-30): Python only; it holds only problems reported from
   Moveworks or ServiceNow interviews (no OA problems), all in `must/`, whatever their
   difficulty.
-- `company/cisco/ref/`, `company/archive/scientech/ref/` and `company/moveworks/ref/` are numbered
-  in priority order (01 first, across the tier folders) instead of stable ids: `must/` =
-  type it cold once, then `recommended/` and `optional/` by importance; renumber when the
-  order changes (2026-11-22 request). Every reported problem of the company has a file
-  there; one already solved elsewhere is copied in with a `// copy of <path>` header line,
-  so copy it again when the source changes.
+- Company `ref/` tiers (2026-12-01 request, replaces `recommended/`): `must/` = every
+  problem reported from a live round of that company, ordered by how recent and how
+  often; `extend/` = for each `must/` pattern, one high-frequency LeetCode problem of
+  the same family that needs a different technique (no duplicates of `must/`, about a
+  dozen at most); `oa/` = OA problems, kept out of the study order; `optional/` =
+  leftovers. Done for `cisco/` and `ironsite/`; `google/` and `archive/` keep
+  `recommended/` until they are touched.
+- `company/cisco/ref/`, `company/ironsite/ref/` and `company/moveworks/ref/` are numbered
+  in priority order (01 first, across the tier folders) instead of stable ids; renumber
+  when the order changes (2026-11-22 request). Every reported problem of the company has
+  a file there; one already solved elsewhere is copied in with a `// copy of <path>`
+  header line, so copy it again when the source changes.
 - Difficulty cap for every company `ref/` (2026-11-27 request, after the Scientech round
   asked plain graph reachability): no problem above NeetCode level (NeetCode 150 /
   LeetCode easy-medium patterns, typed in 15 minutes). Anything harder or more exotic

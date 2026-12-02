@@ -59,4 +59,4 @@ int main() {
 
 // follow-up:
 // 1. Nim (LC 292) -> lose iff n % 4 == 0: whatever you take, the other makes it 4
-// 2. take from either end (LC 486) -> interval DP on the score gap (recommended/13)
+// 2. take from either end (LC 486) -> interval DP on the score gap (extend/13)

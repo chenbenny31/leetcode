@@ -18,12 +18,14 @@ reported variants that need different code); `must/00` is his own round 1.
 
 ## Now — plan and progress (agents: read first, update the log)
 
-- **Next interviews:** Moveworks Mon 2026-11-30, Ironsite Thu 2026-12-03 10:00
-  (`company/ironsite/`), Cisco Fri 2026-12-04 (moved again on 11-29; Scientech QD
-  round 1 was Fri 2026-11-27; its folder is now `company/archive/scientech/`) (Cisco moved from 11-24 on 2026-11-23; Moveworks corrected from 11-23 on
-  11-22). The week plan below comes first; the Google plan waits (Google next round not
-  scheduled; Cloudflare Argo HM was 2026-11-16, next steps in
-  `company/cloudflare/README.md`; Amazon and PlusAI are done).
+- **Next interviews:** Mechanize recruiter screen Wed 2026-12-02 11:40
+  (`~/Code/interview/jd/mechanize.md`); Ironsite Thu 2026-12-03 10:00-11:00 (CoderPad,
+  `company/ironsite/`), then a meeting with Jessica Staddon at 11:30 on the Oakland
+  campus (time proposed, not confirmed); Cisco Fri 2026-12-04 4:00-4:45 PM (Webex +
+  HackerRank). Done: Moveworks round 1 (2026-11-30), Scientech QD round 1 (2026-11-27,
+  folder now `company/archive/scientech/`). The week plan below comes first; the Google
+  plan waits (Google next round not scheduled; Cloudflare Argo HM was 2026-11-16, next
+  steps in `company/cloudflare/README.md`; Amazon and PlusAI are done).
 - **Plan (2026-11-21 → 12-04).** ✍ = type cold once (timer on, then diff against the
   file). 📖 = read: say the approach and T/S out loud, read the code once. Every company
   `ref/` is in priority order: all of `must/` is ✍, then read on in number order. Company
@@ -63,7 +65,7 @@ reported variants that need different code); `must/00` is his own round 1.
     loud with the three steps in `~/Code/interview/LESSONS.md` §2. ✍
     reachability from a blank file (10 min; that Moveworks file moved to `_to_delete/` on
     11-29) · ✍ `must/01` Hangman
-    · ✍ `must/02` all 3 parts · ✍ `must/03` both parts. Evening: ✍ `cisco/ref/must/08`
+    · ✍ `must/02` all 3 parts · ✍ `must/03` both parts. Evening: ✍ `cisco/ref/extend/15`
     reachability in C++ (10 min) · ✍ `cisco/ref/must/01` easy set (20-minute sitting).
   - **Sun 11-29 · Moveworks rest, timed.** ✍ `must/04` citation + merge · ✍ `must/05` Word
     Break · ✍ `must/06` LRU · ✍ `must/07` LC 1249 · ✍ `must/08` LC 2697 · 📖
@@ -76,20 +78,31 @@ reported variants that need different code); `must/00` is his own round 1.
     restructured that morning (every reported problem in `must/`, C++ except the string
     ones; older day lines use the old numbers);
     `PROJECT_GRILL.md` §0–§1 once. Evening: rest, or ✍ `ironsite/ref/must/01` if fresh.
-  - **Tue 12-01 · Ironsite (C++, game-style DSA).** ✍ `ironsite/ref/must/01` Tic-Tac-Toe
-    · ✍ `02` Connect Four · ✍ `03` Snake, 25 minutes each, out loud with the three steps
-    in `~/Code/interview/LESSONS.md` §2.
-  - **Wed 12-02 · Ironsite.** ✍ `must/04` Game of Life · ✍ `05` Minesweeper · ✍ `06`
-    Snakes and Ladders · ✍ `07` 2048 · 📖 `recommended/08`–`12`. Say the embr 30-second
-    version and its Ironsite add-ons (`PROJECT_GRILL.md` §4) out loud.
-  - **Thu 12-03 · Ironsite interview, 10:00.** Morning: re-type `must/02`. Afternoon,
-    Cisco: ✍ `cisco/ref/must/03` LC 3 returning the substring · ✍ `must/04` register
-    bits · ✍ `must/05` K-step bit flip · ✍ `must/09` LC 88 with scattered slots, once on
-    paper · notes 3.6 (C pointers), 3.8 (switching), 3.1 in
-    `~/Code/interview/coding/cisco_moveworks_round_notes.md`. Evening: `CORE.md` ★ items
-    with the C++ part and the Cisco add-ons (30 min).
-  - **Fri 12-04 · Cisco interview.** Morning: ✍ `must/06` LC 287 · ✍ `must/07` LRU · ✍
-    `must/08` reachability · 📖 `recommended/10`–`16`.
+  - **Daily shape (2026-12-01).** About 3 hours of timed practice a day; the rest of the
+    day goes to whichever interview is next. Python unless a problem is C-style.
+  - **Tue 12-01 · Ironsite (game-style DSA).** 3 h: ✍ `ironsite/ref/must/01` Tic-Tac-Toe
+    · ✍ `02` Connect Four · ✍ `03` Snake · ✍ `04` Game of Life, 25 minutes each, out
+    loud with the three steps in `~/Code/interview/LESSONS.md` §2. Evening, Mechanize
+    (30 min): say the intro, the workflow answer and the embr story in
+    `~/Code/interview/jd/mechanize.md` out loud; look at GBA Eval.
+  - **Wed 12-02 · Mechanize 11:40, then Ironsite.** Morning: the Mechanize answers once
+    more, no new problems. Afternoon, 3 h: ✍ `must/05` Minesweeper · ✍ `06` Snakes and
+    Ladders · ✍ `07` 2048 · ✍ `02` Connect Four again · 📖 `extend/08`–`12`.
+    Evening: the embr 30-second version and its Ironsite add-ons (`PROJECT_GRILL.md`
+    §4), the three questions in `~/Code/interview/jd/ironsite.md`.
+  - **Thu 12-03 · Ironsite 10:00; Staddon 11:30 if confirmed.** 8:30: ✍ `must/01` as a
+    warm-up, `LESSONS.md` once. Afternoon, 3 h, Cisco: ✍ `cisco/ref/must/01` easy set
+    (20-minute sitting) · ✍ `02` linked list in plain C · ✍ `03` LC 3 returning the
+    substring · ✍ `04` register bits in C · ✍ `05` K-step bit flip. Evening: notes 3.6
+    (C pointers), 3.8 (switching), 3.1 in
+    `~/Code/interview/coding/cisco_moveworks_round_notes.md`; `CORE.md` ★ items with the
+    C++ part and the Cisco add-ons (30 min).
+  - **Fri 12-04 · Cisco 4:00 PM.** Morning, 3 h: ✍ `must/06` LC 287 · ✍ `07` LRU · ✍
+    `08` LC 88 with scattered slots, once on paper · ✍ `09` LC 2034 · ✍ `10` islands · ✍
+    `11` level order · ✍ `12` no-signal gaps · 📖 `13`, `14` · ✍ `extend/15`
+    reachability (10 min) · 📖 `extend/16`–`26`. 2:30 PM: ✍ `must/01` again as a
+    warm-up, then stop. (Cisco `ref/` was regrouped on 12-01: live-round reports in
+    `must/`, `extend/` instead of `recommended/`, the OA pool in `oa/`.)
   - **After 12-04.** `select/README.md` Tier 1 in Python (`select/py/`), five files a day,
     15 minutes each.
 - Ironsite (2026-11-29, field infrastructure engineer, a DSA problem with game elements,
