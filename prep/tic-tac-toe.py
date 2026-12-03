@@ -60,3 +60,42 @@ main()
 
 # bigger board, k in row wins -> count from last move in 4 directions
 # undo -> subtract the add
+
+DIRS = [(0, 1), (1, 0), (1, 1), (1, -1)]
+
+class TicTacToeK:
+    def __init__(self, n, k):
+        self.n = n
+        self.k = k
+        self.board = [[0] * n for _ in range(n)]
+
+    # count matching neighbors on one side of this new mark
+    def count_dir(self, r, c, dr, dc, player):
+        cnt = 0
+        for _ in range(self.k - 1):
+            r += dr
+            c += dc
+            if not (0 <= r < self.n and 0 <= c < self.n):
+                break
+            if self.board[r][c] != player:
+                break
+            cnt += 1
+        return cnt
+
+    def move(self, r, c, player):
+        self.board[r][c] = player
+
+        for dr, dc in DIRS:
+            cnt = 1
+            cnt += self.count_dir(r, c, dr, dc, player)
+            cnt += self.count_dir(r, c, -dr, -dc, player)
+            if cnt >= self.k:
+                return player
+        return 0
+
+def test(label, n, k, moves, want):
+    game = TicTacToeK(n, k)
+    get = []
+    for r, c, player in moves:
+        get.append(game.move(r, c, player))
+    print(label, "PASS" if get == want else "FAIL")
