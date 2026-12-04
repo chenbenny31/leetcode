@@ -48,20 +48,18 @@ don't add others (no per-problem notes).
   frequent: Row Max / Column Min (×4), House Robber (×6), Maximum Difference = LC 121
   (×3), Find Last Cell (×4), digit-sum count (×3), `(ab){3}` expansion, look-and-say,
   compress ranges (input may be unsorted: don't sort).
-- Language: Python by default since 2026-11-30 (ask at the start whether Python is fine);
-  the `ref/` files are C++ so far. If the interviewer wants C, `ref/must/02` (plain C
-  lists) and `ref/must/04` (register bits) are the ones to know in C.
+- Language: Python for the algorithms (confirm at the start). Practice `ref/must/02`
+  (plain-C linked lists) and `ref/must/04` (register bits) with C semantics.
 
 ## Folders
 
 - `prep/` — his own hand-written solutions. Never create, edit or reformat files here.
-- `ref/` — AI reference solutions, `NN-slug.cpp` (a few `.py`), in four folders:
+- `ref/` — numbered reference solutions, mostly Python, in four tiers:
   `must/` (reported in live rounds), `extend/` (same family, different technique),
   `optional/` and `oa/` (the OA pool, reference only); rules under "Tiers". The number
   is the priority order across the folders, 01 first (renumbered 2026-12-01, when
-  `recommended/` was split into `extend/` and `oa/`). Reported problems already solved
-  elsewhere in the repo are copied in, so everything Cisco is here. The old
-  `recommended/` folder is empty and can be deleted.
+  `recommended/` was split into `extend/` and `oa/`). Some older entries in the
+  extension, optional, and OA tables are retained as problem notes.
 
 ## How to run a session
 
@@ -71,23 +69,16 @@ don't add others (no per-problem notes).
 2. Say the reduction out loud first ("this is fast / slow pointers"), then a very concise
    derivation, T/S, and the full code. It is a live round: talk while typing and dry-run
    one small example before saying "done".
-3. "check" = compile his `prep/` file with `g++ -std=c++17 -Wall -Wextra
-   -fsanitize=address,undefined`, run its tests, report only errors; never edit his file.
+3. For "check", run the file's own tests and report only errors. Use `python3 file.py`
+   for Python or compile C++ with `g++ -std=c++17 -Wall -Wextra` before running it.
 
 ## Code conventions
 
-Same as `select/README.md`: one runnable C++17 file, `using std::x;` (no `std::` in the
-body), the textbook solution you can type live, `// clarify:` one point per line,
-`// core idea:` and `// T: .., S: ..` above each solution, comments only on key data
-structures and easy-to-get-wrong lines, `test(label, ..., want)` printing `label PASS` /
-`label FAIL` (`check(ok, label)` for step-by-step files), 2–4 hand-made tests, a closing
-`// follow-up:` block of numbered one-liners (`// N. variant -> what changes`). Lines
-stay within 90 columns. `ref/must/02` uses `malloc` / `free` and no containers in the
-solutions on purpose; `must/13` is Python because its statement requires Python; `must/12` and
-`extend/22` are Python because they were written after the 2026-11-30 language rule.
-
-Run a file with `g++ -std=c++17 -Wall -Wextra -g -fsanitize=address,undefined <file> -o a
-&& ./a`.
+Use the Python interview style for one runnable file per problem. State one assumption
+per line, give time and space bounds above the solution, and end with numbered
+follow-up one-liners. Tests print `label PASS` or `label FAIL` and cover each base-case
+branch with a small input. Keep lines within 90 columns. The two C++17 files exercise
+`malloc` / `free`, pointer rewiring, and fixed-width register operations.
 
 ## Tiers
 
@@ -107,20 +98,20 @@ The `prep/` column names his file (— = not written yet).
 
 | # | File | Source | Difficulty | Core DS / algorithm | What it tests | `prep/` |
 |---|---|---|---|---|---|---|
-| 01 | `01-phone-screen-easy-set.cpp` | phone screen 2026-11 | Easy | two pointers, count map, fast / slow, stack | six warm-ups in one file | — |
+| 01 | `01-phone-screen-easy-set.py` | phone screen 2026-11 | Easy | two pointers, count map, fast / slow, stack | six warm-ups in one file | — |
 | 02 | `02-linked-list-plain-c.cpp` | phone screen 2026-11, many older reports | Easy | pointer rewiring, fast / slow | reverse both ways, delete, delete given the node, cycle; `malloc` / `free` | — |
-| 03 | `03-longest-unique-substring.cpp` | embedded team live 2026-07 (LC 3) | Medium | sliding window + last index | return the substring: track `bestStart` | — |
+| 03 | `03-longest-unique-substring.py` | embedded team live 2026-07 (LC 3) | Medium | sliding window + last index | return the substring: track `best_start` | — |
 | 04 | `04-register-bits.cpp` | embedded live | Easy | bit masks | set / clear / toggle / test, fields, `1u << 32`, `volatile` | — |
-| 05 | `05-k-step-bit-flip.cpp` | phone screen 2026-11 (statement reconstructed) | Medium | simulate + cycle skip | state = (string, label parity), k up to 1e9 | — |
-| 06 | `06-find-duplicate.cpp` | onsite 2026-09 (LC 287) | Medium | Floyd cycle on idx -> value | no change to the array, O(1) space | — |
-| 07 | `07-lru-cache.cpp` | ThousandEyes phone 2026-05; graduate 2025 (LC 146) | Medium | hash map + doubly linked list | O(1) get / put, sentinels | — |
-| 08 | `08-merge-into-scattered-slots.cpp` | new grad live 2026-05 (Glassdoor): LC 88 variant, written by hand after a long project talk (statement reconstructed) | Easy | pack to the front, then merge from the back | slots anywhere, not only at the end; how a slot is marked | — |
-| 09 | `09-stock-price-fluctuation.cpp` | Meraki phone 2026-06 (LC 2034) | Medium | hash map + multiset | correction erases one copy, not all | — |
-| 10 | `10-number-of-islands.cpp` | graduate 2025 (LC 200) | Medium | flood fill | mark a cell when it is pushed; 4 directions | — |
-| 11 | `11-level-order.cpp` | graduate 2025 (LC 102) | Medium | BFS by level | the queue size fixes the level; empty tree | — |
+| 05 | `05-k-step-bit-flip.py` | phone screen 2026-11 (statement reconstructed) | Medium | simulate + cycle skip | state = (string, label parity), k up to 1e9 | — |
+| 06 | `06-find-duplicate.py` | onsite 2026-09 (LC 287) | Medium | Floyd cycle on idx -> value | no change to the array, O(1) space | — |
+| 07 | `07-lru-cache.py` | ThousandEyes phone 2026-05; graduate 2025 (LC 146) | Medium | hash map + doubly linked list | O(1) get / put, sentinels | — |
+| 08 | `08-merge-into-scattered-slots.py` | new grad live 2026-05 (Glassdoor): LC 88 variant, written by hand after a long project talk (statement reconstructed) | Easy | pack to the front, then merge from the back | slots anywhere, not only at the end; how a slot is marked | — |
+| 09 | `09-stock-price-fluctuation.py` | Meraki phone 2026-06 (LC 2034) | Medium | dict + two heaps | discard stale prices by timestamp | — |
+| 10 | `10-number-of-islands.py` | graduate 2025 (LC 200) | Medium | flood fill | mark a cell when it is pushed; 4 directions | — |
+| 11 | `11-level-order.py` | graduate 2025 (LC 102) | Medium | BFS by level | the queue size fixes the level; empty tree | — |
 | 12 | `12-no-signal-gaps.py` | Meraki full-stack new-grad phone 2024-11 (`1p3a/1098939`; statement reconstructed, the round added two follow-ups) | Medium | sort by start + covered end | touching intervals, clipping to the range, gaps at both ends | — |
 | 13 | `13-todo-manager.py` | onsite 2026-10, QA team (Python required) | Easy | dict id → task, status check | status is only new / pending / resolved; asked with pytest fixture, decorator, generator and MRO questions | — |
-| 14 | `14-lfu-cache.cpp` | ThousandEyes phone 2026-05 (LC 460); above NeetCode level: read, don't type | Hard | per-freq lists + min freq | tie → least recently used; clarify first | — |
+| 14 | `14-lfu-cache.py` | ThousandEyes phone 2026-05 (LC 460); above NeetCode level: read, don't type | Hard | ordered keys per freq + min freq | tie → least recently used; clarify first | — |
 
 ### Extend — same family, different technique — `ref/extend/`
 
@@ -229,10 +220,10 @@ paths are inside this folder, the rest from the repo root.
 | 2016 | Maximum Difference Between Increasing Elements | follow-up line in `ref/oa/35-best-time-stock.cpp` |
 | 121 | Best Time to Buy and Sell Stock | `ref/oa/35-best-time-stock.cpp` |
 | 141 | Linked List Cycle | `ref/must/02`, `topic/linked-list/ref/141_list-cycle.cpp` |
-| 146 | LRU Cache | `ref/must/07-lru-cache.cpp` |
+| 146 | LRU Cache | `ref/must/07-lru-cache.py` |
 | 149 | Max Points on a Line | `select/cpp/optional/16-bit-math-matrix/12-max-points-on-a-line.cpp` |
 | 198 | House Robber | `ref/oa/32-house-robber.cpp` |
-| 200 | Number of Islands | `ref/must/10-number-of-islands.cpp` |
+| 200 | Number of Islands | `ref/must/10-number-of-islands.py` |
 | 202 | Happy Number | follow-up line in `select/cpp/06-linked-list/03-list-cycle-ii.cpp` |
 | 212 | Word Search II | `select/cpp/optional/15-trie/03-word-search-ii.cpp` |
 | 283 | Move Zeroes | `select/cpp/02-two-pointers/06-move-zeroes.cpp` |
@@ -249,7 +240,7 @@ paths are inside this folder, the rest from the repo root.
 | 3 | Longest Substring Without Repeating Characters | `ref/must/03`, `select/cpp/03-sliding-window/01-longest-substring-no-repeat.cpp` |
 | 72 | Edit Distance | `select/cpp/optional/13-dp/05-edit-distance.cpp` |
 | 567 | Permutation in String | `select/cpp/03-sliding-window/05-permutation-in-string.cpp` |
-| 287 | Find the Duplicate Number | `ref/must/06-find-duplicate.cpp` |
+| 287 | Find the Duplicate Number | `ref/must/06-find-duplicate.py` |
 | 253 | Meeting Rooms II | `select/cpp/11-intervals-greedy/02-meeting-rooms-ii.cpp` |
 | 486 | Predict the Winner | `ref/optional/29-predict-the-winner.cpp` |
 | 3508 | Implement Router | `ref/optional/28-implement-router.cpp` |
@@ -292,8 +283,8 @@ problem: 15 minutes.
    slots: write it once on paper, the 2026-05 new-grad round was by hand).
 4. `must/09` (LC 2034), `must/10`, `must/11` (islands and level order: a re-type, both
    are in `select/` Tier 1), `must/12` (no-signal gaps); read `must/13` and `must/14`.
-5. `extend/15` typed (reachability, 10 minutes), then read `extend/16`–`26` in order;
-   each row says which `must/` problem it extends and what is different.
+5. Type `select/py/08-graphs/10-graph-reachability.py` in 10 minutes, then read
+   `extend/22-merge-two-lists.py`. The other extension rows are practice pointers.
 6. The idea table, read once; then the LeetCode tag table (already-solved problems
    only need a re-read); `optional/` and `oa/` only if time is left.
 

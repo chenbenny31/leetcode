@@ -2,22 +2,26 @@
 # group strs that are anagrams of each other; any order of groups and of words
 #
 # clarify:
-# charset -> lowercase only; the sorted key works for any charset
+# charset -> lowercase a-z
 # empty strs -> one group together
 # dup words -> each copy stays
 # output order -> any
 
+from collections import defaultdict
 
-# core idea: anagrams share one key, the letters sorted; dict key -> words
-# T: O(n * k log k), S: O(n * k) — k = word len
+
+# core idea: anagrams have the same 26 letter counts, so they share one tuple key
+# T: O(W + L), S: O(W) — W = num of words, L = total num of chars
 def group_anagrams(strs):
-    # groups[sorted letters] = words with those letters
-    groups = {}
+    # groups[key] holds every word with this letter-count tuple.
+    groups = defaultdict(list)
+    first_letter = ord("a")
     for word in strs:
-        key = "".join(sorted(word))
-        if key not in groups:
-            groups[key] = []
-        groups[key].append(word)
+        counts = [0] * 26
+        for char in word:
+            index = ord(char) - first_letter
+            counts[index] += 1
+        groups[tuple(counts)].append(word)
     return list(groups.values())
 
 
@@ -43,6 +47,6 @@ def main():
 main()
 
 # follow-up:
-# 1. no sort, O(n * k) -> key = tuple of 26 letter cnts
+# 1. arbitrary charset -> use the sorted chars as the key
 # 2. group shifted strs (LC 249) -> key = (ord(w[i]) - ord(w[i - 1])) % 26 per pair
 # 3. all anagram starts of p in s (LC 438) -> slide a window of len(p), compare 26 cnts

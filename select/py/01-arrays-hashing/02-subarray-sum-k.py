@@ -6,20 +6,22 @@
 # k = 0 -> counts the subarrays that sum to 0
 # empty subarray -> does not count
 
+from collections import defaultdict
+
 
 # core idea: sum(i..j) = prefix(j) - prefix(i - 1); for each prefix, count the earlier
 # prefixes equal to prefix - k. {0: 1} stands for the empty prefix before idx 0
 # T: O(n), S: O(n)
 def subarray_sum(nums, k):
     # seen[p] = num of prefixes so far whose sum is p
-    seen = {0: 1}
+    seen = defaultdict(int, {0: 1})
     prefix = 0
     count = 0
     for x in nums:
         prefix += x
         count += seen.get(prefix - k, 0)
         # add after the lookup, so an empty subarray is never counted
-        seen[prefix] = seen.get(prefix, 0) + 1
+        seen[prefix] += 1
     return count
 
 

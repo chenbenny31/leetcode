@@ -8,6 +8,8 @@
 # word without synonyms -> stays as it is
 # output size -> product of group sizes; small on LC (<= 10 pairs)
 
+from collections import defaultdict
+
 
 # path-halving find. T: ~O(1) amortized
 def find_root(parent, w):
@@ -33,11 +35,9 @@ def generate_sentences(synonyms, text):
             parent[root_a] = root_b
 
     # groups[root] = every word in that synonym group, sorted
-    groups = {}
+    groups = defaultdict(list)
     for w in parent:
         root = find_root(parent, w)
-        if root not in groups:
-            groups[root] = []
         groups[root].append(w)
     for root in groups:
         groups[root].sort()

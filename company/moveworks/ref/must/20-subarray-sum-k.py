@@ -7,19 +7,21 @@
 # overlapping subarrays -> each counts
 # empty nums -> 0
 
+from collections import defaultdict
+
 
 # core idea: a subarray ending here sums to k iff an earlier prefix sum = prefix - k
 # T: O(n), S: O(n)
 def subarray_sum(nums, k):
     # prefix_cnt[p] = num of earlier prefixes with sum p; the empty prefix counts once
-    prefix_cnt = {0: 1}
+    prefix_cnt = defaultdict(int, {0: 1})
     prefix = 0
     count = 0
     for num in nums:
         prefix += num
         count += prefix_cnt.get(prefix - k, 0)
         # add after the lookup, so k = 0 never counts an empty subarray
-        prefix_cnt[prefix] = prefix_cnt.get(prefix, 0) + 1
+        prefix_cnt[prefix] += 1
     return count
 
 

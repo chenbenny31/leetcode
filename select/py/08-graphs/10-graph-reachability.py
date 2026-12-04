@@ -9,16 +9,16 @@
 # node ids -> any int, not 0 .. n - 1, so the graph is a dict, not a list
 # order -> any, so the test sorts both sides before it compares
 
+from collections import defaultdict
+
 
 # core idea: adjacency dict, then a DFS with an explicit stack from start; a node is
 # marked when it is pushed, so it is pushed once
 # T: O(V + E), S: O(V + E)
 def reachable(edges, start):
     # graph[u] = nodes v with an edge u -> v
-    graph = {}
+    graph = defaultdict(list)
     for u, v in edges:
-        if u not in graph:
-            graph[u] = []
         graph[u].append(v)
 
     result = []
@@ -28,8 +28,8 @@ def reachable(edges, start):
     while pending:
         cur = pending.pop()
         result.append(cur)
-        # .get, not []: a node with no out-edges has no entry, and that is fine
-        for nxt in graph.get(cur, []):
+        # Keep the adjacency lists as built when the current node is a sink.
+        for nxt in graph.get(cur, ()):
             if nxt in seen:
                 continue
             seen.add(nxt)

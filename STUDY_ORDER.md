@@ -29,7 +29,8 @@ reported variants that need different code); `must/00` is his own round 1.
 - **Plan (2026-11-21 → 12-04).** ✍ = type cold once (timer on, then diff against the
   file). 📖 = read: say the approach and T/S out loud, read the code once. Every company
   `ref/` is in priority order: all of `must/` is ✍, then read on in number order. Company
-  folders are under `company/`. Scientech and Cisco in C++, Moveworks in Python.
+  folders are under `company/`. Scientech used C++. Cisco and Moveworks use Python,
+  with C-style drills for Cisco's pointers and registers.
   - **Sat 11-21 – Sun 11-22 (done).** Moveworks core in C++, then Moveworks moved to
     Python and all three `ref/` folders renumbered; Cisco `must/01`, `02` typed.
   - **Fundamentals, Mon–Wed, about 4 hours a day** (videos first, then the book chapters,
@@ -99,8 +100,9 @@ reported variants that need different code); `must/00` is his own round 1.
     C++ part and the Cisco add-ons (30 min).
   - **Fri 12-04 · Cisco 4:00 PM.** Morning, 3 h: ✍ `must/06` LC 287 · ✍ `07` LRU · ✍
     `08` LC 88 with scattered slots, once on paper · ✍ `09` LC 2034 · ✍ `10` islands · ✍
-    `11` level order · ✍ `12` no-signal gaps · 📖 `13`, `14` · ✍ `extend/15`
-    reachability (10 min) · 📖 `extend/16`–`26`. 2:30 PM: ✍ `must/01` again as a
+    `11` level order · ✍ `12` no-signal gaps · 📖 `13`, `14` · ✍
+    `select/py/08-graphs/10-graph-reachability.py` (10 min) · 📖 `extend/22` merge
+    two linked lists. 2:30 PM: ✍ `must/01` again as a
     warm-up, then stop. (Cisco `ref/` was regrouped on 12-01: live-round reports in
     `must/`, `extend/` instead of `recommended/`, the OA pool in `oa/`.)
   - **After 12-04.** `select/README.md` Tier 1 in Python (`select/py/`), five files a day,

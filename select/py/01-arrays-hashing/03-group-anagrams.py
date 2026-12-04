@@ -1,22 +1,26 @@
-# LC 49 Group Anagrams (Medium) — dict keyed by the sorted letters
+# LC 49 Group Anagrams (Medium) — dict keyed by letter counts
 # group the strs that are anagrams of each other; groups and strs in any order
 #
 # clarify:
-# chars -> lowercase letters
-# empty strs -> they group together (key "")
+# chars -> lowercase a-z
+# empty strs -> they share the all-zero key
 # output order -> any, so the test sorts both sides
 
+from collections import defaultdict
 
-# core idea: two strs are anagrams iff their sorted letters are equal; use that as key
-# T: O(n * L log L), S: O(n * L)
+
+# core idea: anagrams have the same 26 letter counts, so they share one tuple key
+# T: O(W + L), S: O(W) — W = num of words, L = total num of chars
 def group_anagrams(strs):
-    # groups[sorted letters] = the strs with those letters
-    groups = {}
-    for s in strs:
-        key = "".join(sorted(s))
-        if key not in groups:
-            groups[key] = []
-        groups[key].append(s)
+    # groups[key] holds every word with this letter-count tuple.
+    groups = defaultdict(list)
+    first_letter = ord("a")
+    for word in strs:
+        counts = [0] * 26
+        for char in word:
+            index = ord(char) - first_letter
+            counts[index] += 1
+        groups[tuple(counts)].append(word)
     return list(groups.values())
 
 
@@ -45,6 +49,6 @@ def main():
 main()
 
 # follow-up:
-# 1. faster key -> tuple of 26 letter counts, O(L) instead of O(L log L)
+# 1. arbitrary charset -> use the sorted chars as the key
 # 2. one pair only (LC 242) -> Counter(a) == Counter(b)
 # 3. anagrams of p inside s (LC 438) -> fixed window of letter counts
