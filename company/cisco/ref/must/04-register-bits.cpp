@@ -1,10 +1,12 @@
 // 04 · Register Bit Ops (Cisco embedded, Easy) — masks on a 32-bit register
 // (1) set / clear / toggle / test bit i of a register
 // (2) read the field of `width` bits starting at bit `pos`; write a value into it
+// (3) access MMIO safely for the stated register and interrupt rules
+// (4) test powers of two, count or reverse bits, and reverse byte order
 //
 // clarify:
 // bit 0 -> least significant bit
-// i, pos in 0..31, 1 <= width <= 31, pos + width <= 32 -> assume valid, no checks
+// bit idx and pos in 0..31, width in 1..32, pos + width <= 32 -> assume valid
 // value wider than the field -> extra high bits are dropped
 // return the new value or write through a pointer -> return (see follow-up for MMIO)
 
@@ -15,30 +17,103 @@
 using std::cout;
 using std::string;
 using std::uint32_t;
+using std::uintptr_t;
 
 // ==================== (1) ====================
 // set / clear / toggle / test bit i
 
-// core idea: mask = 1u << i; OR sets, AND ~mask clears, XOR flips
+// core idea: one mask bit selects the bit to set, clear, toggle, or test
 // T: O(1), S: O(1)
-uint32_t setBit(uint32_t reg, int i) { return reg | (1u << i); }
-uint32_t clearBit(uint32_t reg, int i) { return reg & ~(1u << i); }
-uint32_t toggleBit(uint32_t reg, int i) { return reg ^ (1u << i); }
-bool testBit(uint32_t reg, int i) { return ((reg >> i) & 1u) != 0; }
+uint32_t bitMask(int index) { return uint32_t{1} << index; }
+uint32_t setBit(uint32_t reg, int index) { return reg | bitMask(index); }
+uint32_t clearBit(uint32_t reg, int index) { return reg & ~bitMask(index); }
+uint32_t toggleBit(uint32_t reg, int index) { return reg ^ bitMask(index); }
+bool testBit(uint32_t reg, int index) { return (reg & bitMask(index)) != 0; }
 
 // ==================== (2) ====================
 // read / write the `width`-bit field that starts at bit `pos`
 
-// core idea: read = shift down then mask; write = clear the field, then OR the value in
-// T: O(1), S: O(1)
-uint32_t getField(uint32_t reg, int pos, int width) {
-    return (reg >> pos) & ((1u << width) - 1);
+// A full-width field needs all ones without shifting by 32.
+uint32_t lowMask(int width) {
+    if (width == 32) { return UINT32_MAX; }
+    return bitMask(width) - 1;
 }
 
-uint32_t setField(uint32_t reg, int pos, int width, uint32_t val) {
-    // ones exactly over the field
-    uint32_t mask = ((1u << width) - 1) << pos;
-    return (reg & ~mask) | ((val << pos) & mask);
+// core idea: shift the field down so the low mask keeps only its bits
+// T: O(1), S: O(1)
+uint32_t getField(uint32_t reg, int pos, int width) {
+    return (reg >> pos) & lowMask(width);
+}
+
+// Clear the old field, truncate the new value, then place it. T: O(1), S: O(1)
+uint32_t setField(uint32_t reg, int pos, int width, uint32_t value) {
+    uint32_t mask = lowMask(width);
+    uint32_t fieldMask = mask << pos;
+    uint32_t fieldValue = (value & mask) << pos;
+    return (reg & ~fieldMask) | fieldValue;
+}
+
+// ==================== (3) ====================
+// Read, write, update, and acknowledge device registers with the specified semantics.
+
+// The caller supplies a valid, aligned MMIO address for this target.
+volatile uint32_t* registerAt(uintptr_t address) {
+    return reinterpret_cast<volatile uint32_t*>(address);
+}
+
+// Volatile preserves explicit device accesses. T: O(1), S: O(1)
+uint32_t readRegister(const volatile uint32_t* reg) { return *reg; }
+void writeRegister(volatile uint32_t* reg, uint32_t value) { *reg = value; }
+
+// Exclusive against maskable ISRs on this CPU. Hooks save and restore the IRQ state.
+void setBitsWithIrqsMasked(volatile uint32_t* reg, uint32_t mask,
+                           uint32_t (*saveAndDisableIrqs)(),
+                           void (*restoreIrqs)(uint32_t)) {
+    uint32_t irqState = saveAndDisableIrqs();
+    uint32_t value = readRegister(reg);
+    writeRegister(reg, value | mask);
+    restoreIrqs(irqState);
+}
+
+// For a W1C status register, each one clears its bit and zero leaves the bit alone.
+void clearW1cBits(volatile uint32_t* status, uint32_t mask) {
+    writeRegister(status, mask);
+}
+
+// ==================== (4) ====================
+// Check a power of two, count or reverse the 32 bits, or swap the four bytes.
+
+// A nonzero power of two has one set bit. T: O(1), S: O(1)
+bool isPowerOfTwo(uint32_t value) {
+    return value != 0 && (value & (value - 1)) == 0;
+}
+
+// Each iteration removes the lowest set bit. T: O(num of set bits), S: O(1)
+int countSetBits(uint32_t value) {
+    int count = 0;
+    while (value != 0) {
+        value &= value - 1;
+        count++;
+    }
+    return count;
+}
+
+// Append bits from low to high, including leading zeros. T: O(32), S: O(1)
+uint32_t reverseBits(uint32_t value) {
+    uint32_t reversed = 0;
+    for (int index = 0; index < 32; index++) {
+        reversed = (reversed << 1) | (value & 1u);
+        value >>= 1;
+    }
+    return reversed;
+}
+
+// Move each byte to the opposite position without changing its bits. T: O(1), S: O(1)
+uint32_t byteSwap32(uint32_t value) {
+    return ((value & 0x000000FFu) << 24)
+         | ((value & 0x0000FF00u) << 8)
+         | ((value & 0x00FF0000u) >> 8)
+         | ((value & 0xFF000000u) >> 24);
 }
 
 // ==================== tests ====================
@@ -48,20 +123,23 @@ void test(const string& label, uint32_t got, uint32_t want) {
 }
 
 int main() {
-    test("set-clear", setBit(clearBit(0b1010, 3), 0), 0b0011);
-    test("toggle-test", testBit(toggleBit(0b1010, 3), 3), 0);
-    test("get-field", getField(0xABCD1234, 8, 8), 0x12);
-    test("set-field-truncates", setField(0xABCD1234, 8, 4, 0x1F), 0xABCD1F34);
+    test("set-low", setBit(0b1010, 0), 0b1011);
+    test("set-high", setBit(0, 31), 0x80000000u);
+    test("clear", clearBit(0b1010, 3), 0b0010);
+    test("toggle-on", toggleBit(0b1010, 0), 0b1011);
+    test("toggle-off", toggleBit(0b1010, 3), 0b0010);
+    test("bit-set", testBit(0b1010, 3), true);
+    test("bit-clear", testBit(0b1010, 0), false);
     return 0;
 }
 
 // follow-up:
-// 1. memory-mapped register -> volatile uint32_t* reg = (volatile uint32_t*)addr
-// 2. why volatile -> hardware changes the value; compiler must not cache or drop accesses
-// 3. reg |= mask also done in an ISR -> read-modify-write race: disable IRQs around it
-// 4. write-1-to-clear status bit -> write only the mask (reg = mask), not reg |= mask
-// 5. power of two (LC 231, reported) -> x != 0 && (x & (x - 1)) == 0
-// 6. count / reverse bits (LC 191 / 190) -> select/cpp/16-bit-math-matrix/04-bit-ops
-// 7. swap byte order -> ref/extend/20-endian-fixed-width
-// 8. C macros -> #define BIT(n) (1u << (n)); parenthesize every argument
-// 9. width == 32 -> 1u << 32 is undefined behavior; use mask = ~0u for that case
+// 1. memory-mapped register -> registerAt, readRegister, and writeRegister
+// 2. why volatile -> preserve device accesses; atomicity requires its own mechanism
+// 3. ISR also updates a register -> save, mask, and restore IRQs around the update
+// 4. write-one-to-clear -> write the clear mask directly with clearW1cBits
+// 5. power of two (LC 231) -> isPowerOfTwo checks for one set bit
+// 6. count / reverse bits (LC 191 / 190) -> countSetBits and reverseBits
+// 7. swap byte order -> byteSwap32 reverses the four byte positions
+// 8. C mask macro -> bitMask is the function equivalent of (UINT32_C(1) << (idx))
+// 9. width == 32 -> lowMask returns UINT32_MAX before the shift

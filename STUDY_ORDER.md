@@ -94,8 +94,8 @@ reported variants that need different code); `must/00` is his own round 1.
   - **Thu 12-03 · Ironsite 10:00; Staddon 11:30 if confirmed.** 8:30: ✍ `must/01` as a
     warm-up, `LESSONS.md` once. Afternoon, 3 h, Cisco: ✍ `cisco/ref/must/01` easy set
     (20-minute sitting) · ✍ `02` linked list in plain C · ✍ `03` LC 3 returning the
-    substring · ✍ `04` register bits in C · ✍ `05` K-step bit flip. Evening: notes 3.6
-    (C pointers), 3.8 (switching), 3.1 in
+    substring · ✍ `04` register bits in C · ✍ `05` K-step bit flip in C++.
+    Evening: notes 3.6 (C pointers), 3.8 (switching), 3.1 in
     `~/Code/interview/coding/cisco_moveworks_round_notes.md`; `CORE.md` ★ items with the
     C++ part and the Cisco add-ons (30 min).
   - **Fri 12-04 · Cisco 4:00 PM.** Morning, 3 h: ✍ `must/06` LC 287 · ✍ `07` LRU · ✍

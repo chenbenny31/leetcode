@@ -48,8 +48,9 @@ don't add others (no per-problem notes).
   frequent: Row Max / Column Min (×4), House Robber (×6), Maximum Difference = LC 121
   (×3), Find Last Cell (×4), digit-sum count (×3), `(ab){3}` expansion, look-and-say,
   compress ranges (input may be unsorted: don't sort).
-- Language: Python for the algorithms (confirm at the start). Practice `ref/must/02`
+- Language: Python for most algorithms (confirm at the start). Practice `ref/must/02`
   (plain-C linked lists) and `ref/must/04` (register bits) with C semantics.
+  `ref/must/05` is a C++17 drill.
 
 ## Folders
 
@@ -77,8 +78,8 @@ don't add others (no per-problem notes).
 Use the Python interview style for one runnable file per problem. State one assumption
 per line, give time and space bounds above the solution, and end with numbered
 follow-up one-liners. Tests print `label PASS` or `label FAIL` and cover each base-case
-branch with a small input. Keep lines within 90 columns. The two C++17 files exercise
-`malloc` / `free`, pointer rewiring, and fixed-width register operations.
+branch with a small input. Keep lines within 90 columns. The C++17 files cover
+`malloc` / `free`, pointer rewiring, fixed-width registers, and bit-flip simulation.
 
 ## Tiers
 
@@ -102,7 +103,7 @@ The `prep/` column names his file (— = not written yet).
 | 02 | `02-linked-list-plain-c.cpp` | phone screen 2026-11, many older reports | Easy | pointer rewiring, fast / slow | reverse both ways, delete, delete given the node, cycle; `malloc` / `free` | — |
 | 03 | `03-longest-unique-substring.py` | embedded team live 2026-07 (LC 3) | Medium | sliding window + last index | return the substring: track `best_start` | — |
 | 04 | `04-register-bits.cpp` | embedded live | Easy | bit masks | set / clear / toggle / test, fields, `1u << 32`, `volatile` | — |
-| 05 | `05-k-step-bit-flip.py` | phone screen 2026-11 (statement reconstructed) | Medium | simulate + cycle skip | state = (string, label parity), k up to 1e9 | — |
+| 05 | `05-k-step-bit-flip.cpp` | phone screen 2026-11 (statement reconstructed) | Medium | simulate + cycle skip | state = (string, label parity), k up to 1e9 | — |
 | 06 | `06-find-duplicate.py` | onsite 2026-09 (LC 287) | Medium | Floyd cycle on idx -> value | no change to the array, O(1) space | — |
 | 07 | `07-lru-cache.py` | ThousandEyes phone 2026-05; graduate 2025 (LC 146) | Medium | hash map + doubly linked list | O(1) get / put, sentinels | — |
 | 08 | `08-merge-into-scattered-slots.py` | new grad live 2026-05 (Glassdoor): LC 88 variant, written by hand after a long project talk (statement reconstructed) | Easy | pack to the front, then merge from the back | slots anywhere, not only at the end; how a slot is marked | — |
