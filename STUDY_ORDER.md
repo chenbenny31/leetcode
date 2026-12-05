@@ -18,14 +18,13 @@ reported variants that need different code); `must/00` is his own round 1.
 
 ## Now — plan and progress (agents: read first, update the log)
 
-- **Next interviews:** Mechanize recruiter screen Wed 2026-12-02 11:40
-  (`~/Code/interview/jd/mechanize.md`); Ironsite Thu 2026-12-03 10:00-11:00 (CoderPad,
-  `company/ironsite/`), then a meeting with Jessica Staddon at 11:30 on the Oakland
-  campus (time proposed, not confirmed); Cisco Fri 2026-12-04 4:00-4:45 PM (Webex +
-  HackerRank). Done: Moveworks round 1 (2026-11-30), Scientech QD round 1 (2026-11-27,
-  folder now `company/archive/scientech/`). The week plan below comes first; the Google
-  plan waits (Google next round not scheduled; Cloudflare Argo HM was 2026-11-16, next
-  steps in `company/cloudflare/README.md`; Amazon and PlusAI are done).
+- **Next interviews:** Cloudflare coding Tue 2026-12-08 11:30-12:15 PT (HackerRank,
+  Python, Go as the fallback; `company/cloudflare/`); Ironsite 30-minute
+  chat with Manas Taneja (Head of Infrastructure), week of 2026-12-14
+  (`~/Code/interview/jd/ironsite.md`); Mechanize take-home if the recruiter screen
+  (2026-12-02) passes. Done, waiting: Cisco round 1 (2026-12-04), Moveworks round 1
+  (2026-11-30). Passed: Ironsite technical screen (2026-12-03). Google next round not
+  scheduled; Amazon, PlusAI and Scientech are done.
 - **Plan (2026-11-21 → 12-04).** ✍ = type cold once (timer on, then diff against the
   file). 📖 = read: say the approach and T/S out loud, read the code once. Every company
   `ref/` is in priority order: all of `must/` is ✍, then read on in number order. Company
@@ -105,6 +104,23 @@ reported variants that need different code); `must/00` is his own round 1.
     two linked lists. 2:30 PM: ✍ `must/01` again as a
     warm-up, then stop. (Cisco `ref/` was regrouped on 12-01: live-round reports in
     `must/`, `extend/` instead of `recommended/`, the OA pool in `oa/`.)
+  - **Sat 12-05 – Mon 12-07 · Cloudflare, in Python (3 h a day).** Read
+    `~/Code/interview/coding/python_text_parsing.md` first. Order follows how often a
+    problem shows up in the 1point3acres and LeetCode reports (read 2026-12-04). Sat: ✍
+    `cloudflare/ref/must/05` requests per domain · the Cisco device-table lookup again
+    from a blank file, 10 minutes · ✍ `15` circular queue (LC 622, reported three
+    times "with a change"; say its follow-ups 1-4 out loud) · ✍ `01` the thread-safe
+    one · ✍ `03` rule-based rate limiter (reported three times). Sun: ✍ `18` LRU, then
+    📖 `02` LRU by bytes · ✍ `11` hit counter · ✍ `10` fewest partitions · ✍ `12` 3Sum
+    to 4Sum · ✍ `13` interval cover counts. Mon: ✍ `16` course schedule · 📖 `17`
+    merge k lists (explain only) · ✍ `09` encrypted key-value store · ✍ `14`
+    calculator II · ✍ `15` and `03` again · 📖 `04`, `06`, `07`, `08` · the ★ items
+    of `~/Code/interview/bagu/CLOUDFLARE_BASICS.md` out loud · 30 minutes on
+    `go_idioms.md` and the Go `05`, in case Go is asked for. 20 minutes per problem,
+    out loud. Systems / networking study for the same four days (videos, chapters,
+    blogs, a lab a day; about 4 hours Sat and Sun, 2.5 Mon, Cisco after the interview
+    on Tue): `~/Code/interview/bagu/NETWORK_SYSTEMS_4DAYS.md`.
+  - **Tue 12-08 · Cloudflare coding 11:30.** 9:30: ✍ `must/05` as a warm-up, then stop.
   - **After 12-04.** `select/README.md` Tier 1 in Python (`select/py/`), five files a day,
     15 minutes each.
 - Ironsite (2026-11-29, field infrastructure engineer, a DSA problem with game elements,

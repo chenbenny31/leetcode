@@ -17,6 +17,14 @@ don't add others (no per-problem notes).
 - His own summary of 1point3acres and fastprep.io reports (collected 2026-11-20, ranked by
   how close to new grad): `~/Code/interview/coding/cisco_servicenow_moveworks_mianjing.md`.
   Concept answers, process notes and BQ: `~/Code/interview/coding/cisco_moveworks_round_notes.md`.
+- **His round 1, 2026-12-04 (SD-WAN device team, 45 minutes, Python allowed):**
+  (1) a text file of lines `device_id, hostname, ip, status`: look up the whole entry
+  by device id; duplicate ids keep the first entry, malformed lines are skipped, a
+  missing id is reported. (2) Merge two lists of entries sorted by device id; on the
+  same id keep list A's entry (pseudo-code only). The interviewer said the team writes
+  mostly C and named the basics to know: routing vs switching, why a switch floods,
+  encrypting packets, WAN. Next rounds: expect C. Parsing notes:
+  `~/Code/interview/coding/python_text_parsing.md`.
 - Live rounds, the closest reports to his:
   - Embedded / low-level team, 2026-07: LC 3 returning the substring itself, then C
     pointer questions (array of int pointers vs pointer to an array of ints,
