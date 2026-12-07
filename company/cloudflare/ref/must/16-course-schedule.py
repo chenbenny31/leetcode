@@ -37,6 +37,130 @@ def can_finish(n, prereqs):
     return taken == n
 
 
+# ==================== follow-up 1 ====================
+# return an order (LC 210) -> append cur when popped; [] if fewer than n taken
+
+def find_order(n, prereqs):
+    graph = [[] for _ in range(n)]
+    indeg = [0] * n
+    for a, b in prereqs:
+        graph[b].append(a)
+        indeg[a] += 1
+
+    q = deque()
+    for c in range(n):
+        if indeg[c] == 0:
+            q.append(c)
+    # courses in the order they were taken
+    order = []
+    while q:
+        cur = q.popleft()
+        order.append(cur)
+        for nxt in graph[cur]:
+            indeg[nxt] -= 1
+            if indeg[nxt] == 0:
+                q.append(nxt)
+    if len(order) < n:
+        return []
+    return order
+
+
+# ==================== follow-up 2 ====================
+# DFS instead -> three colors; reaching a gray node means a cycle
+
+# recursion goes as deep as the longest chain: about 1000 levels in Python
+# T: O(V + E), S: O(V + E)
+def can_finish_dfs(n, prereqs):
+    graph = [[] for _ in range(n)]
+    for a, b in prereqs:
+        graph[b].append(a)
+    # color[c]: 0 = not visited, 1 = on the cur path, 2 = done, no cycle below it
+    color = [0] * n
+
+    def has_cycle(cur):
+        color[cur] = 1
+        for nxt in graph[cur]:
+            # back to a course on the cur path: a cycle
+            if color[nxt] == 1:
+                return True
+            if color[nxt] == 0 and has_cycle(nxt):
+                return True
+        color[cur] = 2
+        return False
+
+    for c in range(n):
+        if color[c] == 0 and has_cycle(c):
+            return False
+    return True
+
+
+# ==================== follow-up 3 ====================
+# min semesters (LC 1136) -> BFS by layers, count the layers
+
+# one BFS layer = one semester; -1 on a cycle
+def min_semesters(n, prereqs):
+    graph = [[] for _ in range(n)]
+    indeg = [0] * n
+    for a, b in prereqs:
+        graph[b].append(a)
+        indeg[a] += 1
+
+    q = deque()
+    for c in range(n):
+        if indeg[c] == 0:
+            q.append(c)
+    semesters = 0
+    taken = 0
+    while q:
+        semesters += 1
+        # every course in q now can be taken this semester
+        for _ in range(len(q)):
+            cur = q.popleft()
+            taken += 1
+            for nxt in graph[cur]:
+                indeg[nxt] -= 1
+                if indeg[nxt] == 0:
+                    q.append(nxt)
+    if taken < n:
+        return -1
+    return semesters
+
+
+# ==================== follow-up 4 ====================
+# min total time (LC 2050) -> along the topological order, finish = max of prereqs
+
+# time[c] = months course c takes; any num of courses run at once (the input is a DAG)
+def min_total_time(n, prereqs, time):
+    if n == 0:
+        return 0
+    graph = [[] for _ in range(n)]
+    indeg = [0] * n
+    for a, b in prereqs:
+        graph[b].append(a)
+        indeg[a] += 1
+
+    # finish[c] = earliest time c can end; before c is popped, its earliest start
+    finish = [0] * n
+    q = deque()
+    for c in range(n):
+        if indeg[c] == 0:
+            finish[c] = time[c]
+            q.append(c)
+    while q:
+        cur = q.popleft()
+        for nxt in graph[cur]:
+            # nxt starts after its last prereq ends
+            finish[nxt] = max(finish[nxt], finish[cur])
+            indeg[nxt] -= 1
+            if indeg[nxt] == 0:
+                finish[nxt] += time[nxt]
+                q.append(nxt)
+    return max(finish)
+
+
+# ==================== tests ====================
+
+
 def test(label, n, prereqs, want):
     ok = can_finish(n, prereqs) == want
     print(label, "PASS" if ok else "FAIL")

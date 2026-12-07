@@ -76,8 +76,13 @@ Read this before helping Siyue prep for Cloudflare. It is the only md in this co
     cache, a URL shortener, a distributed key-value store, design Twitter.
   - Process notes: some teams have no coding round at all; several rounds end the
     process on one failure; teams use Go, Rust or C++, and one candidate wrote C++.
-- **Language (his call, 2026-12-04): Python for this round.** He reads Tuesday's round
-  as the general coding screen, not the Rust / Go round the HM described. Ask in the
+- **Language (his call, 2026-12-04; confirmed from his memory of the HM call,
+  2026-12-06): Python for this round.** Tuesday's round is the coding screen. The
+  Rust / Go restriction the HM described is for a later pair-programming
+  (implementation) round. Eight prep guides read on 2026-12-06 agree: screens let
+  the candidate pick the language; some systems teams name Go / Rust / C++ for a
+  later round and say so in advance. So Go becomes real prep only after this round
+  passes. Ask in the
   first minute ("Is Python fine, or would you prefer Go?"). The Go versions of
   `must/01`-`05` and `~/Code/interview/coding/go_idioms.md` are the fallback.
 - Text parsing in Python (the weak spot of the Apple and Cisco rounds):
@@ -87,10 +92,13 @@ Read this before helping Siyue prep for Cloudflare. It is the only md in this co
 
 - `prep/` — his own hand-written solutions. Never create, edit or reformat files here.
 - `ref/must/` — reference solutions for the reported problems: `NN-slug.py` for all
-  eighteen (01-08 from the guides; 09-14 new from the 1point3acres / LeetCode sweep,
-  newest report first; 15-18 reported LeetCode problems copied in from `select/py`
-  and other company folders so this folder is complete on its own), plus `NN-slug.go`
-  for 01-05 (2026-12-03, the fallback). Doing order: `STUDY_ORDER.md`. The older C++ files (`ref/01`-`12`) were removed from disk on 2026-12-03
+  fifteen (01, 03, 05-07 from the guides; 09-14 new from the 1point3acres / LeetCode
+  sweep, newest report first; 15-18 reported LeetCode problems copied in from
+  `select/py` and other company folders so this folder is complete on its own), plus
+  Go versions of 01, 03, 05 in `must/go/` (the fallback). Doing order:
+  `STUDY_ORDER.md`.
+- `ref/extend/` — `02`, `04`, `08`: same family as a reported problem, but not
+  reported themselves (audit 2026-12-06). Go versions of 02, 04 in `extend/go/`. The older C++ files (`ref/01`-`12`) were removed from disk on 2026-12-03
   (commit `c5f8f23`); `git show c5f8f23^:company/archive/cloudflare/ref/<file>` prints
   one.
 
@@ -112,6 +120,11 @@ want)` or `check(label, ok)` printing `label PASS` / `label FAIL`, one test per 
 point and branch, a closing `# follow-up:` block of numbered one-liners, lines within
 90 columns. The Go files: `package main`, methods on a pointer receiver, `gofmt`.
 
+Follow-up code (2026-12-06 request): every Python file has one `follow-up N` section
+per follow-up line, between the solution and the tests, code only (no tests, checked
+once by hand). A follow-up that is only an answer to say has no section: `must/01` 4,
+`must/03` 5, `must/07` 5, `must/12` 4; `must/17` 1 is `merge_two` in solution 2.
+
 ## Problems
 
 ### Must — reported — `ref/must/`
@@ -119,13 +132,10 @@ point and branch, a closing `# follow-up:` block of numbered one-liners, lines w
 | # | File | Source | Difficulty | Core DS / algorithm | What it tests | `prep/` |
 |---|---|---|---|---|---|---|
 | 01 | `01-ring-buffer.py` (+ `.go`: average of the last n) | reported (live ring buffer; thread-safe circular queue with unit tests) | Medium | fixed list + head + count, one lock | wraparound, full / empty, four writer threads | — |
-| 02 | `02-lru-bytes.py` (+ `.go`) | reported (LRU cache; LC 146) | Medium | `OrderedDict`, byte budget | evict several, update resizes, oversized object skipped | — |
 | 03 | `03-rule-rate-limiter.py` (+ `.go`) | reported twice (onsite: rule-based limiter; `isRateLimited`) | Medium | deque of timestamps per rule | all filters must match; check all matched rules, then record; inclusive window | — |
-| 04 | `04-token-bucket.py` (+ `.go`) | reported (extend a rate-limit method) | Medium | dict client → bucket, lazy refill | refill math, cap at burst, per-client buckets | — |
 | 05 | `05-requests-per-domain.py` (+ `.go`) | reported (statement reconstructed) | Easy | parse + `Counter` + sort | host from a URL, bad lines, output order | — |
 | 06 | `06-ip-range-to-cidr.py` | question bank (LC 751) | Medium | greedy on the lowest set bit | block must start on a multiple of its size; address 0; crossing an octet | — |
 | 07 | `07-redundant-connection.py` | question bank (LC 684) | Medium | union-find, `find` / `unite` | first edge that joins two connected nodes; last such edge in input | — |
-| 08 | `08-flatten-nested-list.py` | reported | Easy | nested `dfs`, then an explicit stack | empty lists, depth limit of recursion | — |
 | 09 | `09-kv-store-encrypted.py` | 1point3acres 2025-12, tech screen | Medium | dict key → (salt, ciphertext, tag); PBKDF2 key, HMAC tag | wrong password vs missing key, salt per record, what the standard library has | — |
 | 10 | `10-min-partitions.py` | 1point3acres + LeetCode 2025-05, phone screen | Easy | total, sort descending, greedy | seeing that only the total matters; no data; exact fill | — |
 | 11 | `11-hit-counter.py` | 1point3acres + LeetCode 2025, onsite (LC 362) | Medium | deque of [second, count] + running total | window edge at t - 300, many hits in one second | — |
@@ -136,6 +146,32 @@ point and branch, a closing `# follow-up:` block of numbered one-liners, lines w
 | 16 | `16-course-schedule.py` | 1point3acres 2025-12, phone screen (LC 207, coded) | Medium | Kahn's BFS on indegrees | cycle = a course never reaching indegree 0 | — |
 | 17 | `17-merge-k-sorted-lists.py` | 1point3acres 2025-12, phone screen (LC 23, explained only) | Hard | min-heap of (val, list idx) | saying O(N log k) and why; divide and conquer as the second way | — |
 | 18 | `18-lru-cache.py` | 1point3acres 2024, onsite (LC 146) | Medium | dict + doubly linked list with sentinels | O(1) get / put, refresh on get and on put | — |
+
+How solid each `must/` entry is (audit 2026-12-06):
+
+- First-hand posts read in full on 1point3acres or LeetCode discuss: `03`, `09`, `10`,
+  `11`, `12`, `13`, `14`, `15`, `16`, `17`, `18`. `13` is reconstructed from a
+  two-line post, so its exact statement is a guess.
+- From PracHub's collected prompts only (the site says candidates reported them;
+  no date, no original post to read): `01` (the thread-safe version; a plain ring
+  buffer is first-hand, see `15`), `05`, `06`, `07`. Three other PracHub entries
+  (partitions, rule rate limiter, encrypted key-value store) match first-hand posts,
+  so the list is probably real, but these four are unconfirmed.
+- Seen in the sources and not written up: top 10 URLs by rolling requests per
+  second from Apache logs, and a log collector with a bounded buffer and
+  backpressure (both PracHub); Interview Query's unattributed table (longest
+  increasing subsequence, merge sorted lists, common prefix, a text editor with OOP).
+
+### Extend — not reported, same family — `ref/extend/`
+
+Moved out of `must/` on 2026-12-06 because the reports do not back the exact problem.
+File numbers kept so the old references still point at the same problem.
+
+| # | File | Why it is not `must/` | Difficulty | Core DS / algorithm | What it tests | `prep/` |
+|---|---|---|---|---|---|---|
+| 02 | `02-lru-bytes.py` (+ `.go`) | LRU is reported (`must/18`); "modified" / "memory-layered" is all the reports say, the byte budget is our guess | Medium | `OrderedDict`, byte budget | evict several, update resizes, oversized object skipped | — |
+| 04 | `04-token-bucket.py` (+ `.go`) | one report says "a rate-limit style method"; the token bucket is our pick | Medium | dict client → bucket, lazy refill | refill math, cap at burst, per-client buckets | — |
+| 08 | `08-flatten-nested-list.py` | Interview Query's featured practice question, not a candidate report | Easy | nested `dfs`, then an explicit stack | empty lists, depth limit of recursion | — |
 
 15-18 are copies (same code as `company/cisco/ref/extend/16`, `select/py/08-graphs/02`,
 `company/moveworks/ref/must/16`, `select/py/14-design/01`) with Cloudflare headers.

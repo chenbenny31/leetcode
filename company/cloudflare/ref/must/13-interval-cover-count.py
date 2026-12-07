@@ -9,7 +9,7 @@
 # queries -> any order, repeats allowed; answers in the order given
 # no intervals -> all zeros
 
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right, insort
 
 
 # core idea: covering t = started at or before t, minus ended at or before t; each
@@ -31,6 +31,119 @@ def cover_counts(intervals, queries):
         ended = bisect_right(ends, t)
         res.append(began - ended)
     return res
+
+
+# ==================== follow-up 1 ====================
+# closed ends [start, end] -> ended = bisect_left(ends, t)
+
+# [start, end]: an interval ending at t still covers t, so count only ends < t
+def cover_counts_closed(intervals, queries):
+    starts = sorted([start for start, _ in intervals])
+    ends = sorted([end for _, end in intervals])
+    res = []
+    for t in queries:
+        res.append(bisect_right(starts, t) - bisect_left(ends, t))
+    return res
+
+
+# ==================== follow-up 2 ====================
+# queries sorted or offline -> sweep: +1 / -1 events merged with the queries
+
+# offline: sort the +1 / -1 events and the queries, then one sweep
+# T: O((n + q) log(n + q)), S: O(n + q)
+def cover_counts_sweep(intervals, queries):
+    # (time, +1 at a start / -1 at an end)
+    events = []
+    for start, end in intervals:
+        events.append((start, 1))
+        events.append((end, -1))
+    events.sort()
+    # query idxs in time order; answers go back to the original positions
+    order = sorted(range(len(queries)), key=lambda i: queries[i])
+    res = [0] * len(queries)
+    cur = 0
+    e = 0
+    for i in order:
+        t = queries[i]
+        # apply every event at or before t; an end at t applies too (half-open)
+        while e < len(events) and events[e][0] <= t:
+            cur += events[e][1]
+            e += 1
+        res[i] = cur
+    return res
+
+
+# ==================== follow-up 3 ====================
+# intervals arrive online -> insort into both lists (O(n) each), or a Fenwick tree
+
+# intervals added between queries; insort shifts the list, O(n) per add. A Fenwick
+# tree over the compressed times makes both O(log n) when all times are known first
+class CoverCounter:
+    def __init__(self):
+        # sorted start times / sorted end times of the intervals added so far
+        self.starts = []
+        self.ends = []
+
+    def add(self, start, end):
+        insort(self.starts, start)
+        insort(self.ends, end)
+
+    def count(self, t):
+        return bisect_right(self.starts, t) - bisect_right(self.ends, t)
+
+
+# ==================== follow-up 4 ====================
+# which intervals, not how many -> interval tree; or sort by start, scan while <= t
+
+# the covering intervals themselves; by_start is sorted once by the caller
+# T: O(intervals that start at or before t) per query
+def covering(by_start, t):
+    out = []
+    for start, end in by_start:
+        # every later interval starts after t
+        if start > t:
+            break
+        if end > t:
+            out.append([start, end])
+    return out
+
+
+# ==================== follow-up 5 ====================
+# max overlap at any time (LC 253) -> sweep +1 / -1 and track the running max
+
+# T: O(n log n), S: O(n)
+def max_overlap(intervals):
+    events = []
+    for start, end in intervals:
+        events.append((start, 1))
+        events.append((end, -1))
+    # at the same time -1 sorts before +1: [1, 10) and [10, 20) never overlap
+    events.sort()
+    cur = 0
+    best = 0
+    for _, delta in events:
+        cur += delta
+        best = max(best, cur)
+    return best
+
+
+# ==================== follow-up 6 ====================
+# hand-written bisect_right -> lo, hi = 0, len; move lo while arr[mid] <= t
+
+# first idx whose value is > t, in [0, len(arr)]
+def bisect_right_manual(arr, t):
+    lo = 0
+    hi = len(arr)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if arr[mid] <= t:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+
+# ==================== tests ====================
 
 
 def test(label, intervals, queries, want):

@@ -81,6 +81,100 @@ def merge_k_lists_divide(lists):
     return merge_range(0, len(lists) - 1)
 
 
+# ==================== follow-up 2 ====================
+# k sorted arrays / iterators -> same heap with (value, source idx, position)
+
+# arrays: the heap holds (value, array idx, position in that array)
+def merge_k_arrays(arrays):
+    heap = []
+    for i in range(len(arrays)):
+        if arrays[i]:
+            heapq.heappush(heap, (arrays[i][0], i, 0))
+    out = []
+    while heap:
+        val, i, pos = heapq.heappop(heap)
+        out.append(val)
+        if pos + 1 < len(arrays[i]):
+            heapq.heappush(heap, (arrays[i][pos + 1], i, pos + 1))
+    return out
+
+
+# iterators have no position: keep the iterator and pull its next value (no None values)
+def merge_k_iters(iters):
+    heap = []
+    for i in range(len(iters)):
+        first = next(iters[i], None)
+        if first is not None:
+            heapq.heappush(heap, (first, i))
+    out = []
+    while heap:
+        val, i = heapq.heappop(heap)
+        out.append(val)
+        nxt = next(iters[i], None)
+        if nxt is not None:
+            heapq.heappush(heap, (nxt, i))
+    return out
+
+
+# ==================== follow-up 3 ====================
+# inputs too big for memory -> heap over k file readers, write the output in chunks
+
+# each input file holds sorted ints, one per line; memory holds one line per file plus
+# the output buffer
+def merge_files(paths, out_path, chunk=1000):
+    files = []
+    for path in paths:
+        files.append(open(path))
+    heap = []
+    for i in range(len(files)):
+        line = files[i].readline()
+        if line:
+            heapq.heappush(heap, (int(line), i))
+
+    # buf = output lines not written yet; written chunk lines at a time
+    buf = []
+    with open(out_path, "w") as out:
+        while heap:
+            val, i = heapq.heappop(heap)
+            buf.append(str(val) + "\n")
+            if len(buf) == chunk:
+                out.writelines(buf)
+                buf = []
+            # readline() returns "" at the end of the file
+            line = files[i].readline()
+            if line:
+                heapq.heappush(heap, (int(line), i))
+        out.writelines(buf)
+    for f in files:
+        f.close()
+
+
+# ==================== follow-up 4 ====================
+# smallest range covering all lists (LC 632) -> same heap + cur max; advance the min
+
+# the heap holds one value of every list; the range is [heap min, cur max]. Moving the
+# min forward is the only way the range can shrink. Lists are non-empty
+# T: O(N log k), S: O(k)
+def smallest_range(lists):
+    # (value, list idx, position in that list)
+    heap = []
+    cur_max = lists[0][0]
+    for i in range(len(lists)):
+        heapq.heappush(heap, (lists[i][0], i, 0))
+        cur_max = max(cur_max, lists[i][0])
+    best = [heap[0][0], cur_max]
+    while True:
+        val, i, pos = heapq.heappop(heap)
+        if cur_max - val < best[1] - best[0]:
+            best = [val, cur_max]
+        # list i has no more values: every later range would miss list i
+        if pos + 1 == len(lists[i]):
+            return best
+        nxt = lists[i][pos + 1]
+        heapq.heappush(heap, (nxt, i, pos + 1))
+        cur_max = max(cur_max, nxt)
+
+
 # ==================== tests ====================
 
 # one linked list per row

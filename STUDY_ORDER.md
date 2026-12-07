@@ -111,15 +111,15 @@ reported variants that need different code); `must/00` is his own round 1.
     from a blank file, 10 minutes · ✍ `15` circular queue (LC 622, reported three
     times "with a change"; say its follow-ups 1-4 out loud) · ✍ `01` the thread-safe
     one · ✍ `03` rule-based rate limiter (reported three times). Sun: ✍ `18` LRU, then
-    📖 `02` LRU by bytes · ✍ `11` hit counter · ✍ `10` fewest partitions · ✍ `12` 3Sum
+    📖 `extend/02` LRU by bytes · ✍ `11` hit counter · ✍ `10` fewest partitions · ✍ `12` 3Sum
     to 4Sum · ✍ `13` interval cover counts. Mon: ✍ `16` course schedule · 📖 `17`
     merge k lists (explain only) · ✍ `09` encrypted key-value store · ✍ `14`
-    calculator II · ✍ `15` and `03` again · 📖 `04`, `06`, `07`, `08` · the ★ items
+    calculator II · ✍ `15` and `03` again · 📖 `06`, `07`, then `extend/04`, `extend/08` if time is left · the ★ items
     of `~/Code/interview/bagu/CLOUDFLARE_BASICS.md` out loud · 30 minutes on
     `go_idioms.md` and the Go `05`, in case Go is asked for. 20 minutes per problem,
-    out loud. Systems / networking study for the same four days (videos, chapters,
-    blogs, a lab a day; about 4 hours Sat and Sun, 2.5 Mon, Cisco after the interview
-    on Tue): `~/Code/interview/bagu/NETWORK_SYSTEMS_4DAYS.md`.
+    out loud. Systems / networking fundamentals are not part of these days: they
+    start Wed 12-09, one block a day for six blocks (direct video links, chapters, a
+    lab per block): `~/Code/interview/bagu/NETWORK_SYSTEMS_PLAN.md`.
   - **Tue 12-08 · Cloudflare coding 11:30.** 9:30: ✍ `must/05` as a warm-up, then stop.
   - **After 12-04.** `select/README.md` Tier 1 in Python (`select/py/`), five files a day,
     15 minutes each.

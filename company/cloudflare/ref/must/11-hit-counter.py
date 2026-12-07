@@ -8,7 +8,8 @@
 # calls in time order -> yes, timestamps never go down (follow-up 3 if they can)
 # get_hits before any hit -> 0
 
-from collections import deque
+import threading
+from collections import defaultdict, deque
 
 WINDOW = 300
 
@@ -40,6 +41,109 @@ class HitCounter:
     def get_hits(self, t):
         self.expire(t)
         return self.total
+
+
+# ==================== follow-up 1 ====================
+# fixed memory -> two lists of 300: times[t % 300], cnt[t % 300]; reset on a new t
+
+# fixed memory: slot t % WINDOW holds the hits of second t; a slot still holding an
+# older second is reset first. Also handles late hits (follow-up 3)
+# T: hit O(1), get_hits O(WINDOW), S: O(WINDOW)
+class BucketHitCounter:
+    def __init__(self):
+        # times[i] = second stored in slot i; counts[i] = hits in that second
+        self.times = [0] * WINDOW
+        self.counts = [0] * WINDOW
+
+    def hit(self, t):
+        i = t % WINDOW
+        # 300+ seconds late: the slot already holds a newer second, and the hit is
+        # outside every future window anyway
+        if self.times[i] > t:
+            return
+        if self.times[i] != t:
+            self.times[i] = t
+            self.counts[i] = 0
+        self.counts[i] += 1
+
+    def get_hits(self, t):
+        total = 0
+        for i in range(WINDOW):
+            if 0 <= t - self.times[i] < WINDOW:
+                total += self.counts[i]
+        return total
+
+
+# ==================== follow-up 2 ====================
+# thread-safe -> one lock around hit and get_hits
+
+class ThreadSafeHitCounter(HitCounter):
+    def __init__(self):
+        super().__init__()
+        self.lock = threading.Lock()
+
+    def hit(self, t):
+        with self.lock:
+            super().hit(t)
+
+    # get_hits also changes state (it expires old seconds), so it takes the lock too
+    def get_hits(self, t):
+        with self.lock:
+            return super().get_hits(t)
+
+
+# ==================== follow-up 4 ====================
+# window as a parameter -> WINDOW becomes a field set in __init__
+
+class WindowHitCounter(HitCounter):
+    def __init__(self, window):
+        super().__init__()
+        self.window = window
+
+    # the only method that reads the window
+    def expire(self, t):
+        while self.hits and self.hits[0][0] <= t - self.window:
+            self.total -= self.hits[0][1]
+            self.hits.popleft()
+
+
+# ==================== follow-up 5 ====================
+# many servers -> each keeps per-second counts; sum them on read, approximate is fine
+
+# each server counts its own hits; a read sums them. Shipped over the network the
+# counts lag a little, which is fine for a dashboard or a soft limit
+def total_hits(counters, t):
+    total = 0
+    for counter in counters:
+        total += counter.get_hits(t)
+    return total
+
+
+# ==================== follow-up 6 ====================
+# hits per key (rate limit) -> dict key -> HitCounter; that is must/03
+
+class KeyedHitCounter:
+    def __init__(self):
+        # counters[key] = HitCounter of that client ip / url
+        self.counters = defaultdict(HitCounter)
+
+    def hit(self, key, t):
+        self.counters[key].hit(t)
+
+    def get_hits(self, key, t):
+        if key not in self.counters:
+            return 0
+        return self.counters[key].get_hits(t)
+
+    # a rate limiter: allowed if fewer than limit hits in the window, then recorded
+    def allow(self, key, t, limit):
+        if self.get_hits(key, t) >= limit:
+            return False
+        self.hit(key, t)
+        return True
+
+
+# ==================== tests ====================
 
 
 def check(label, ok):
