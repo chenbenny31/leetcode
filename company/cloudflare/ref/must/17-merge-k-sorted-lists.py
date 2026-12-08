@@ -19,23 +19,62 @@ class ListNode:
 # core idea: a min-heap of each list's current head; pop the smallest, push its next
 # T: O(N log k), S: O(k)
 def merge_k_lists(lists):
-    # heads[idx] = next unmerged node of list idx
+    # heads[list_id] = next unmerged node of list list_id
     heads = list(lists)
-    # (val, list idx) of each non-empty head; the idx breaks ties, nodes can't compare
+    # (val, list_id) of each non-empty head; the list id breaks ties, nodes can't compare
     heap = []
-    for idx in range(len(heads)):
-        if heads[idx]:
-            heapq.heappush(heap, (heads[idx].val, idx))
+    for list_id in range(len(heads)):
+        if heads[list_id]:
+            heapq.heappush(heap, (heads[list_id].val, list_id))
     dummy = ListNode(0)
     tail = dummy
     while heap:
-        _, idx = heapq.heappop(heap)
-        tail.next = heads[idx]
-        tail = heads[idx]
-        heads[idx] = heads[idx].next
-        if heads[idx]:
-            heapq.heappush(heap, (heads[idx].val, idx))
+        _, list_id = heapq.heappop(heap)
+        tail.next = heads[list_id]
+        tail = heads[list_id]
+        heads[list_id] = heads[list_id].next
+        if heads[list_id]:
+            heapq.heappush(heap, (heads[list_id].val, list_id))
     return dummy.next
+
+
+# ==================== follow-up 1 ====================
+# without a heap -> merge the lists in pairs with merge_two (LC 21); log k rounds
+
+# dummy head; take the smaller head each step, then attach what is left
+def merge_two(first, second):
+    dummy = ListNode(0)
+    tail = dummy
+    while first and second:
+        if first.val <= second.val:
+            tail.next = first
+            first = first.next
+        else:
+            tail.next = second
+            second = second.next
+        tail = tail.next
+    if first:
+        tail.next = first
+    else:
+        tail.next = second
+    return dummy.next
+
+
+# each round halves the num of lists and touches every node once
+# T: O(N log k), S: O(k) for the list of heads
+def merge_k_pairs(lists):
+    if not lists:
+        return None
+    heads = list(lists)
+    while len(heads) > 1:
+        merged = []
+        for pos in range(0, len(heads), 2):
+            if pos + 1 < len(heads):
+                merged.append(merge_two(heads[pos], heads[pos + 1]))
+            else:
+                merged.append(heads[pos])
+        heads = merged
+    return heads[0]
 
 
 # one linked list per row
@@ -44,8 +83,8 @@ def build_lists(rows):
     for row in rows:
         dummy = ListNode(0)
         tail = dummy
-        for v in row:
-            tail.next = ListNode(v)
+        for val in row:
+            tail.next = ListNode(val)
             tail = tail.next
         heads.append(dummy.next)
     return heads

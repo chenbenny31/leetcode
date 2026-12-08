@@ -29,6 +29,32 @@ class HitCounter:
         return len(self.hits)
 
 
+# ==================== follow-up 1 ====================
+# fixed memory, many hits per second -> 300 buckets: times[t % 300], counts[t % 300]
+
+# memory stays O(300) however many hits come in; a slot is reset when a new second
+# lands in it. T: O(1) hit, O(300) get_hits, S: O(300)
+class BucketHitCounter:
+    def __init__(self):
+        # times[slot] = the second last counted in that slot; counts[slot] = its hits
+        self.times = [0] * WINDOW
+        self.counts = [0] * WINDOW
+
+    def hit(self, t):
+        slot = t % WINDOW
+        if self.times[slot] != t:
+            self.times[slot] = t
+            self.counts[slot] = 0
+        self.counts[slot] += 1
+
+    def get_hits(self, t):
+        total = 0
+        for slot in range(WINDOW):
+            if t - self.times[slot] < WINDOW:
+                total += self.counts[slot]
+        return total
+
+
 def check(label, ok):
     print(label, "PASS" if ok else "FAIL")
 

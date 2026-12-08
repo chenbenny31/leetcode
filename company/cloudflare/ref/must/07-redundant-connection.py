@@ -7,13 +7,15 @@
 # several answers -> the last such edge in the input (LC rule)
 # undirected, no repeated edges, the graph is connected
 
+from collections import defaultdict
 
-# root of x's set; halves the path on the way up
-def find(parent, x):
-    while parent[x] != x:
-        parent[x] = parent[parent[x]]
-        x = parent[x]
-    return x
+
+# root of node's set; halves the path on the way up
+def find(parent, node):
+    while parent[node] != node:
+        parent[node] = parent[parent[node]]
+        node = parent[node]
+    return node
 
 
 # joins the sets of a and b; False if they were already one set
@@ -35,13 +37,44 @@ def unite(parent, size, a, b):
 # T: O(n * alpha(n)), S: O(n)
 def find_redundant_connection(edges):
     n = len(edges)
-    # parent[x] = x's parent in its set's tree; a root is its own parent
+    # parent[node] = node's parent in its set's tree; a root is its own parent
     parent = list(range(n + 1))
     # size[root] = num of nodes in that root's set
     size = [1] * (n + 1)
     for u, v in edges:
         if not unite(parent, size, u, v):
             return [u, v]
+    return []
+
+
+# ==================== follow-up 1 ====================
+# without union-find -> before adding (u, v), DFS for a path u..v; O(n^2)
+
+# True if dst can be reached from src
+def connected(graph, src, dst):
+    seen = {src}
+    stack = [src]
+    while stack:
+        node = stack.pop()
+        if node == dst:
+            return True
+        for neighbor in graph[node]:
+            if neighbor not in seen:
+                seen.add(neighbor)
+                stack.append(neighbor)
+    return False
+
+
+# T: O(n^2), S: O(n)
+def find_redundant_dfs(edges):
+    # graph[u] = neighbors of u among the edges added so far
+    graph = defaultdict(list)
+    for u, v in edges:
+        # a path u..v already exists, so this edge closes the cycle
+        if connected(graph, u, v):
+            return [u, v]
+        graph[u].append(v)
+        graph[v].append(u)
     return []
 
 

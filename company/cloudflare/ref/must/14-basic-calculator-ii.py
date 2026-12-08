@@ -19,13 +19,13 @@ def calculate(s):
     num = 0
     # op = operator in front of num
     op = "+"
-    for idx in range(len(s)):
-        ch = s[idx]
+    for pos in range(len(s)):
+        ch = s[pos]
         if ch.isdigit():
             num = num * 10 + int(ch)
 
         # a number ends at the next operator or at the end of the string
-        if ch in "+-*/" or idx == len(s) - 1:
+        if ch in "+-*/" or pos == len(s) - 1:
             if op == "+":
                 total += term
                 term = num
@@ -40,6 +40,50 @@ def calculate(s):
             op = ch
             num = 0
     return total + term
+
+
+# ==================== follow-up 1 ====================
+# parentheses (LC 772) -> recurse at "(", return the inner value at ")"
+
+# the same loop; "(" evaluates the inside with a nested call whose value acts as num
+# T: O(n), S: O(depth)
+def calculate_parens(s):
+    # pos = next char to read, shared by every nested call
+    pos = 0
+
+    def evaluate():
+        nonlocal pos
+        total = 0
+        term = 0
+        num = 0
+        op = "+"
+        while pos < len(s):
+            ch = s[pos]
+            pos += 1
+            if ch.isdigit():
+                num = num * 10 + int(ch)
+            elif ch == "(":
+                num = evaluate()
+
+            # a number ends at the next operator, at ")" or at the end of the string
+            if ch in "+-*/)" or pos == len(s):
+                if op == "+":
+                    total += term
+                    term = num
+                elif op == "-":
+                    total += term
+                    term = -num
+                elif op == "*":
+                    term = term * num
+                else:
+                    term = int(term / num)
+                op = ch
+                num = 0
+                if ch == ")":
+                    break
+        return total + term
+
+    return evaluate()
 
 
 # ==================== tests ====================

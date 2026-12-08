@@ -18,8 +18,11 @@ def ip_to_int(ip):
 
 def int_to_ip(value):
     parts = []
-    for shift in (24, 16, 8, 0):
-        parts.append(str((value >> shift) & 255))
+    # the last octet comes out first
+    for _ in range(4):
+        parts.append(str(value % 256))
+        value //= 256
+    parts.reverse()
     return ".".join(parts)
 
 
@@ -42,6 +45,16 @@ def ip_to_cidr(ip, n):
         start += size
         n -= size
     return out
+
+
+# ==================== follow-up 1 ====================
+# is an ip inside a block -> same block start: ip // size == base // size
+
+# "10.0.0.0/24" holds "10.0.0.7"; a /p block holds 2^(32 - p) addresses
+def in_block(ip, block):
+    base, prefix = block.split("/")
+    size = 2 ** (32 - int(prefix))
+    return ip_to_int(ip) // size == ip_to_int(base) // size
 
 
 # ==================== tests ====================

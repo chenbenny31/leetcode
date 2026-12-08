@@ -17,11 +17,11 @@ def flatten(nested):
     out = []
 
     def dfs(items):
-        for x in items:
-            if isinstance(x, list):
-                dfs(x)
+        for val in items:
+            if isinstance(val, list):
+                dfs(val)
             else:
-                out.append(x)
+                out.append(val)
 
     dfs(nested)
     return out
@@ -34,12 +34,12 @@ def flatten_iterative(nested):
     # elements still to visit; the next one is on top, so push in reverse order
     stack = list(reversed(nested))
     while stack:
-        x = stack.pop()
-        if isinstance(x, list):
-            for idx in range(len(x) - 1, -1, -1):
-                stack.append(x[idx])
+        val = stack.pop()
+        if isinstance(val, list):
+            for child in reversed(val):
+                stack.append(child)
         else:
-            out.append(x)
+            out.append(val)
     return out
 
 
@@ -51,12 +51,12 @@ def flatten_depth(nested, k):
     out = []
 
     def dfs(items, depth):
-        for x in items:
+        for val in items:
             # below depth k a list is kept as it is
-            if isinstance(x, list) and depth < k:
-                dfs(x, depth + 1)
+            if isinstance(val, list) and depth < k:
+                dfs(val, depth + 1)
             else:
-                out.append(x)
+                out.append(val)
 
     dfs(nested, 0)
     return out
@@ -75,8 +75,8 @@ class NestedIterator:
     def advance(self):
         while self.stack and isinstance(self.stack[-1], list):
             top = self.stack.pop()
-            for idx in range(len(top) - 1, -1, -1):
-                self.stack.append(top[idx])
+            for child in reversed(top):
+                self.stack.append(child)
 
     def has_next(self):
         self.advance()
@@ -109,7 +109,7 @@ def flatten_dict(nested):
 
 
 # ==================== follow-up 4 ====================
-# sum weighted by depth (LC 339) -> dfs(items, depth), add x * depth
+# sum weighted by depth (LC 339) -> dfs(items, depth), add val * depth
 
 # top-level ints have depth 1
 def depth_sum(nested):
@@ -117,26 +117,26 @@ def depth_sum(nested):
 
     def dfs(items, depth):
         nonlocal total
-        for x in items:
-            if isinstance(x, list):
-                dfs(x, depth + 1)
+        for val in items:
+            if isinstance(val, list):
+                dfs(val, depth + 1)
             else:
-                total += x * depth
+                total += val * depth
 
     dfs(nested, 1)
     return total
 
 
 # ==================== follow-up 5 ====================
-# a generator -> "yield from dfs(x)" for a list, "yield x" for an int
+# a generator -> "yield from dfs(val)" for a list, "yield val" for an int
 
 # yields the ints one by one; list(flatten_gen(nested)) gives the flat list
 def flatten_gen(items):
-    for x in items:
-        if isinstance(x, list):
-            yield from flatten_gen(x)
+    for val in items:
+        if isinstance(val, list):
+            yield from flatten_gen(val)
         else:
-            yield x
+            yield val
 
 
 # ==================== tests ====================
@@ -163,5 +163,5 @@ main()
 # 1. only flatten k levels -> pass depth to dfs; at depth k append the list as it is
 # 2. iterator with next / has_next (LC 341) -> the stack version, advanced lazily
 # 3. nested dicts to "a.b.c" keys -> dfs(prefix, value); join the prefix with "."
-# 4. sum weighted by depth (LC 339) -> dfs(items, depth), add x * depth
-# 5. a generator -> "yield from dfs(x)" for a list, "yield x" for an int
+# 4. sum weighted by depth (LC 339) -> dfs(items, depth), add val * depth
+# 5. a generator -> "yield from dfs(val)" for a list, "yield val" for an int

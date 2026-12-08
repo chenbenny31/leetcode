@@ -9,56 +9,58 @@
 # what is encrypted -> the value only; the key stays readable so lookup works
 # wrong password -> None, same as a missing key
 # insert on an existing key -> overwrites it, with the new password
-# cipher -> Python has SHA-256 (hashlib) but no AES: encrypt() is a stand-in
+# cipher -> AES-GCM from the `cryptography` package (pip install cryptography)
+# wrong password -> GCM checks a tag, so decrypt fails: no password hash to store
 
 import hashlib
+import os
+
+from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 
-def sha256(data):
-    return hashlib.sha256(data).digest()
+# 32-byte AES-256 key from the password (real code: a slow KDF such as scrypt)
+def derive_key(password):
+    return hashlib.sha256(password.encode()).digest()
 
 
-# stand-in for AES: XOR with SHA-256(key + block idx) blocks; the same call decrypts
-def encrypt(key, data):
-    out = bytearray()
-    block_idx = 0
-    while len(out) < len(data):
-        block = sha256(key + block_idx.to_bytes(8, "big"))
-        for byte in block:
-            if len(out) == len(data):
-                break
-            out.append(data[len(out)] ^ byte)
-        block_idx += 1
-    return bytes(out)
-
-
-def decrypt(key, data):
-    return encrypt(key, data)
-
-
-# core idea: the cipher key is SHA-256 of the password; a hash of that key is stored to
-# check the password (storing the key itself would let anyone decrypt)
+# core idea: dict key -> (nonce, AES-GCM ciphertext); a wrong password fails the tag
 # T: O(len(value)) per call, S: O(total bytes stored)
 class SecureStore:
     def __init__(self):
-        # records[key] = (hash of the cipher key, encrypted value)
+        # records[key] = (nonce, encrypted value with its tag)
         self.records = {}
 
     def insert(self, key, value, password):
-        secret = sha256(password.encode())
-        self.records[key] = (sha256(secret), encrypt(secret, value.encode()))
+        # a fresh 12-byte nonce per insert; GCM must never reuse one with the same key
+        nonce = os.urandom(12)
+        cipher = AESGCM(derive_key(password)).encrypt(nonce, value.encode(), None)
+        self.records[key] = (nonce, cipher)
 
     def get(self, key, password):
         if key not in self.records:
             return None
-        check, cipher = self.records[key]
-        secret = sha256(password.encode())
-        if sha256(secret) != check:
+        nonce, cipher = self.records[key]
+        try:
+            plain = AESGCM(derive_key(password)).decrypt(nonce, cipher, None)
+        except InvalidTag:
             return None
-        return decrypt(secret, cipher).decode()
+        return plain.decode()
 
     def delete(self, key):
         self.records.pop(key, None)
+
+
+# ==================== follow-up 1 ====================
+# change a password -> get with the old one, insert again with the new one
+
+# False if the key is missing or the old password is wrong
+def change_password(store, key, old_password, new_password):
+    value = store.get(key, old_password)
+    if value is None:
+        return False
+    store.insert(key, value, new_password)
+    return True
 
 
 def check(label, ok):
@@ -80,7 +82,7 @@ def main():
     store.insert("empty", "", "p")
     check("empty-value", store.get("empty", "p") == "")
     store.insert("long", "x" * 100, "p")
-    check("value-longer-than-one-block", store.get("long", "p") == "x" * 100)
+    check("long-value", store.get("long", "p") == "x" * 100)
 
     store.delete("token")
     check("deleted", store.get("token", "new-pass") is None)

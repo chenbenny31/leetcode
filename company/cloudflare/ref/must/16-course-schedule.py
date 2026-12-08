@@ -13,28 +13,56 @@ from collections import deque
 # the courses that need it; a course never reaching 0 is on a cycle
 # T: O(V + E), S: O(V + E)
 def can_finish(n, prereqs):
-    # graph[b] = courses that need b first
+    # graph[pre] = courses that need pre first
     graph = [[] for _ in range(n)]
-    # indeg[a] = prereqs of a not taken yet
+    # indeg[course] = prereqs of course not taken yet
     indeg = [0] * n
-    for a, b in prereqs:
-        graph[b].append(a)
-        indeg[a] += 1
+    for course, pre in prereqs:
+        graph[pre].append(course)
+        indeg[course] += 1
 
     # courses whose prereqs are all taken
     q = deque()
-    for c in range(n):
-        if indeg[c] == 0:
-            q.append(c)
+    for course in range(n):
+        if indeg[course] == 0:
+            q.append(course)
     taken = 0
     while q:
         cur = q.popleft()
         taken += 1
-        for nxt in graph[cur]:
-            indeg[nxt] -= 1
-            if indeg[nxt] == 0:
-                q.append(nxt)
+        for next_course in graph[cur]:
+            indeg[next_course] -= 1
+            if indeg[next_course] == 0:
+                q.append(next_course)
     return taken == n
+
+
+# ==================== follow-up 1 ====================
+# return an order (LC 210) -> append each course when popped; [] if a cycle is left
+
+# T: O(V + E), S: O(V + E)
+def find_order(n, prereqs):
+    graph = [[] for _ in range(n)]
+    indeg = [0] * n
+    for course, pre in prereqs:
+        graph[pre].append(course)
+        indeg[course] += 1
+
+    q = deque()
+    for course in range(n):
+        if indeg[course] == 0:
+            q.append(course)
+    order = []
+    while q:
+        cur = q.popleft()
+        order.append(cur)
+        for next_course in graph[cur]:
+            indeg[next_course] -= 1
+            if indeg[next_course] == 0:
+                q.append(next_course)
+    if len(order) < n:
+        return []
+    return order
 
 
 # ==================== tests ====================

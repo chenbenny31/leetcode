@@ -17,14 +17,16 @@ class Node:
         self.val = val
         self.prev = None
         self.next = None
+        # expire time, used only by the TTL follow-up
+        self.expire = 0
 
 
 # core idea: list in recency order + dict key -> node; use = move to front, evict at tail
 # T: O(1) per op, S: O(capacity)
 class LRUCache:
-    def __init__(self, capacity):
+    def __init__(self, cap):
         # max items kept
-        self.cap = capacity
+        self.cap = cap
         # key -> its node in the list
         self.nodes = {}
         # sentinels: head.next = most recently used, tail.prev = least recently used
@@ -69,6 +71,27 @@ class LRUCache:
             self.remove(lru)
             # the node stores its key so the dict entry can be deleted
             del self.nodes[lru.key]
+
+
+# ==================== follow-up 1 ====================
+# entries expire after ttl seconds (a CDN cache) -> expire time in the node; an expired
+# get removes the node and misses; expired but unread entries leave by LRU eviction
+
+class TTLCache(LRUCache):
+    def __init__(self, cap, ttl):
+        super().__init__(cap)
+        self.ttl = ttl
+
+    def get(self, key, now):
+        if key in self.nodes and self.nodes[key].expire <= now:
+            self.remove(self.nodes[key])
+            del self.nodes[key]
+        return super().get(key)
+
+    def put(self, key, value, now):
+        super().put(key, value)
+        if key in self.nodes:
+            self.nodes[key].expire = now + self.ttl
 
 
 # ==================== tests ====================

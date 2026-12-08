@@ -1,7 +1,7 @@
 # 04 · Token Bucket Rate Limiter (extends must/03, Medium) — dict + lazy refill
 # not a reported problem: one report says "a rate-limit style method"; the token
 # bucket is the other standard limiter, with a different technique from must/03
-# each client has a bucket of capacity burst (starts full), refilled by rate tokens per
+# each client has a bucket of cap burst (starts full), refilled by rate tokens per
 # second. Times are whole seconds, nondecreasing. allow(client, t) refills the bucket
 # for the time passed, then takes one token if there is one
 #
@@ -19,7 +19,7 @@ from collections import defaultdict, deque
 # T: O(1) per request, S: O(clients)
 class TokenLimiter:
     def __init__(self, burst, rate):
-        # bucket capacity
+        # bucket cap
         self.burst = burst
         # tokens added per second
         self.rate = rate
@@ -79,11 +79,11 @@ class CleanTokenLimiter(TokenLimiter):
 # ==================== follow-up 3 ====================
 # leaky bucket -> a queue drained at a fixed rate; smooths bursts instead of allowing
 
-# requests wait in a queue of size capacity that drains at rate per second; allow =
+# requests wait in a queue of size cap that drains at rate per second; allow =
 # the request got a place. Output is smooth: no burst goes through at once
 class LeakyBucket:
-    def __init__(self, capacity, rate):
-        self.capacity = capacity
+    def __init__(self, cap, rate):
+        self.cap = cap
         self.rate = rate
         # water = requests still waiting in the queue
         self.water = 0
@@ -93,7 +93,7 @@ class LeakyBucket:
     def allow(self, t):
         self.water = max(0, self.water - (t - self.last) * self.rate)
         self.last = t
-        if self.water + 1 > self.capacity:
+        if self.water + 1 > self.cap:
             return False
         self.water += 1
         return True

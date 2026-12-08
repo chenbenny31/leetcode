@@ -9,7 +9,17 @@
 # queries -> any order, repeats allowed; answers in the order given
 # times up to 1e9 -> no array over the time axis
 
-from bisect import bisect_right
+# first position in sorted arr whose value is > t, in [0, len(arr)]
+def upper_bound(arr, t):
+    lo = 0
+    hi = len(arr)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if arr[mid] <= t:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
 
 
 # step 1, what the candidate wrote first: check every interval for every query
@@ -40,8 +50,8 @@ def cover_counts(intervals, queries):
 
     res = []
     for t in queries:
-        began = bisect_right(starts, t)
-        ended = bisect_right(ends, t)
+        began = upper_bound(starts, t)
+        ended = upper_bound(ends, t)
         res.append(began - ended)
     return res
 

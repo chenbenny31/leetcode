@@ -9,7 +9,7 @@
 # a line with too few fields -> skipped
 # order of the output -> count descending, then domain ascending
 
-from collections import Counter
+from collections import Counter, deque
 
 
 # host of a url: "https://A.com:8080/x?y" -> "a.com"
@@ -18,9 +18,9 @@ def host_of(url):
     if start != -1:
         url = url[start + 3:]
     end = len(url)
-    for idx in range(len(url)):
-        if url[idx] in "/:?":
-            end = idx
+    for pos in range(len(url)):
+        if url[pos] in "/:?":
+            end = pos
             break
     return url[:end].lower()
 
@@ -28,19 +28,47 @@ def host_of(url):
 # core idea: split each line on spaces, count by host, sort by (-count, host)
 # T: O(total chars + D log D), S: O(D) — D distinct domains
 def count_domains(lines):
-    # count[domain] = num of requests to it
-    count = Counter()
+    # counts[domain] = num of requests to it
+    counts = Counter()
     for line in lines:
         # split() with no argument splits on any run of spaces and drops the "\n"
         fields = line.split()
         if len(fields) < 3:
             continue
-        count[host_of(fields[2])] += 1
+        counts[host_of(fields[2])] += 1
 
     out = []
-    for domain, num in sorted(count.items(), key=lambda kv: (-kv[1], kv[0])):
-        out.append(domain + " " + str(num))
+    for domain, cnt in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0])):
+        out.append(domain + " " + str(cnt))
     return out
+
+
+# ==================== follow-up 1 ====================
+# top 10 urls by requests per second over a rolling window -> deque + Counter
+
+# record(t, url) comes in time order; top(now, k) = the k urls with the most requests
+# in (now - window, now]; requests per second = count / window, so the order is the same
+# T: amortized O(1) record, O(U log U) top with U urls in the window, S: O(window load)
+class RollingTop:
+    def __init__(self, window):
+        self.window = window
+        # recent = (time, url) of the requests still in the window, oldest first
+        self.recent = deque()
+        # counts[url] = num of requests to url inside the window
+        self.counts = Counter()
+
+    def record(self, t, url):
+        self.recent.append((t, url))
+        self.counts[url] += 1
+
+    def top(self, now, k):
+        while self.recent and self.recent[0][0] <= now - self.window:
+            old_url = self.recent.popleft()[1]
+            self.counts[old_url] -= 1
+            if self.counts[old_url] == 0:
+                del self.counts[old_url]
+        ranked = sorted(self.counts.items(), key=lambda kv: (-kv[1], kv[0]))
+        return ranked[:k]
 
 
 # ==================== tests ====================

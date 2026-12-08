@@ -9,14 +9,14 @@
 # full -> reject the new value
 
 
-# core idea: fixed list + head idx + count; the tail slot is (head + count) % k;
+# core idea: fixed list + head slot + count; the tail slot is (head + count) % k;
 # count tells full from empty
 # T: O(1) per op, S: O(k)
 class MyCircularQueue:
     def __init__(self, k):
         # circular storage, len k
         self.data = [0] * k
-        # idx of the front element
+        # slot of the front element
         self.head = 0
         # num of stored elements
         self.count = 0
@@ -53,6 +53,22 @@ class MyCircularQueue:
 
     def is_full(self):
         return self.count == len(self.data)
+
+
+# ==================== follow-up 1 ====================
+# overwrite the oldest when full (a likely "change") -> write at tail, move head forward
+
+# en_queue never rejects: a full queue drops its front value to make room
+class OverwriteCircularQueue(MyCircularQueue):
+    def en_queue(self, value):
+        tail = (self.head + self.count) % len(self.data)
+        self.data[tail] = value
+        if self.is_full():
+            # when full the tail slot is the head slot: the oldest value was replaced
+            self.head = (self.head + 1) % len(self.data)
+        else:
+            self.count += 1
+        return True
 
 
 # ==================== tests ====================

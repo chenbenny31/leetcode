@@ -63,6 +63,47 @@ def four_sum(nums, target):
     return res
 
 
+# ==================== follow-up 1 ====================
+# any k (k-sum) -> recursion: fix one value per level, two pointers when 2 are left;
+# three_sum(nums) = k_sum(nums, 3, 0), four_sum(nums, target) = k_sum(nums, 4, target)
+
+# T: O(n^(k - 1)), S: O(k) for the recursion besides the sort and the output
+def k_sum(nums, k, target):
+    nums = sorted(nums)
+    res = []
+    # values fixed on the levels above
+    path = []
+
+    # all unique tuples of count values in nums[start:] that sum to need
+    def dfs(start, count, need):
+        if count == 2:
+            lo = start
+            hi = len(nums) - 1
+            while lo < hi:
+                total = nums[lo] + nums[hi]
+                if total < need:
+                    lo += 1
+                elif total > need:
+                    hi -= 1
+                else:
+                    res.append(path + [nums[lo], nums[hi]])
+                    lo += 1
+                    hi -= 1
+                    while lo < hi and nums[lo] == nums[lo - 1]:
+                        lo += 1
+            return
+        for pos in range(start, len(nums) - count + 1):
+            # the same value at this level gives the same tuples
+            if pos > start and nums[pos] == nums[pos - 1]:
+                continue
+            path.append(nums[pos])
+            dfs(pos + 1, count - 1, need - nums[pos])
+            path.pop()
+
+    dfs(0, k, target)
+    return res
+
+
 def test(label, got, want):
     print(label, "PASS" if sorted(got) == sorted(want) else "FAIL")
 

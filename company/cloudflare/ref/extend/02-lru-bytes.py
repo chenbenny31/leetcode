@@ -18,9 +18,9 @@ from collections import OrderedDict
 # core idea: OrderedDict keeps keys by recency (last = most recent); evict from the front
 # T: O(1) amortized per op, S: O(objects)
 class EdgeCache:
-    def __init__(self, capacity):
+    def __init__(self, cap):
         # byte budget
-        self.capacity = capacity
+        self.cap = cap
         # bytes of all cached objects
         self.used = 0
         # sizes[key] = bytes of that object; order = recency, least recent first
@@ -38,22 +38,22 @@ class EdgeCache:
             self.used -= self.sizes[key]
             del self.sizes[key]
         # never evict others for an object that can't fit anyway
-        if size > self.capacity:
+        if size > self.cap:
             return
         self.sizes[key] = size
         self.used += size
-        while self.used > self.capacity:
+        while self.used > self.cap:
             _, old_size = self.sizes.popitem(last=False)
             self.used -= old_size
 
 
 # ==================== follow-up 1 ====================
-# plain LRU by item count (LC 146) -> evict while len(sizes) > capacity; store values
+# plain LRU by item count (LC 146) -> evict while len(sizes) > cap; store values
 
 class CountLRU:
-    def __init__(self, capacity):
+    def __init__(self, cap):
         # max num of items
-        self.capacity = capacity
+        self.cap = cap
         # values[key] = value; order = recency, least recent first
         self.values = OrderedDict()
 
@@ -64,11 +64,11 @@ class CountLRU:
         return self.values[key]
 
     def put(self, key, value):
-        if self.capacity == 0:
+        if self.cap == 0:
             return
         self.values[key] = value
         self.values.move_to_end(key)
-        while len(self.values) > self.capacity:
+        while len(self.values) > self.cap:
             self.values.popitem(last=False)
 
 
@@ -85,8 +85,8 @@ class Node:
 
 # the byte budget on a hand-written list: head side = most recent
 class ListEdgeCache:
-    def __init__(self, capacity):
-        self.capacity = capacity
+    def __init__(self, cap):
+        self.cap = cap
         self.used = 0
         # nodes[key] = its node in the list
         self.nodes = {}
@@ -119,13 +119,13 @@ class ListEdgeCache:
             old = self.nodes.pop(key)
             self.remove(old)
             self.used -= old.size
-        if size > self.capacity:
+        if size > self.cap:
             return
         node = Node(key, size)
         self.nodes[key] = node
         self.push_front(node)
         self.used += size
-        while self.used > self.capacity:
+        while self.used > self.cap:
             lru = self.tail.prev
             self.remove(lru)
             del self.nodes[lru.key]
@@ -138,8 +138,8 @@ class ListEdgeCache:
 # an expired object counts as a miss and is dropped when read; one never read again
 # leaves by LRU. Evicting expired ones first would need a heap by expiry time
 class TtlEdgeCache:
-    def __init__(self, capacity):
-        self.capacity = capacity
+    def __init__(self, cap):
+        self.cap = cap
         self.used = 0
         # items[key] = [size, time it expires]; order = recency, least recent first
         self.items = OrderedDict()
@@ -160,11 +160,11 @@ class TtlEdgeCache:
     def put(self, key, size, now, ttl):
         if key in self.items:
             self.drop(key)
-        if size > self.capacity:
+        if size > self.cap:
             return
         self.items[key] = [size, now + ttl]
         self.used += size
-        while self.used > self.capacity:
+        while self.used > self.cap:
             old = self.items.popitem(last=False)[1]
             self.used -= old[0]
 
@@ -174,8 +174,8 @@ class TtlEdgeCache:
 
 # admit an object on its 2nd request, so a one-time scan does not flush the cache
 class TwoHitEdgeCache(EdgeCache):
-    def __init__(self, capacity):
-        super().__init__(capacity)
+    def __init__(self, cap):
+        super().__init__(cap)
         # keys asked for once and not cached; a real edge bounds this (Bloom filter)
         self.seen_once = set()
 
@@ -195,8 +195,8 @@ class TwoHitEdgeCache(EdgeCache):
 # several threads -> one threading.Lock; get also writes (it moves the key)
 
 class ThreadSafeEdgeCache(EdgeCache):
-    def __init__(self, capacity):
-        super().__init__(capacity)
+    def __init__(self, cap):
+        super().__init__(cap)
         self.lock = threading.Lock()
 
     def get(self, key):
@@ -255,7 +255,7 @@ def main():
 main()
 
 # follow-up:
-# 1. plain LRU by item count (LC 146) -> evict while len(sizes) > capacity; store values
+# 1. plain LRU by item count (LC 146) -> evict while len(sizes) > cap; store values
 # 2. no OrderedDict -> dict + doubly linked list: select/py/14-design/01-lru-cache
 # 3. TTL per object -> store (size, expiry); get treats an expired one as a miss
 # 4. one-hit wonders flush the cache -> admit on the 2nd request, or a segmented LRU

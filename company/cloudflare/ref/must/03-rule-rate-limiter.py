@@ -31,28 +31,87 @@ class RateLimiter:
     def __init__(self, rules):
         # each rule is (filters, limit, window)
         self.rules = rules
-        # history[idx] = accepted timestamps that matched rule idx, oldest first
+        # history[rule_id] = accepted timestamps that matched rules[rule_id], oldest first
         self.history = [deque() for _ in rules]
 
     def allow(self, fields, now):
         matched = []
-        for idx in range(len(self.rules)):
-            if matches(self.rules[idx][0], fields):
-                matched.append(idx)
+        for rule_id in range(len(self.rules)):
+            if matches(self.rules[rule_id][0], fields):
+                matched.append(rule_id)
 
         # pass 1: drop expired timestamps; block if any matched rule is full
-        for idx in matched:
-            limit = self.rules[idx][1]
-            window = self.rules[idx][2]
-            times = self.history[idx]
+        for rule_id in matched:
+            limit = self.rules[rule_id][1]
+            window = self.rules[rule_id][2]
+            times = self.history[rule_id]
             while times and now - times[0] > window:
                 times.popleft()
             if len(times) >= limit:
                 return False
 
         # pass 2: every matched rule has room, so record the request in all of them
-        for idx in matched:
-            self.history[idx].append(now)
+        for rule_id in matched:
+            self.history[rule_id].append(now)
+        return True
+
+
+# ==================== follow-up 1 ====================
+# O(1) memory per rule -> two fixed-window counts, weight the previous one by overlap
+
+# approximate count over the last window seconds: the cur fixed window's count plus
+# the prev one's count times the part of it still inside the sliding window
+class WindowCounter:
+    def __init__(self, window):
+        self.window = window
+        # start of the cur fixed window (a multiple of window)
+        self.start = 0
+        # requests in the cur fixed window / in the one before it
+        self.cur_count = 0
+        self.prev_count = 0
+
+    # moves to the fixed window that holds now
+    def roll(self, now):
+        start = now - now % self.window
+        if start == self.start:
+            return
+        if start == self.start + self.window:
+            self.prev_count = self.cur_count
+        else:
+            self.prev_count = 0
+        self.cur_count = 0
+        self.start = start
+
+    def estimate(self, now):
+        self.roll(now)
+        # part of the prev fixed window still inside (now - window, now]
+        overlap = self.window - (now - self.start)
+        return self.prev_count * overlap / self.window + self.cur_count
+
+    def add(self):
+        self.cur_count += 1
+
+
+# allow() as above, with one WindowCounter per rule instead of a deque of timestamps
+# T: O(R * F) per call, S: O(R)
+class ApproxRateLimiter:
+    def __init__(self, rules):
+        self.rules = rules
+        # counters[rule_id] = approximate request counter of rules[rule_id]
+        self.counters = []
+        for rule in rules:
+            self.counters.append(WindowCounter(rule[2]))
+
+    def allow(self, fields, now):
+        matched = []
+        for rule_id in range(len(self.rules)):
+            if matches(self.rules[rule_id][0], fields):
+                matched.append(rule_id)
+        for rule_id in matched:
+            if self.counters[rule_id].estimate(now) >= self.rules[rule_id][1]:
+                return False
+        for rule_id in matched:
+            self.counters[rule_id].add()
         return True
 
 
@@ -67,16 +126,16 @@ class KeyedLimiter:
     def __init__(self, rules):
         # each rule is (key_fields, limit, window), e.g. (("user_id", "path"), 5, 60)
         self.rules = rules
-        # history[(rule idx, values of its key fields)] = accepted times, oldest first
+        # history[(rule id, values of its key fields)] = accepted times, oldest first
         self.history = defaultdict(deque)
 
     def is_rate_limited(self, fields, now):
         keys = []
-        for idx in range(len(self.rules)):
+        for rule_id in range(len(self.rules)):
             values = []
-            for name in self.rules[idx][0]:
+            for name in self.rules[rule_id][0]:
                 values.append(fields[name])
-            keys.append((idx, tuple(values)))
+            keys.append((rule_id, tuple(values)))
 
         for key in keys:
             limit = self.rules[key[0]][1]
