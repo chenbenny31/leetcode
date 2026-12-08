@@ -95,7 +95,7 @@ Read this before helping Siyue prep for Cloudflare. It is the only md in this co
   fifteen (01, 03, 05-07 from the guides; 09-14 new from the 1point3acres / LeetCode
   sweep, newest report first; 15-18 reported LeetCode problems copied in from
   `select/py` and other company folders so this folder is complete on its own), plus
-  Go versions of 01, 03, 05 in `must/go/` (the fallback). Doing order:
+  no Go (all Go is in `extend/go/`, for a later Rust / Go round). Doing order:
   `STUDY_ORDER.md`.
 - `ref/extend/` — `02`, `04`, `08`: same family as a reported problem, but not
   reported themselves (audit 2026-12-06). Go versions of 02, 04 in `extend/go/`. The older C++ files (`ref/01`-`12`) were removed from disk on 2026-12-03
@@ -117,13 +117,8 @@ Python files follow the python-interview-style skill, as in `company/cisco/READM
 `# clarify:` one point per line, `# core idea:` and `# T: .., S: ..` above the main
 class or function, a comment on what each dict / list / deque stores, `test(label, ...,
 want)` or `check(label, ok)` printing `label PASS` / `label FAIL`, one test per clarify
-point and branch, a closing `# follow-up:` block of numbered one-liners, lines within
-90 columns. The Go files: `package main`, methods on a pointer receiver, `gofmt`.
-
-Follow-up code (2026-12-06 request): every Python file has one `follow-up N` section
-per follow-up line, between the solution and the tests, code only (no tests, checked
-once by hand). A follow-up that is only an answer to say has no section: `must/01` 4,
-`must/03` 5, `must/07` 5, `must/12` 4; `must/17` 1 is `merge_two` in solution 2.
+point and branch, lines within 90 columns. A `# follow-up` line only when a report
+names the follow-up (2026-12-07: only `11` has one). The Go files: `package main`, methods on a pointer receiver, `gofmt`.
 
 ## Problems
 
@@ -131,20 +126,20 @@ once by hand). A follow-up that is only an answer to say has no section: `must/0
 
 | # | File | Source | Difficulty | Core DS / algorithm | What it tests | `prep/` |
 |---|---|---|---|---|---|---|
-| 01 | `01-ring-buffer.py` (+ `.go`: average of the last n) | reported (live ring buffer; thread-safe circular queue with unit tests) | Medium | fixed list + head + count, one lock | wraparound, full / empty, four writer threads | — |
-| 03 | `03-rule-rate-limiter.py` (+ `.go`) | reported twice (onsite: rule-based limiter; `isRateLimited`) | Medium | deque of timestamps per rule | all filters must match; check all matched rules, then record; inclusive window | — |
-| 05 | `05-requests-per-domain.py` (+ `.go`) | reported (statement reconstructed) | Easy | parse + `Counter` + sort | host from a URL, bad lines, output order | — |
+| 01 | `01-ring-buffer.py` | PracHub's list only ("a thread-safe circular queue with unit tests") | Medium | fixed list + head + count, one lock | wraparound, full / empty, four writer threads | — |
+| 03 | `03-rule-rate-limiter.py` | reported three times, onsite (1point3acres: filters, blocked or not; LeetCode: `isRateLimited` for four cases, at the end of the file) | Medium | deque of timestamps per rule | all filters must match; check all matched rules, then record; inclusive window | — |
+| 05 | `05-requests-per-domain.py` | PracHub's list only (statement reconstructed) | Easy | parse + `Counter` + sort | host from a URL, bad lines, output order | — |
 | 06 | `06-ip-range-to-cidr.py` | question bank (LC 751) | Medium | greedy on the lowest set bit | block must start on a multiple of its size; address 0; crossing an octet | — |
 | 07 | `07-redundant-connection.py` | question bank (LC 684) | Medium | union-find, `find` / `unite` | first edge that joins two connected nodes; last such edge in input | — |
-| 09 | `09-kv-store-encrypted.py` | 1point3acres 2025-12, tech screen | Medium | dict key → (salt, ciphertext, tag); PBKDF2 key, HMAC tag | wrong password vs missing key, salt per record, what the standard library has | — |
+| 09 | `09-kv-store-encrypted.py` | 1point3acres 2025-12, tech screen | Medium | dict key → (hash of the cipher key, ciphertext); SHA-256 from hashlib, a stand-in for AES | wrong password vs missing key, salt per record, what the standard library has | — |
 | 10 | `10-min-partitions.py` | 1point3acres + LeetCode 2025-05, phone screen | Easy | total, sort descending, greedy | seeing that only the total matters; no data; exact fill | — |
-| 11 | `11-hit-counter.py` | 1point3acres + LeetCode 2025, onsite (LC 362) | Medium | deque of [second, count] + running total | window edge at t - 300, many hits in one second | — |
-| 12 | `12-three-sum-to-four-sum.py` | LeetCode 2024-07, phone screen (LC 15, 18) | Medium | sort, nested `dfs` per fixed value, two pointers | skipping repeats at each level, extending 3 to k | — |
+| 11 | `11-hit-counter.py` | 1point3acres + LeetCode 2025, onsite (LC 362) | Medium | deque of hit times | window edge at t - 300, many hits in one second | — |
+| 12 | `12-three-sum-to-four-sum.py` | LeetCode 2024-07, phone screen (LC 15, 18) | Medium | sort, fix one value (two for 4Sum), two pointers | skipping repeats at each level, extending 3 to k | — |
 | 13 | `13-interval-cover-count.py` | 1point3acres 2024-05, phone screen (statement reconstructed) | Medium | sorted starts and ends, `bisect_right` | half-open ends, times to 1e9, queries in any order | — |
 | 14 | `14-basic-calculator-ii.py` | 1point3acres 2022, phone screen (LC 227) | Medium | total + current term, one pass | precedence without a stack, truncation toward zero | — |
 | 15 | `15-circular-queue.py` | 1point3acres 2024 and 2025-12, LeetCode reply 2025-03, phone screens (LC 622 "with a change") | Medium | fixed list + head + count | full vs empty, wraparound; the likely changes are follow-ups 1-4 | — |
 | 16 | `16-course-schedule.py` | 1point3acres 2025-12, phone screen (LC 207, coded) | Medium | Kahn's BFS on indegrees | cycle = a course never reaching indegree 0 | — |
-| 17 | `17-merge-k-sorted-lists.py` | 1point3acres 2025-12, phone screen (LC 23, explained only) | Hard | min-heap of (val, list idx) | saying O(N log k) and why; divide and conquer as the second way | — |
+| 17 | `17-merge-k-sorted-lists.py` | 1point3acres 2025-12, phone screen (LC 23, explained only) | Hard | min-heap of (val, list idx) | saying O(N log k) and why | — |
 | 18 | `18-lru-cache.py` | 1point3acres 2024, onsite (LC 146) | Medium | dict + doubly linked list with sentinels | O(1) get / put, refresh on get and on put | — |
 
 How solid each `must/` entry is (audit 2026-12-06):
@@ -162,6 +157,24 @@ How solid each `must/` entry is (audit 2026-12-06):
   backpressure (both PracHub); Interview Query's unattributed table (longest
   increasing subsequence, merge sorted lists, common prefix, a text editor with OOP).
 
+Cut to the reports on 2026-12-07 (he asked: the files had overshot). The earlier
+versions, with every guessed follow-up implemented, are in `_to_delete/cloudflare_must_20261207/`.
+
+- **What a phone / coding screen actually asked** (first-hand posts): `15` circular
+  queue (LC 622 with an unnamed change), `16` course schedule coded plus `17` merge k
+  lists explained only, `10` partitions (easy), `12` 3Sum then 4Sum, `13` interval
+  counts, `14` calculator II, and one unnamed easy array problem. All are standard
+  easy-to-medium LeetCode: the level to expect in the first coding round.
+- **Onsite coding, not screens**: `03` rule rate limiter, `11` hit counter, `18` LRU.
+  `09` was a later tech screen for an experienced hire, with search and AI-written hash
+  and cipher functions allowed.
+- **Follow-ups the reports name, all of them**: the rate limiter's four cases (`03`,
+  end of file), "follow-up questions" on the hit counter without saying which (`11`
+  keeps LC 362's own follow-up), 3Sum extended to 4Sum (`12`), brute force then
+  faster (`13`), O(1) extra space after a hint (`10`, now the base solution), and an
+  unnamed change to LC 622 (`15`). No report mentions concurrency or concept
+  questions in a coding round; those came up in hiring-manager calls.
+
 ### Extend — not reported, same family — `ref/extend/`
 
 Moved out of `must/` on 2026-12-06 because the reports do not back the exact problem.
@@ -177,8 +190,7 @@ File numbers kept so the old references still point at the same problem.
 `company/moveworks/ref/must/16`, `select/py/14-design/01`) with Cloudflare headers.
 
 Idea only: top 10 URLs by rolling requests per second from Apache logs → per-URL deque
-of timestamps, drop the ones older than the window, then `most_common(10)` (follow-up
-4 of `must/05`). The JD-derived problems of the old table (Dijkstra route, longest
+of timestamps, drop the ones older than the window, then `most_common(10)`. The JD-derived problems of the old table (Dijkstra route, longest
 prefix match, TCP reassembly, consistent hashing) are not ported; `select/py` covers
 Dijkstra and tries.
 

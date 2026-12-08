@@ -19,11 +19,15 @@ reported variants that need different code); `must/00` is his own round 1.
 ## Now — plan and progress (agents: read first, update the log)
 
 - **Next interviews:** Cloudflare coding Tue 2026-12-08 11:30-12:15 PT (HackerRank,
-  Python, Go as the fallback; `company/cloudflare/`); Ironsite 30-minute
+  Python, Go as the fallback; `company/cloudflare/`); **Cisco round 2 Fri 2026-12-11**
+  (time and format not known yet; the interviewer works on the cloud CSR 1000v: C,
+  Linux networking, kernel modules, and did network troubleshooting at AWS before;
+  `~/Code/interview/jd/cisco.md`); Ironsite 30-minute
   chat with Manas Taneja (Head of Infrastructure), week of 2026-12-14
   (`~/Code/interview/jd/ironsite.md`); Mechanize take-home if the recruiter screen
-  (2026-12-02) passes. Done, waiting: Cisco round 1 (2026-12-04), Moveworks round 1
-  (2026-11-30). Passed: Ironsite technical screen (2026-12-03). Google next round not
+  (2026-12-02) passes. Done, waiting: Moveworks round 1 (2026-11-30), Gradient Robotics intro call
+  (2026-12-07). Passed: Ironsite technical screen (2026-12-03), Cisco round 1
+  (2026-12-04). Google next round not
   scheduled; Amazon, PlusAI and Scientech are done.
 - **Plan (2026-11-21 → 12-04).** ✍ = type cold once (timer on, then diff against the
   file). 📖 = read: say the approach and T/S out loud, read the code once. Every company
@@ -109,18 +113,31 @@ reported variants that need different code); `must/00` is his own round 1.
     problem shows up in the 1point3acres and LeetCode reports (read 2026-12-04). Sat: ✍
     `cloudflare/ref/must/05` requests per domain · the Cisco device-table lookup again
     from a blank file, 10 minutes · ✍ `15` circular queue (LC 622, reported three
-    times "with a change"; say its follow-ups 1-4 out loud) · ✍ `01` the thread-safe
+    times "with a change", never saying which) · ✍ `01` the thread-safe
     one · ✍ `03` rule-based rate limiter (reported three times). Sun: ✍ `18` LRU, then
     📖 `extend/02` LRU by bytes · ✍ `11` hit counter · ✍ `10` fewest partitions · ✍ `12` 3Sum
     to 4Sum · ✍ `13` interval cover counts. Mon: ✍ `16` course schedule · 📖 `17`
     merge k lists (explain only) · ✍ `09` encrypted key-value store · ✍ `14`
     calculator II · ✍ `15` and `03` again · 📖 `06`, `07`, then `extend/04`, `extend/08` if time is left · the ★ items
-    of `~/Code/interview/bagu/CLOUDFLARE_BASICS.md` out loud · 30 minutes on
-    `go_idioms.md` and the Go `05`, in case Go is asked for. 20 minutes per problem,
-    out loud. Systems / networking fundamentals are not part of these days: they
+    of `~/Code/interview/bagu/CLOUDFLARE_BASICS.md` out loud. 20 minutes per problem,
+    out loud. (2026-12-07: `must/` was cut to the reported difficulty and follow-ups;
+    Go dropped, the screen allows Python.) Systems / networking fundamentals are not part of these days: they
     start Wed 12-09, one block a day for six blocks (direct video links, chapters, a
     lab per block): `~/Code/interview/bagu/NETWORK_SYSTEMS_PLAN.md`.
   - **Tue 12-08 · Cloudflare coding 11:30.** 9:30: ✍ `must/05` as a warm-up, then stop.
+  - **Tue 12-08 afternoon – Thu 12-10 · Cisco round 2 (Fri).** Files are in
+    `~/Code/interview/bagu/`; `NET n` = `WALK_NET.md` item n, `SYS n` = `WALK_SYS.md`.
+    For each item: cover the steps, tell it from the diagram, then check.
+    Tue afternoon (2.5 h, light): NET 1-4 and 18 (encapsulation, ARP and switching,
+    hop by hop, NAT, DHCP) · `CISCO_BASICS.md` ★ out loud.
+    Wed (5 h): Kurose videos 5.2-5.4 · NET 5, 15, 16, 17 (routing and BGP) · NET 14
+    (IPsec) · ✍ `cisco/ref/must/02` linked list in C, ✍ `04` register bits ·
+    `~/Code/interview/cv/deep/pyrite.md` §0-§2 and the six follow-up chains.
+    Thu (5 h): NET 7-10 (TCP) · NET 12, 20 (DNS, load balancing) · NET 11, 23, 24
+    (receive path, troubleshooting, Linux as a router) · SYS 1, 4, 5, 12 · ✍
+    `cisco/ref/extend/18`-`20` (bit ops, memmove, endian) · the two round-1 problems
+    again from a blank file, 10 minutes each · `coding/python_text_parsing.md`.
+    Fri before the interview: `CISCO_BASICS.md` ★ out loud, one C drill, then stop.
   - **After 12-04.** `select/README.md` Tier 1 in Python (`select/py/`), five files a day,
     15 minutes each.
 - Ironsite (2026-11-29, field infrastructure engineer, a DSA problem with game elements,
