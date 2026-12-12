@@ -112,4 +112,4 @@ main()
 # 2. set_capacity(new_cap) -> store it, evict from the tail while size > cap
 # 3. thread-safe -> one lock around get and put (get reorders the list too)
 # 4. scale out -> N shards by hash(key) % N, each its own LRU + lock
-# 5. least frequently used (LC 460) -> freq -> OrderedDict of keys, plus min_freq
+# 5. least frequently used (LC 460) -> freq -> its own recency list, plus min_freq

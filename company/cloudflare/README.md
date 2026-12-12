@@ -94,11 +94,15 @@ Read this before helping Siyue prep for Cloudflare. It is the only md in this co
 - `ref/must/` — reference solutions for the reported problems: `NN-slug.py` for all
   fifteen (01, 03, 05-07 from the guides; 09-14 new from the 1point3acres / LeetCode
   sweep, newest report first; 15-18 reported LeetCode problems copied in from
-  `select/py` and other company folders so this folder is complete on its own), plus
-  no Go (all Go is in `extend/go/`, for a later Rust / Go round). Doing order:
-  `STUDY_ORDER.md`.
+  `select/py` and other company folders so this folder is complete on its own). No Go
+  here: Go lives only in `onsite-go/`. Doing order: `STUDY_ORDER.md`.
+- `ref/onsite-go/` — the only Go in this folder (2026-12-09: the other Go files were
+  deleted; `git show 8f66624:company/cloudflare/ref/extend/go/<file>` prints one). Go
+  versions for the pair-programming panel after the screen (2026-12-08): `01` ring
+  buffer, `02` rule rate limiter, `03` hit counter, `04` LRU, `05` KV store. Each is
+  `package main`; run one with `go run 01-ring-buffer.go`.
 - `ref/extend/` — `02`, `04`, `08`: same family as a reported problem, but not
-  reported themselves (audit 2026-12-06). Go versions of 02, 04 in `extend/go/`. The older C++ files (`ref/01`-`12`) were removed from disk on 2026-12-03
+  reported themselves (audit 2026-12-06). The older C++ files (`ref/01`-`12`) were removed from disk on 2026-12-03
   (commit `c5f8f23`); `git show c5f8f23^:company/archive/cloudflare/ref/<file>` prints
   one.
 
@@ -112,6 +116,8 @@ Read this before helping Siyue prep for Cloudflare. It is the only md in this co
    file); report only errors; never edit his file.
 
 ## Code conventions
+
+Repo-wide style: `STYLE_PY.md` / `STYLE_CPP.md` at the repo root; where this section differs, they win.
 
 Python files follow the python-interview-style skill, as in `company/cisco/README.md`:
 `# clarify:` one point per line, `# core idea:` and `# T: .., S: ..` above the main
@@ -175,6 +181,23 @@ versions, with every guessed follow-up implemented, are in `_to_delete/cloudflar
   unnamed change to LC 622 (`15`). No report mentions concurrency or concept
   questions in a coding round; those came up in hiring-manager calls.
 
+### Onsite Go — `ref/onsite-go/` (2026-12-08)
+
+Format (Blind reply about the 45-minute pair-programming round): not LeetCode style, a
+practical exercise in the role's language, your own IDE with the screen shared, open
+book. For Argo, Manuel said the panel is Go or Rust (Rust data plane, Go control plane).
+
+| File | Problem | Why it is here |
+|---|---|---|
+| 01 | Ring buffer, greedy `Write` returns the count, `Read(n)`, one mutex | Manuel's screen problem 2026-12-08; the most reported Cloudflare problem |
+| 02 | Rate limiter with rules (filters + key fields) | reported (must/03, LeetCode 2024-07) |
+| 03 | Hit counter over the last 300 s | reported (must/11) |
+| 04 | LRU cache with `container/list` | LRU is reported (must/18) |
+| 05 | KV store with a password: store the hash and the ciphertext | reported (must/09) |
+
+Which problem the panel uses is not known; these are the reported problems that fit a
+"practical, stateful" exercise. The thread-safety follow-up is first-hand only for 01.
+
 ### Extend — not reported, same family — `ref/extend/`
 
 Moved out of `must/` on 2026-12-06 because the reports do not back the exact problem.
@@ -182,8 +205,8 @@ File numbers kept so the old references still point at the same problem.
 
 | # | File | Why it is not `must/` | Difficulty | Core DS / algorithm | What it tests | `prep/` |
 |---|---|---|---|---|---|---|
-| 02 | `02-lru-bytes.py` (+ `.go`) | LRU is reported (`must/18`); "modified" / "memory-layered" is all the reports say, the byte budget is our guess | Medium | `OrderedDict`, byte budget | evict several, update resizes, oversized object skipped | — |
-| 04 | `04-token-bucket.py` (+ `.go`) | one report says "a rate-limit style method"; the token bucket is our pick | Medium | dict client → bucket, lazy refill | refill math, cap at burst, per-client buckets | — |
+| 02 | `02-lru-bytes.py` | LRU is reported (`must/18`); "modified" / "memory-layered" is all the reports say, the byte budget is our guess | Medium | dict + doubly linked list, byte budget | evict several, update resizes, oversized object skipped | — |
+| 04 | `04-token-bucket.py` | one report says "a rate-limit style method"; the token bucket is our pick | Medium | dict client → bucket, lazy refill | refill math, cap at burst, per-client buckets | — |
 | 08 | `08-flatten-nested-list.py` | Interview Query's featured practice question, not a candidate report | Easy | nested `dfs`, then an explicit stack | empty lists, depth limit of recursion | — |
 
 15-18 are copies (same code as `company/cisco/ref/extend/16`, `select/py/08-graphs/02`,

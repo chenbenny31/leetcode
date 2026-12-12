@@ -25,6 +25,77 @@ def reverse_list(head):
     return prev
 
 
+# ==================== follow-up 1 ====================
+# recursive -> reverse the rest, then head.next.next = head; head.next = None
+
+# T: O(n), S: O(n) call stack
+def reverse_list_rec(head):
+    if head is None or head.next is None:
+        return head
+    new_head = reverse_list_rec(head.next)
+    # head.next is now the tail of the reversed rest: hang head after it
+    head.next.next = head
+    head.next = None
+    return new_head
+
+
+# ==================== follow-up 2 ====================
+# reverse between left and right (LC 92) -> walk to left - 1, reverse that run
+
+# LC 92: positions left..right, 1-indexed; T: O(n), S: O(1)
+def reverse_between(head, left, right):
+    dummy = ListNode(0, head)
+    # before = the node just before position left
+    before = dummy
+    for _ in range(left - 1):
+        before = before.next
+    # reverse right - left + 1 nodes, starting at before.next
+    prev = None
+    cur = before.next
+    for _ in range(right - left + 1):
+        nxt = cur.next
+        cur.next = prev
+        prev = cur
+        cur = nxt
+    # before.next was the first node of the run and is now its last
+    before.next.next = cur
+    before.next = prev
+    return dummy.next
+
+
+# ==================== follow-up 3 ====================
+# k-group (LC 25) -> count k nodes, reverse the group, link it to the next one
+
+# LC 25: reverse each full group of k nodes; a shorter last group stays as it is
+# T: O(n), S: O(1)
+def reverse_k_group(head, k):
+    dummy = ListNode(0, head)
+    # group_prev = last node of the part already done
+    group_prev = dummy
+    while True:
+        # kth = the k-th node after group_prev; fewer than k left -> done
+        kth = group_prev
+        for _ in range(k):
+            kth = kth.next
+            if kth is None:
+                return dummy.next
+        group_next = kth.next
+        # reverse the group; its first node ends up pointing at group_next
+        prev = group_next
+        cur = group_prev.next
+        while cur is not group_next:
+            nxt = cur.next
+            cur.next = prev
+            prev = cur
+            cur = nxt
+        first = group_prev.next
+        group_prev.next = kth
+        group_prev = first
+
+
+# ==================== tests ====================
+
+
 # list of values -> linked list
 def build(values):
     head = None

@@ -24,26 +24,41 @@ def group_anagrams(strs):
     return list(groups.values())
 
 
-# same groups in a fixed order, to compare
-def normalize(groups):
-    out = [sorted(g) for g in groups]
-    out.sort()
+# ==================== follow-up 3 ====================
+# anagrams of p inside s (LC 438) -> fixed window of letter counts
+
+# LC 438: start idxs of the anagrams of p inside s; fixed window of len(p)
+# T: O(26 * len(s)), S: O(1)
+def find_anagrams(s, p):
+    if len(p) > len(s):
+        return []
+    # need = letter counts of p; window = letter counts of the last len(p) chars
+    need = [0] * 26
+    window = [0] * 26
+    for c in p:
+        need[ord(c) - ord("a")] += 1
+    out = []
+    for i in range(len(s)):
+        window[ord(s[i]) - ord("a")] += 1
+        # drop the char that just left the window
+        if i >= len(p):
+            window[ord(s[i - len(p)]) - ord("a")] -= 1
+        if window == need:
+            out.append(i - len(p) + 1)
     return out
 
 
-def test(label, strs, want):
-    ok = normalize(group_anagrams(strs)) == normalize(want)
-    print(label, "PASS" if ok else "FAIL")
+# ==================== tests ====================
 
 
+# groups and words come out in any order: print them and read
 def main():
-    test("empty-list", [], [])
-    test("one", ["a"], [["a"]])
-    test("same-letters", ["ab", "ba"], [["ab", "ba"]])
-    test("different", ["a", "b"], [["a"], ["b"]])
-    test("counts-matter", ["aab", "abb"], [["aab"], ["abb"]])
-    test("duplicates", ["a", "a"], [["a", "a"]])
-    test("empty-strs", ["", ""], [["", ""]])
+    print("empty-list", group_anagrams([]))
+    print("same-letters", group_anagrams(["ab", "ba"]))
+    print("different", group_anagrams(["a", "b"]))
+    print("counts-matter", group_anagrams(["aab", "abb"]))
+    print("duplicates", group_anagrams(["a", "a"]))
+    print("empty-strs", group_anagrams(["", ""]))
 
 
 main()

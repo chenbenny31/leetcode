@@ -22,6 +22,62 @@ def min_meeting_rooms(intervals):
     return len(ends)
 
 
+# ==================== follow-up 1 ====================
+# sweep -> +1 at each start, -1 at each end; sort (time, delta); max running sum
+
+# rooms in use = running sum of +1 at a start and -1 at an end; at equal times -1
+# sorts first, so a room freed at t is free for a meeting at t. T: O(n log n)
+def min_meeting_rooms_sweep(intervals):
+    events = []
+    for start, end in intervals:
+        events.append((start, 1))
+        events.append((end, -1))
+    events.sort()
+    cur = 0
+    best = 0
+    for _, delta in events:
+        cur += delta
+        best = max(best, cur)
+    return best
+
+
+# ==================== follow-up 3 ====================
+# which room each meeting gets (LC 2402) -> heap of free room ids + heap of (end, room)
+
+# LC 2402 Meeting Rooms III: rooms 0..n-1, distinct starts. A meeting takes the free
+# room with the smallest id; if none is free it waits for the room that frees first
+# (smallest id on a tie) and keeps its duration. Return the room used most, smallest
+# id on a tie. T: O(m log m + m log n), S: O(n)
+def most_booked(n, meetings):
+    # free room ids, smallest on top
+    free = list(range(n))
+    # (end time, room id) of the rooms in use, earliest end on top
+    busy = []
+    count = [0] * n
+    for start, end in sorted(meetings):
+        # every room that is done by start becomes free
+        while busy and busy[0][0] <= start:
+            room = heapq.heappop(busy)[1]
+            heapq.heappush(free, room)
+        if free:
+            room = heapq.heappop(free)
+            heapq.heappush(busy, (end, room))
+        else:
+            # wait for the first room to free up; the meeting moves by the wait
+            free_at, room = heapq.heappop(busy)
+            heapq.heappush(busy, (free_at + end - start, room))
+        count[room] += 1
+    # strict >, so a tie keeps the smaller id
+    best = 0
+    for room in range(1, n):
+        if count[room] > count[best]:
+            best = room
+    return best
+
+
+# ==================== tests ====================
+
+
 def test(label, intervals, want):
     ok = min_meeting_rooms(intervals) == want
     print(label, "PASS" if ok else "FAIL")

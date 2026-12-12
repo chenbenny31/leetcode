@@ -6,55 +6,97 @@
 # new keys start at frequency 1
 # capacity 0 -> put is a no-op
 
-from collections import OrderedDict, defaultdict
+
+class LFUNode:
+    def __init__(self, key, val):
+        self.key = key
+        self.val = val
+        # num of uses so far
+        self.freq = 1
+        self.prev = None
+        self.next = None
 
 
-# core idea: keep keys ordered by recency within each freq, plus the smallest freq
-# T: O(1) expected per op, S: O(capacity)
+# doubly linked list with two sentinels: front = most recent, back = least recent
+class DList:
+    def __init__(self):
+        self.head = LFUNode(0, 0)
+        self.tail = LFUNode(0, 0)
+        self.head.next = self.tail
+        self.tail.prev = self.head
+        self.size = 0
+
+    def push_front(self, node):
+        node.prev = self.head
+        node.next = self.head.next
+        self.head.next.prev = node
+        self.head.next = node
+        self.size += 1
+
+    def remove(self, node):
+        node.prev.next = node.next
+        node.next.prev = node.prev
+        self.size -= 1
+
+    def pop_back(self):
+        node = self.tail.prev
+        self.remove(node)
+        return node
+
+
+# core idea: one recency list per freq + the smallest freq in use; a use moves the node
+# to the front of the next freq's list; evict the back of the min freq's list
+# T: O(1) per op, S: O(capacity)
 class LFUCache:
     def __init__(self, capacity):
-        self.capacity = capacity
+        self.cap = capacity
+        # smallest freq that still has a node
         self.min_freq = 0
-        # entries[key] = (value, frequency).
-        self.entries = {}
-        # buckets[frequency] holds keys oldest first.
-        self.buckets = defaultdict(OrderedDict)
+        # nodes[key] = its node (value, freq, place in its freq's list)
+        self.nodes = {}
+        # lists[f] = DList of the nodes used f times; no empty lists are kept
+        self.lists = {}
 
-    def touch(self, key, value, frequency):
-        bucket = self.buckets[frequency]
-        del bucket[key]
-        if not bucket:
-            del self.buckets[frequency]
-            if frequency == self.min_freq:
+    # moves node from its freq's list to the front of the freq + 1 list
+    def touch(self, node):
+        old = self.lists[node.freq]
+        old.remove(node)
+        if old.size == 0:
+            del self.lists[node.freq]
+            if self.min_freq == node.freq:
                 self.min_freq += 1
-
-        frequency += 1
-        self.entries[key] = (value, frequency)
-        self.buckets[frequency][key] = None
+        node.freq += 1
+        if node.freq not in self.lists:
+            self.lists[node.freq] = DList()
+        self.lists[node.freq].push_front(node)
 
     def get(self, key):
-        if key not in self.entries:
+        if key not in self.nodes:
             return -1
-        value, frequency = self.entries[key]
-        self.touch(key, value, frequency)
-        return value
+        node = self.nodes[key]
+        self.touch(node)
+        return node.val
 
     def put(self, key, value):
-        if self.capacity == 0:
+        if self.cap == 0:
             return
-        if key in self.entries:
-            _, frequency = self.entries[key]
-            self.touch(key, value, frequency)
+        if key in self.nodes:
+            node = self.nodes[key]
+            node.val = value
+            self.touch(node)
             return
-
-        if len(self.entries) == self.capacity:
-            bucket = self.buckets[self.min_freq]
-            victim, _ = bucket.popitem(last=False)
-            del self.entries[victim]
-            if not bucket:
-                del self.buckets[self.min_freq]
-        self.entries[key] = (value, 1)
-        self.buckets[1][key] = None
+        if len(self.nodes) == self.cap:
+            lst = self.lists[self.min_freq]
+            victim = lst.pop_back()
+            if lst.size == 0:
+                del self.lists[self.min_freq]
+            del self.nodes[victim.key]
+        node = LFUNode(key, value)
+        self.nodes[key] = node
+        if 1 not in self.lists:
+            self.lists[1] = DList()
+        self.lists[1].push_front(node)
+        # a new key is always the least frequent
         self.min_freq = 1
 
 
@@ -96,5 +138,5 @@ def main():
 main()
 
 # follow-up:
-# 1. no OrderedDict -> one doubly linked list per frequency
+# 1. OrderedDict allowed -> lists[f] = OrderedDict of keys; popitem(last=False) evicts
 # 2. LRU (LC 146) -> use one global recency list

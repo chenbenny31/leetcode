@@ -32,6 +32,54 @@ def search(nums, target):
     return -1
 
 
+# ==================== follow-up 1 ====================
+# duplicates (LC 81) -> when nums[lo] == nums[mid] == nums[hi], shrink both ends
+
+# LC 81: duplicates allowed, return True / False; worst case O(n), e.g. [1, 1, 1, 2, 1]
+def search_with_dups(nums, target):
+    lo = 0
+    hi = len(nums) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if nums[mid] == target:
+            return True
+        # can't tell which half is sorted; both ends are not the target, drop them
+        if nums[lo] == nums[mid] == nums[hi]:
+            lo += 1
+            hi -= 1
+        elif nums[lo] <= nums[mid]:
+            if nums[lo] <= target < nums[mid]:
+                hi = mid - 1
+            else:
+                lo = mid + 1
+        else:
+            if nums[mid] < target <= nums[hi]:
+                lo = mid + 1
+            else:
+                hi = mid - 1
+    return False
+
+
+# ==================== follow-up 2 ====================
+# find the min (LC 153) -> compare nums[mid] with nums[hi]
+
+# LC 153: distinct values, not empty; T: O(log n), S: O(1)
+def find_min(nums):
+    lo = 0
+    hi = len(nums) - 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        # mid sits in the left (larger) run, so the min is right of mid
+        if nums[mid] > nums[hi]:
+            lo = mid + 1
+        else:
+            hi = mid
+    return nums[lo]
+
+
+# ==================== tests ====================
+
+
 def test(label, nums, target, want):
     ok = search(nums, target) == want
     print(label, "PASS" if ok else "FAIL")

@@ -14,7 +14,8 @@ def max_product(nums):
     big = nums[0]
     small = nums[0]
     best = nums[0]
-    for x in nums[1:]:
+    for i in range(1, len(nums)):
+        x = nums[i]
         if x < 0:
             big, small = small, big
         big = max(x, big * x)

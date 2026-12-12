@@ -25,6 +25,49 @@ def coin_change(coins, amount):
     return dp[amount]
 
 
+# ==================== follow-up 1 ====================
+# count the ways (LC 518) -> dp[a] += dp[a - coin], coins in the outer loop
+
+# LC 518: num of combinations, order does not matter. Coins in the outer loop, so each
+# combination is built in one coin order only: 1 + 2 and 2 + 1 count once
+# T: O(amount * len(coins)), S: O(amount)
+def change(amount, coins):
+    # ways[a] = num of ways to make a with the coins handled so far
+    ways = [0] * (amount + 1)
+    ways[0] = 1
+    for coin in coins:
+        for a in range(coin, amount + 1):
+            ways[a] += ways[a - coin]
+    return ways[amount]
+
+
+# ==================== follow-up 2 ====================
+# which coins -> keep last[a] = the coin that set dp[a], walk back from amount
+
+# the coins themselves, or None if amount can't be made
+def coin_change_coins(coins, amount):
+    dp = [INF] * (amount + 1)
+    dp[0] = 0
+    # last[a] = the coin that gave dp[a] its value
+    last = [0] * (amount + 1)
+    for a in range(1, amount + 1):
+        for coin in coins:
+            if coin <= a and dp[a - coin] + 1 < dp[a]:
+                dp[a] = dp[a - coin] + 1
+                last[a] = coin
+    if dp[amount] == INF:
+        return None
+    out = []
+    a = amount
+    while a > 0:
+        out.append(last[a])
+        a -= last[a]
+    return out
+
+
+# ==================== tests ====================
+
+
 def test(label, coins, amount, want):
     ok = coin_change(coins, amount) == want
     print(label, "PASS" if ok else "FAIL")

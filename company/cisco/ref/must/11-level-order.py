@@ -36,6 +36,57 @@ def level_order(root):
     return out
 
 
+# ==================== follow-up 1 ====================
+# zigzag (LC 103) -> reverse every other level before appending it
+
+# LC 103: T: O(n), S: O(width)
+def zigzag_level_order(root):
+    if not root:
+        return []
+    out = []
+    q = deque([root])
+    left_to_right = True
+    while q:
+        level = []
+        for _ in range(len(q)):
+            node = q.popleft()
+            level.append(node.val)
+            if node.left:
+                q.append(node.left)
+            if node.right:
+                q.append(node.right)
+        if not left_to_right:
+            level.reverse()
+        out.append(level)
+        left_to_right = not left_to_right
+    return out
+
+
+# ==================== follow-up 2 ====================
+# right side view (LC 199) -> the last value of each level
+
+# LC 199: the last node of each level
+def right_side_view(root):
+    if not root:
+        return []
+    out = []
+    q = deque([root])
+    while q:
+        size = len(q)
+        for i in range(size):
+            node = q.popleft()
+            if i == size - 1:
+                out.append(node.val)
+            if node.left:
+                q.append(node.left)
+            if node.right:
+                q.append(node.right)
+    return out
+
+
+# ==================== tests ====================
+
+
 def test(label, root, want):
     ok = level_order(root) == want
     print(label, "PASS" if ok else "FAIL")

@@ -73,9 +73,13 @@ def sim(a, b):
     cnt_b = Counter(b)
     shared = 0
     total = 0
-    for c in set(a) | set(b):
+    for c in cnt_a:
         shared += min(cnt_a[c], cnt_b[c])
         total += max(cnt_a[c], cnt_b[c])
+    # letters only in b: nothing shared, their whole count is in the total
+    for c in cnt_b:
+        if c not in cnt_a:
+            total += cnt_b[c]
     if total == 0:
         return 0.0
     return shared / total

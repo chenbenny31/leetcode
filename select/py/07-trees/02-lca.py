@@ -29,6 +29,78 @@ def lowest_common_ancestor(root, p, q):
     return right
 
 
+# ==================== follow-up 1 ====================
+# BST (LC 235) -> walk down: both smaller go left, both larger go right, else here
+
+# LC 235: in a BST the values tell which side p and q are on; T: O(h), S: O(1)
+def lca_bst(root, p, q):
+    node = root
+    while node:
+        if p.val < node.val and q.val < node.val:
+            node = node.left
+        elif p.val > node.val and q.val > node.val:
+            node = node.right
+        else:
+            # p and q split here, or one of them is this node
+            return node
+    return None
+
+
+# ==================== follow-up 2 ====================
+# parent pointers (LC 1650) -> two pointers up; at the root jump to the other node
+
+# LC 1650: every node has .parent (None at the root), and the root is not given.
+# a walks p -> root then q -> ...; b walks q -> root then p -> ... Both walk
+# depth(p) + depth(q) steps, so they meet at the LCA. T: O(h), S: O(1)
+def lca_parent(p, q):
+    a = p
+    b = q
+    while a is not b:
+        if a.parent:
+            a = a.parent
+        else:
+            a = q
+        if b.parent:
+            b = b.parent
+        else:
+            b = p
+    return a
+
+
+# ==================== follow-up 3 ====================
+# p or q may be missing -> count found nodes; return the LCA only if both were found
+
+# p or q may be missing (p is not q): None unless both are in the tree
+# T: O(n), S: O(h)
+def lca_maybe_missing(root, p, q):
+    # num of p and q met so far
+    found = 0
+
+    # the same post-order, but it never stops at p or q, so every node is visited
+    def dfs(node):
+        nonlocal found
+        if node is None:
+            return None
+        left = dfs(node.left)
+        right = dfs(node.right)
+        if node is p or node is q:
+            found += 1
+            return node
+        if left and right:
+            return node
+        if left:
+            return left
+        return right
+
+    answer = dfs(root)
+    if found == 2:
+        return answer
+    return None
+
+
+# ==================== tests ====================
+
+
 def test(label, root, p, q, want):
     ok = lowest_common_ancestor(root, p, q) is want
     print(label, "PASS" if ok else "FAIL")

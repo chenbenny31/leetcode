@@ -9,6 +9,7 @@
 # empty lists at any depth -> contribute nothing
 # element types -> ints and lists only (ask about str: a str is iterable too)
 # depth -> could be large: the recursive version stops near 1000 levels in Python
+# C++ -> the input is LC 341's NestedInteger: isinstance(x, list) is !x.isInteger()
 
 
 # core idea: walk the elements; an int is appended, a list is walked the same way
@@ -130,6 +131,7 @@ def depth_sum(nested):
 # ==================== follow-up 5 ====================
 # a generator -> "yield from dfs(val)" for a list, "yield val" for an int
 
+# Python only: C++ has no generator; its lazy version is the iterator of follow-up 2
 # yields the ints one by one; list(flatten_gen(nested)) gives the flat list
 def flatten_gen(items):
     for val in items:

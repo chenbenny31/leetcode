@@ -18,17 +18,19 @@ reported variants that need different code); `must/00` is his own round 1.
 
 ## Now — plan and progress (agents: read first, update the log)
 
-- **Next interviews:** Cloudflare coding Tue 2026-12-08 11:30-12:15 PT (HackerRank,
-  Python, Go as the fallback; `company/cloudflare/`); **Cisco round 2 Fri 2026-12-11**
-  (time and format not known yet; the interviewer works on the cloud CSR 1000v: C,
-  Linux networking, kernel modules, and did network troubleshooting at AWS before;
-  `~/Code/interview/jd/cisco.md`); Ironsite 30-minute
-  chat with Manas Taneja (Head of Infrastructure), week of 2026-12-14
-  (`~/Code/interview/jd/ironsite.md`); Mechanize take-home if the recruiter screen
-  (2026-12-02) passes. Done, waiting: Moveworks round 1 (2026-11-30), Gradient Robotics intro call
-  (2026-12-07). Passed: Ironsite technical screen (2026-12-03), Cisco round 1
-  (2026-12-04). Google next round not
-  scheduled; Amazon, PlusAI and Scientech are done.
+- **Next interviews (PT):** **Edgehog Trading Mon 2026-12-14 9:30-10:00** (Elaina
+  calls the phone number on the resume; `~/Code/interview/jd/edgehog.md`); **Ironsite
+  Mon 12-14 11:30-12:00** (Manas Taneja, Head of Infrastructure;
+  `~/Code/interview/jd/ironsite.md`); **Cisco round 2 Tue 12-15 12:00-1:00** (Avani,
+  HackerRank over Webex; the Fri 12-11 slot was cancelled; `~/Code/interview/jd/cisco.md`).
+  **Cloudflare Fri 12-11 11:00-11:20** (AJ Kinnas, 20 minutes, Google Meet, camera on;
+  most likely the recruiter with next steps). Cloudflare: coding screen done 2026-12-08
+  (ring buffer, went well); the round after that is
+  a Go / Rust pair-programming panel, date not set; prep in
+  `company/cloudflare/ref/onsite-go/`. Waiting: Moveworks round 1 (2026-11-30),
+  Gradient Robotics intro call (2026-12-07), Mechanize. Passed: Ironsite technical
+  screen (2026-12-03), Cisco round 1 (2026-12-04). Google next round not scheduled;
+  Amazon, PlusAI and Scientech are done.
 - **Plan (2026-11-21 → 12-04).** ✍ = type cold once (timer on, then diff against the
   file). 📖 = read: say the approach and T/S out loud, read the code once. Every company
   `ref/` is in priority order: all of `must/` is ✍, then read on in number order. Company
@@ -124,20 +126,32 @@ reported variants that need different code); `must/00` is his own round 1.
     Go dropped, the screen allows Python.) Systems / networking fundamentals are not part of these days: they
     start Wed 12-09, one block a day for six blocks (direct video links, chapters, a
     lab per block): `~/Code/interview/bagu/NETWORK_SYSTEMS_PLAN.md`.
-  - **Tue 12-08 · Cloudflare coding 11:30.** 9:30: ✍ `must/05` as a warm-up, then stop.
-  - **Tue 12-08 afternoon – Thu 12-10 · Cisco round 2 (Fri).** Files are in
-    `~/Code/interview/bagu/`; `NET n` = `WALK_NET.md` item n, `SYS n` = `WALK_SYS.md`.
-    For each item: cover the steps, tell it from the diagram, then check.
-    Tue afternoon (2.5 h, light): NET 1-4 and 18 (encapsulation, ARP and switching,
-    hop by hop, NAT, DHCP) · `CISCO_BASICS.md` ★ out loud.
-    Wed (5 h): Kurose videos 5.2-5.4 · NET 5, 15, 16, 17 (routing and BGP) · NET 14
-    (IPsec) · ✍ `cisco/ref/must/02` linked list in C, ✍ `04` register bits ·
-    `~/Code/interview/cv/deep/pyrite.md` §0-§2 and the six follow-up chains.
-    Thu (5 h): NET 7-10 (TCP) · NET 12, 20 (DNS, load balancing) · NET 11, 23, 24
-    (receive path, troubleshooting, Linux as a router) · SYS 1, 4, 5, 12 · ✍
-    `cisco/ref/extend/18`-`20` (bit ops, memmove, endian) · the two round-1 problems
-    again from a blank file, 10 minutes each · `coding/python_text_parsing.md`.
-    Fri before the interview: `CISCO_BASICS.md` ★ out loud, one C drill, then stop.
+  - **Tue 12-08 · Cloudflare coding 11:30.** 9:30: ✍ `must/05` as a warm-up, then the ★
+    items of `~/Code/interview/bagu/CF_SCREEN.md` (in case of concept questions), then stop.
+  - **Wed 12-09 – Tue 12-15 · Cisco round 2, Cloudflare Go panel, Edgehog, Ironsite.**
+    Files are in `~/Code/interview/bagu/`; `NET n` = `WALK_NET.md` item n, `SYS n` =
+    `WALK_SYS.md`. If Cloudflare schedules its panel inside this week, move the two Go
+    days right before it. `NETWORK_SYSTEMS_PLAN.md` waits until after 12-15.
+    Wed 12-09 (5 h, Cisco networking): NET 1-4 and 18 (encapsulation, ARP and switching,
+    hop by hop, NAT, DHCP) · NET 7-10 (TCP) · NET 23, 24 (troubleshooting, Linux as a
+    router) · ✍ `cisco/ref/must/02` linked list in C, ✍ `04` register bits.
+    Thu 12-10 (5 h, Cisco systems): SYS 1, 4, 5, 12 · NET 11 (receive path) · ✍
+    `cisco/ref/extend/18`-`20` (bit ops, memmove, endian) ·
+    `~/Code/interview/cv/deep/pyrite.md` §0-§2 and the follow-up chains.
+    Fri 12-11 (Go day 1): 10:30 read `~/Code/interview/jd/cloudflare.md` "下一步" out loud;
+    11:00 Cloudflare call with AJ. Afternoon: `~/Code/interview/coding/go_idioms.md` once
+    · ✍ `cloudflare/ref/onsite-go/01` ring buffer and `04` LRU from a blank file in your
+    own IDE, `go run` each. If AJ gives a panel date, move the Go days to fit it.
+    Sat 12-12 (Go day 2): ✍ `onsite-go/02` rule rate limiter, `03` hit counter, `05` KV
+    store · `CF_SCREEN.md` E (Rust / Go basics) · TCP / TLS round trips / HTTP/1.1 out
+    loud (what Manuel named: NET 7-10, 13, 19; TCP + TLS 1.2 = 3 RTT,
+    TCP + TLS 1.3 = 2, QUIC = 1, resumed = 0-RTT).
+    Sun 12-13: Cisco coding (the two round-1 problems again from a blank file, 10 minutes
+    each · `~/Code/interview/coding/python_text_parsing.md` · one Cisco `must/` problem) · evening 45 min:
+    `jd/edgehog.md` and `jd/ironsite.md` out loud.
+    Mon 12-14: 9:30 Edgehog, 11:30 Ironsite. Afternoon: `CISCO_BASICS.md` ★ out loud,
+    NET 23 once more, one C drill.
+    Tue 12-15: 10:00 one warm-up problem, then stop. 12:00 Cisco.
   - **After 12-04.** `select/README.md` Tier 1 in Python (`select/py/`), five files a day,
     15 minutes each.
 - Ironsite (2026-11-29, field infrastructure engineer, a DSA problem with game elements,

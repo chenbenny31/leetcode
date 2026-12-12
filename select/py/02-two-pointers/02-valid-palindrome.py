@@ -27,6 +27,55 @@ def is_palindrome(s):
     return True
 
 
+# ==================== follow-up 1 ====================
+# at most one deletion (LC 680) -> at the first mismatch try skipping i or j
+
+# is s[i..j] a palindrome as it is, no chars skipped
+def is_pal_range(s, i, j):
+    while i < j:
+        if s[i] != s[j]:
+            return False
+        i += 1
+        j -= 1
+    return True
+
+
+# LC 680: delete at most one char; T: O(n), S: O(1)
+def valid_palindrome_one_delete(s):
+    i = 0
+    j = len(s) - 1
+    while i < j:
+        if s[i] != s[j]:
+            # at the first mismatch one of the two chars has to go
+            return is_pal_range(s, i + 1, j) or is_pal_range(s, i, j - 1)
+        i += 1
+        j -= 1
+    return True
+
+
+# ==================== follow-up 3 ====================
+# longest palindromic substring (LC 5) -> expand around each center
+
+# LC 5: grow around each of the 2n - 1 centers; T: O(n^2), S: O(1)
+def longest_palindrome(s):
+    best_start = 0
+    best_len = 0
+    for center in range(len(s)):
+        # odd len around center, even len around the gap after center
+        for lo, hi in ((center, center), (center, center + 1)):
+            while lo >= 0 and hi < len(s) and s[lo] == s[hi]:
+                lo -= 1
+                hi += 1
+            # the loop went one step too far on each side
+            if hi - lo - 1 > best_len:
+                best_len = hi - lo - 1
+                best_start = lo + 1
+    return s[best_start:best_start + best_len]
+
+
+# ==================== tests ====================
+
+
 def test(label, s, want):
     ok = is_palindrome(s) == want
     print(label, "PASS" if ok else "FAIL")

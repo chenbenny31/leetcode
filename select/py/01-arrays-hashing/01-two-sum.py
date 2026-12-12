@@ -20,6 +20,28 @@ def two_sum(nums, target):
     return []
 
 
+# ==================== follow-up 1 ====================
+# sorted input -> two pointers from both ends, O(1) space
+
+# LC 167: nums sorted ascending; a small sum moves lo up, a big one moves hi down
+# T: O(n), S: O(1)
+def two_sum_sorted(nums, target):
+    lo = 0
+    hi = len(nums) - 1
+    while lo < hi:
+        total = nums[lo] + nums[hi]
+        if total == target:
+            return [lo, hi]
+        if total < target:
+            lo += 1
+        else:
+            hi -= 1
+    return []
+
+
+# ==================== tests ====================
+
+
 def test(label, nums, target, want):
     ok = two_sum(nums, target) == want
     print(label, "PASS" if ok else "FAIL")

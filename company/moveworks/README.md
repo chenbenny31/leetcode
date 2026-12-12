@@ -71,6 +71,8 @@ run his `prep/` file with `python3` and its tests, report only errors, never edi
 
 ## Code conventions
 
+Repo-wide style: `STYLE_PY.md` / `STYLE_CPP.md` at the repo root; where this section differs, they win.
+
 The python-interview-style skill. Tests (2026-11-29): as many as it takes to cover every
 `clarify:` point and branch, each the smallest input that shows it; only the base version
 (part 1) is tested, later parts and follow-ups are code only. DFS / backtracking /

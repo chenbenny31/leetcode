@@ -21,6 +21,53 @@ def merge(intervals):
     return merged
 
 
+# ==================== follow-up 1 ====================
+# insert one interval (LC 57) -> copy those before, merge the overlaps, copy the rest
+
+# LC 57: intervals sorted and disjoint; insert new and merge; T: O(n), S: O(n)
+def insert_interval(intervals, new):
+    out = []
+    i = 0
+    n = len(intervals)
+    # entirely before new
+    while i < n and intervals[i][1] < new[0]:
+        out.append(intervals[i])
+        i += 1
+    # overlapping or touching new: absorb them
+    start = new[0]
+    end = new[1]
+    while i < n and intervals[i][0] <= end:
+        start = min(start, intervals[i][0])
+        end = max(end, intervals[i][1])
+        i += 1
+    out.append([start, end])
+    # entirely after
+    while i < n:
+        out.append(intervals[i])
+        i += 1
+    return out
+
+
+# ==================== follow-up 3 ====================
+# fewest removals to make them disjoint (LC 435) -> sort by end, keep earliest ends
+
+# LC 435: fewest removals so the rest don't overlap (touching is fine). In end order,
+# keep an interval when it starts at or after the last kept end: the earliest end
+# leaves the most room. T: O(n log n), S: O(n)
+def erase_overlap_intervals(intervals):
+    kept_end = float("-inf")
+    removed = 0
+    for start, end in sorted(intervals, key=lambda iv: iv[1]):
+        if start >= kept_end:
+            kept_end = end
+        else:
+            removed += 1
+    return removed
+
+
+# ==================== tests ====================
+
+
 def test(label, intervals, want):
     ok = merge(intervals) == want
     print(label, "PASS" if ok else "FAIL")

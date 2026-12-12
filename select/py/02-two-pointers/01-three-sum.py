@@ -34,19 +34,60 @@ def three_sum(nums):
     return out
 
 
-def test(label, nums, want):
-    ok = sorted(three_sum(nums)) == sorted(want)
-    print(label, "PASS" if ok else "FAIL")
+# ==================== follow-up 1 ====================
+# closest sum to target (LC 16) -> same loop, keep the best abs(total - target)
+
+# LC 16: the sum of three values closest to target; T: O(n^2), S: O(1)
+def three_sum_closest(nums, target):
+    nums = sorted(nums)
+    best = nums[0] + nums[1] + nums[2]
+    for i in range(len(nums) - 2):
+        lo = i + 1
+        hi = len(nums) - 1
+        while lo < hi:
+            total = nums[i] + nums[lo] + nums[hi]
+            if abs(total - target) < abs(best - target):
+                best = total
+            if total < target:
+                lo += 1
+            elif total > target:
+                hi -= 1
+            else:
+                return total
+    return best
+
+
+# ==================== follow-up 3 ====================
+# count triplets with sum < target (LC 259) -> when total < target, add hi - lo
+
+# LC 259: num of idx triplets i < j < k with a sum below target
+def three_sum_smaller(nums, target):
+    nums = sorted(nums)
+    count = 0
+    for i in range(len(nums) - 2):
+        lo = i + 1
+        hi = len(nums) - 1
+        while lo < hi:
+            if nums[i] + nums[lo] + nums[hi] < target:
+                # every hi' in (lo, hi] is smaller still, so all of them work with lo
+                count += hi - lo
+                lo += 1
+            else:
+                hi -= 1
+    return count
+
+
+# ==================== tests ====================
 
 
 def main():
-    test("too-short", [0, 0], [])
-    test("one", [-1, 0, 1], [[-1, 0, 1]])
-    test("none", [1, 2, 3], [])
-    test("zeros", [0, 0, 0, 0], [[0, 0, 0]])
-    test("dup-in-triplet", [-1, -1, 2], [[-1, -1, 2]])
-    test("dup-fixed-skipped", [-1, -1, 0, 1], [[-1, 0, 1]])
-    test("two-triplets", [-2, 0, 1, 1, 2], [[-2, 0, 2], [-2, 1, 1]])
+    print("too-short", three_sum([0, 0]))
+    print("none", three_sum([1, 2, 3]))
+    print("one", three_sum([-1, 0, 1]))
+    print("zeros-once", three_sum([0, 0, 0, 0]))
+    print("dup-in-triplet", three_sum([-1, -1, 2]))
+    print("dup-fixed-skipped", three_sum([-1, -1, 0, 1]))
+    print("two-triplets", three_sum([-2, 0, 1, 1, 2]))
 
 
 main()

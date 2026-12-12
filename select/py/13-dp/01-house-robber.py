@@ -20,6 +20,59 @@ def rob(nums):
     return prev
 
 
+# ==================== follow-up 1 ====================
+# houses in a circle (LC 213) -> max(rob(nums[1:]), rob(nums[:-1])) when n > 1
+
+# LC 213: the first and last houses touch, so one of them is left out
+def rob_circle(nums):
+    if len(nums) == 1:
+        return nums[0]
+    return max(rob(nums[1:]), rob(nums[:-1]))
+
+
+# ==================== follow-up 3 ====================
+# binary tree (LC 337) -> each node returns (best if robbed, best if skipped)
+
+class TreeNode:
+    def __init__(self, val, left=None, right=None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+
+# LC 337: never rob a node and its child; each node returns (best if robbed, best if
+# skipped) for its subtree. T: O(n), S: O(h)
+def rob_tree(root):
+    def dfs(node):
+        if node is None:
+            return (0, 0)
+        left_take, left_skip = dfs(node.left)
+        right_take, right_skip = dfs(node.right)
+        take = node.val + left_skip + right_skip
+        skip = max(left_take, left_skip) + max(right_take, right_skip)
+        return (take, skip)
+
+    return max(dfs(root))
+
+
+# ==================== follow-up 4 ====================
+# delete and earn (LC 740) -> total per value, then rob over the values
+
+# LC 740: taking x earns every copy of x and deletes all x - 1 and x + 1, so values
+# act like houses in a row: total[v] = v * (count of v), then rob over v
+# T: O(n + max value), S: O(max value)
+def delete_and_earn(nums):
+    if not nums:
+        return 0
+    total = [0] * (max(nums) + 1)
+    for x in nums:
+        total[x] += x
+    return rob(total)
+
+
+# ==================== tests ====================
+
+
 def test(label, nums, want):
     ok = rob(nums) == want
     print(label, "PASS" if ok else "FAIL")

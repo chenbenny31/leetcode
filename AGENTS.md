@@ -1,5 +1,10 @@
 # Notes for AI assistants
 
+**Code style — read first.** Before writing or editing any code in this repo, read
+`STYLE_PY.md` (Python) or `STYLE_CPP.md` (C++ / C) at the repo root. They are the source
+of truth for how code looks; they win over the coding skills, the company READMEs'
+"Code conventions" and older files. This file covers where things go.
+
 LeetCode / interview prep repo, Python by default (2026-11-30). Read these before helping:
 
 1. `STUDY_ORDER.md`, section **Now**: the next interview, the current plan (`company/google/plan/`:
@@ -25,7 +30,9 @@ Rules that hold across the repo:
 - AI-written reference solutions go in a `ref/` folder (company sets) or in `select/`.
   `select/` holds mother problems only: a second solution only when the mother problem
   itself has several standard named techniques (heap / buckets / quickselect, Kahn /
-  three-color DFS); every variant is a one-line idea in the closing follow-up block. A new
+  three-color DFS); every variant is a one-line idea in the closing follow-up block
+  (2026-12-09: in `select/py/` a follow-up worth typing also gets a `follow-up N` code
+  section between the solution and the tests, no tests of its own). A new
   reported problem first maps onto a `select/` core file: add a follow-up idea line there
   and raise the weight in `STUDY_ORDER.md`; if the variant needs code, the code goes in the
   lean copy in `company/<company>/ref/`. A reported problem that is a new pattern gets its
@@ -39,24 +46,14 @@ Rules that hold across the repo:
   The sources stay canonical: after changing a source that has a copy, apply the same
   change to the copy; plan numbers follow the order and may change, `ref/` numbers never
   do (details at the end of `company/google/plan/README.md`).
-- Follow-ups are numbered one-liners, `// N. <variant> -> <what changes>` (the data
-  structure, formula or index that changes, nothing more); new and edited files use this,
-  older unnumbered blocks are converted when a file is touched.
-- Multi-part files: one section per part, in part order. Each section starts with a
-  divider `// ==================== (k) ====================`, then a 1–2 line recap of
-  that part's question, then its helpers, then its core solution. A helper shared by
-  several parts sits in the first part that uses it. Test code gets its own
-  `// ==================== tests ====================` section.
-- Comment wording: write short words in full (`with`, `without`, never `w/`, `w/o`);
-  abbreviate long common words (`num`, `str`, `init`, `idx`, `len`, `prev`, `cur`,
-  `max`, `min`). Problem titles keep their official wording.
-- Language (2026-11-30 request): Python by default, written in the python-interview-style
-  skill. C++ (cpp-live-interview-style skill) only for a problem that needs it: a C++ or
+- Language (2026-11-30 request): Python by default, written per `STYLE_PY.md` (a drop-in
+  for C++). C++ per `STYLE_CPP.md` only for a problem that needs it: a C++ or
   quant role that tests the language (smart pointers, RAII, a class), or C-style questions
   (pointers, bit registers, `malloc` / `free`). Existing C++ files stay; new solutions are
   Python. In `select/` the two languages live in `cpp/` and `py/` with the same paths.
-- "check" = run the file's own tests and report only errors: `python3 file.py`, or for C++
-  `g++ -std=c++17 -Wall -Wextra` and run.
+- "check" = run the file's own tests and report only errors (commands in the style files).
+- Code-format rules that used to live here (follow-up lines, multi-part sections, comment
+  wording, tests, Python as a drop-in for C++) are now in `STYLE_PY.md` / `STYLE_CPP.md`.
 - `company/moveworks/ref/` (2026-11-30): Python only; it holds only problems reported from
   Moveworks or ServiceNow interviews (no OA problems), all in `must/`, whatever their
   difficulty.
@@ -84,9 +81,4 @@ Rules that hold across the repo:
   number. Tier 1 has at most 30 files and core at most 90: to add one, move a colder one to
   `optional/`. When a file moves between core and `optional/`, update `select/README.md`
   and every `select/...` path that names it.
-- Tests in company `ref/` files (2026-11-29 request, replaces the old 2–4 case habit):
-  no cap on the count. Cover every case the `clarify:` list and the code's branches
-  name, each with the smallest input that shows it (`test("dup", ["a", "a"], ["", ""])`).
-  Only the base version (part 1) gets tests; later parts and follow-ups are code only.
-  Done for `moveworks/ref/must/`; apply to other files when they are touched.
 - Commit only when asked.

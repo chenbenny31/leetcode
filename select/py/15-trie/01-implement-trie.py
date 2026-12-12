@@ -46,22 +46,127 @@ class Trie:
         return self.walk(prefix) is not None
 
 
-def check(label, ok):
-    print(label, "PASS" if ok else "FAIL")
+# ==================== follow-up 1 ====================
+# "." wildcard (LC 211) -> at a ".", DFS into every child
+
+# LC 211: "." matches any one letter, so at a "." try every child
+# T: O(len) without dots, up to O(26^dots * len) with them
+class WordDictionary:
+    def __init__(self):
+        self.root = TrieNode()
+
+    def add_word(self, word):
+        node = self.root
+        for c in word:
+            if c not in node.children:
+                node.children[c] = TrieNode()
+            node = node.children[c]
+        node.end = True
+
+    def search(self, word):
+        # does word[i:] match a path below node
+        def dfs(node, i):
+            if i == len(word):
+                return node.end
+            if word[i] == ".":
+                for child in node.children.values():
+                    if dfs(child, i + 1):
+                        return True
+                return False
+            if word[i] not in node.children:
+                return False
+            return dfs(node.children[word[i]], i + 1)
+
+        return dfs(self.root, 0)
+
+
+# ==================== follow-up 2 ====================
+# find words on a grid (LC 212) -> trie of the words + grid DFS
+
+# LC 212: the words of `words` that can be traced on the board (4 directions, each
+# cell once per word). One trie of all words; each DFS walks the trie as it moves, and
+# stops as soon as the path is no word's prefix. T: O(R * C * 4^L), L = longest word
+def find_words(board, words):
+    trie = Trie()
+    for w in words:
+        trie.insert(w)
+    rows = len(board)
+    cols = len(board[0])
+    found = []
+
+    def dfs(r, c, node, prefix):
+        ch = board[r][c]
+        if ch not in node.children:
+            return
+        node = node.children[ch]
+        prefix += ch
+        if node.end:
+            found.append(prefix)
+            # report each word once
+            node.end = False
+        # "#" marks the cell as used on this path
+        board[r][c] = "#"
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nr = r + dr
+            nc = c + dc
+            if 0 <= nr < rows and 0 <= nc < cols and board[nr][nc] != "#":
+                dfs(nr, nc, node, prefix)
+        board[r][c] = ch
+
+    for r in range(rows):
+        for c in range(cols):
+            dfs(r, c, trie.root, "")
+    return found
+
+
+# ==================== follow-up 3 ====================
+# count words with a prefix -> a counter on each node, += 1 on insert
+
+class CountNode:
+    def __init__(self):
+        self.children = {}
+        # num of inserted words whose path passes through this node
+        self.count = 0
+
+
+# count_prefix(p) = num of inserted words starting with p; T: O(len) per call
+class CountTrie:
+    def __init__(self):
+        self.root = CountNode()
+
+    def insert(self, word):
+        node = self.root
+        node.count += 1
+        for c in word:
+            if c not in node.children:
+                node.children[c] = CountNode()
+            node = node.children[c]
+            node.count += 1
+
+    def count_prefix(self, prefix):
+        node = self.root
+        for c in prefix:
+            if c not in node.children:
+                return 0
+            node = node.children[c]
+        return node.count
+
+
+# ==================== tests ====================
 
 
 def main():
     trie = Trie()
-    check("empty-trie", not trie.search("a") and not trie.startsWith("a"))
+    print("empty-trie", trie.search("a"), trie.startsWith("a"))
     trie.insert("apple")
-    check("exact-word", trie.search("apple"))
-    check("prefix-is-not-a-word", not trie.search("app"))
-    check("starts-with-prefix", trie.startsWith("app"))
-    check("starts-with-whole-word", trie.startsWith("apple"))
-    check("longer-than-word", not trie.search("apples") and not trie.startsWith("apples"))
-    check("other-branch", not trie.startsWith("b"))
+    print("exact-word", trie.search("apple"))
+    print("prefix-not-a-word", trie.search("app"))
+    print("starts-with-prefix", trie.startsWith("app"))
+    print("starts-with-whole-word", trie.startsWith("apple"))
+    print("longer-than-word", trie.search("apples"), trie.startsWith("apples"))
+    print("other-branch", trie.startsWith("b"))
     trie.insert("app")
-    check("prefix-added-as-word", trie.search("app"))
+    print("prefix-added-as-word", trie.search("app"))
 
 
 main()

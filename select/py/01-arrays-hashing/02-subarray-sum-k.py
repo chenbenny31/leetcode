@@ -25,6 +25,45 @@ def subarray_sum(nums, k):
     return count
 
 
+# ==================== follow-up 2 ====================
+# longest subarray with sum k -> first[p] = first idx of prefix p; j - first[p - k]
+
+# LC 325: len of the longest subarray with sum k; T: O(n), S: O(n)
+def max_len_sum_k(nums, k):
+    # first[p] = first idx whose prefix sum is p; -1 = the empty prefix
+    first = {0: -1}
+    prefix = 0
+    best = 0
+    for j in range(len(nums)):
+        prefix += nums[j]
+        if prefix - k in first:
+            best = max(best, j - first[prefix - k])
+        # keep only the first idx: the earliest start gives the longest subarray
+        if prefix not in first:
+            first[prefix] = j
+    return best
+
+
+# ==================== follow-up 3 ====================
+# sum divisible by k (LC 974) -> key = prefix % k
+
+# LC 974: two prefixes with the same remainder bound a subarray divisible by k
+def subarrays_div_by_k(nums, k):
+    # seen[r] = num of prefixes so far with prefix % k == r
+    seen = defaultdict(int, {0: 1})
+    prefix = 0
+    count = 0
+    for x in nums:
+        # Python's % is never negative for k > 0; in C++ / Java add k before the %
+        prefix = (prefix + x) % k
+        count += seen[prefix]
+        seen[prefix] += 1
+    return count
+
+
+# ==================== tests ====================
+
+
 def test(label, nums, k, want):
     ok = subarray_sum(nums, k) == want
     print(label, "PASS" if ok else "FAIL")

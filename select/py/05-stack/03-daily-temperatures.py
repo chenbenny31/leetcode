@@ -21,6 +21,46 @@ def daily_temperatures(temps):
     return answer
 
 
+# ==================== follow-up 2 ====================
+# circular array (LC 503) -> loop i over 2n, idx i % n
+
+# LC 503: next greater value, the array wraps around; -1 if none. T: O(n), S: O(n)
+def next_greater_circular(nums):
+    n = len(nums)
+    answer = [-1] * n
+    waiting = []
+    # the second lap only answers idxs still waiting; it pushes nothing new
+    for i in range(2 * n):
+        x = nums[i % n]
+        while waiting and nums[waiting[-1]] < x:
+            answer[waiting.pop()] = x
+        if i < n:
+            waiting.append(i)
+    return answer
+
+
+# ==================== follow-up 3 ====================
+# stock span (LC 901) -> stack of (price, span), pop while <= price
+
+# LC 901: span = num of consecutive days up to today with a price <= today's
+# T: amortized O(1) per call, S: O(n)
+class StockSpanner:
+    def __init__(self):
+        # (price, span); prices strictly decrease toward the top
+        self.stack = []
+
+    def next(self, price):
+        span = 1
+        # a day with a smaller or equal price is inside today's span from now on
+        while self.stack and self.stack[-1][0] <= price:
+            span += self.stack.pop()[1]
+        self.stack.append((price, span))
+        return span
+
+
+# ==================== tests ====================
+
+
 def test(label, temps, want):
     ok = daily_temperatures(temps) == want
     print(label, "PASS" if ok else "FAIL")

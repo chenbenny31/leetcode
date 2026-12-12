@@ -15,13 +15,78 @@ import threading
 from collections import OrderedDict
 
 
-# core idea: OrderedDict keeps keys by recency (last = most recent); evict from the front
+class Node:
+    def __init__(self, key, size):
+        self.key = key
+        self.size = size
+        self.prev = None
+        self.next = None
+
+
+# core idea: dict key -> node + a list in recency order; a use moves the node to the
+# front, and eviction drops nodes from the back until the bytes fit
 # T: O(1) amortized per op, S: O(objects)
 class EdgeCache:
     def __init__(self, cap):
         # byte budget
         self.cap = cap
         # bytes of all cached objects
+        self.used = 0
+        # nodes[key] = its node in the list
+        self.nodes = {}
+        # sentinels: head.next = most recently used, tail.prev = least recently used
+        self.head = Node(None, 0)
+        self.tail = Node(None, 0)
+        self.head.next = self.tail
+        self.tail.prev = self.head
+
+    # unlink only
+    def unlink(self, node):
+        node.prev.next = node.next
+        node.next.prev = node.prev
+
+    def push_front(self, node):
+        node.prev = self.head
+        node.next = self.head.next
+        self.head.next.prev = node
+        self.head.next = node
+
+    # removes key from the cache and frees its bytes
+    def drop(self, key):
+        node = self.nodes.pop(key)
+        self.unlink(node)
+        self.used -= node.size
+
+    def get(self, key):
+        if key not in self.nodes:
+            return False
+        node = self.nodes[key]
+        self.unlink(node)
+        self.push_front(node)
+        return True
+
+    def put(self, key, size):
+        # an update drops the old copy first, so its bytes are not counted twice
+        if key in self.nodes:
+            self.drop(key)
+        # never evict others for an object that can't fit anyway
+        if size > self.cap:
+            return
+        node = Node(key, size)
+        self.nodes[key] = node
+        self.push_front(node)
+        self.used += size
+        while self.used > self.cap:
+            self.drop(self.tail.prev.key)
+
+
+# ==================== follow-up 2 ====================
+# OrderedDict -> move_to_end(key) on a use, popitem(last=False) to evict
+
+# the same cache when the library is allowed: the dict order is the recency list
+class OrderedEdgeCache:
+    def __init__(self, cap):
+        self.cap = cap
         self.used = 0
         # sizes[key] = bytes of that object; order = recency, least recent first
         self.sizes = OrderedDict()
@@ -33,140 +98,45 @@ class EdgeCache:
         return True
 
     def put(self, key, size):
-        # an update drops the old copy first, so its bytes are not counted twice
         if key in self.sizes:
             self.used -= self.sizes[key]
             del self.sizes[key]
-        # never evict others for an object that can't fit anyway
         if size > self.cap:
             return
         self.sizes[key] = size
         self.used += size
         while self.used > self.cap:
-            _, old_size = self.sizes.popitem(last=False)
+            old_size = self.sizes.popitem(last=False)[1]
             self.used -= old_size
 
 
-# ==================== follow-up 1 ====================
-# plain LRU by item count (LC 146) -> evict while len(sizes) > cap; store values
-
-class CountLRU:
-    def __init__(self, cap):
-        # max num of items
-        self.cap = cap
-        # values[key] = value; order = recency, least recent first
-        self.values = OrderedDict()
-
-    def get(self, key):
-        if key not in self.values:
-            return -1
-        self.values.move_to_end(key)
-        return self.values[key]
-
-    def put(self, key, value):
-        if self.cap == 0:
-            return
-        self.values[key] = value
-        self.values.move_to_end(key)
-        while len(self.values) > self.cap:
-            self.values.popitem(last=False)
-
-
-# ==================== follow-up 2 ====================
-# no OrderedDict -> dict + doubly linked list: select/py/14-design/01-lru-cache
-
-class Node:
-    def __init__(self, key, size):
-        self.key = key
-        self.size = size
-        self.prev = None
-        self.next = None
-
-
-# the byte budget on a hand-written list: head side = most recent
-class ListEdgeCache:
-    def __init__(self, cap):
-        self.cap = cap
-        self.used = 0
-        # nodes[key] = its node in the list
-        self.nodes = {}
-        # sentinels: head.next = most recently used, tail.prev = least recently used
-        self.head = Node(None, 0)
-        self.tail = Node(None, 0)
-        self.head.next = self.tail
-        self.tail.prev = self.head
-
-    def remove(self, node):
-        node.prev.next = node.next
-        node.next.prev = node.prev
-
-    def push_front(self, node):
-        node.prev = self.head
-        node.next = self.head.next
-        self.head.next.prev = node
-        self.head.next = node
-
-    def get(self, key):
-        if key not in self.nodes:
-            return False
-        node = self.nodes[key]
-        self.remove(node)
-        self.push_front(node)
-        return True
-
-    def put(self, key, size):
-        if key in self.nodes:
-            old = self.nodes.pop(key)
-            self.remove(old)
-            self.used -= old.size
-        if size > self.cap:
-            return
-        node = Node(key, size)
-        self.nodes[key] = node
-        self.push_front(node)
-        self.used += size
-        while self.used > self.cap:
-            lru = self.tail.prev
-            self.remove(lru)
-            del self.nodes[lru.key]
-            self.used -= lru.size
-
-
 # ==================== follow-up 3 ====================
-# TTL per object -> store (size, expiry); get treats an expired one as a miss
+# TTL per object -> keep an expiry per key; get treats an expired one as a miss
 
-# an expired object counts as a miss and is dropped when read; one never read again
-# leaves by LRU. Evicting expired ones first would need a heap by expiry time
-class TtlEdgeCache:
+# an expired object is a miss and is dropped when read; one never read again leaves by
+# LRU. Evicting expired ones first would need a heap by expiry time
+class TtlEdgeCache(EdgeCache):
     def __init__(self, cap):
-        self.cap = cap
-        self.used = 0
-        # items[key] = [size, time it expires]; order = recency, least recent first
-        self.items = OrderedDict()
+        super().__init__(cap)
+        # expiry[key] = time the cached copy of key stops being valid
+        self.expiry = {}
 
+    # eviction and updates go through drop, so no expiry is left behind
     def drop(self, key):
-        self.used -= self.items[key][0]
-        del self.items[key]
+        super().drop(key)
+        del self.expiry[key]
 
     def get(self, key, now):
-        if key not in self.items:
-            return False
-        if now >= self.items[key][1]:
+        if key in self.nodes and now >= self.expiry[key]:
             self.drop(key)
             return False
-        self.items.move_to_end(key)
-        return True
+        return super().get(key)
 
     def put(self, key, size, now, ttl):
-        if key in self.items:
-            self.drop(key)
-        if size > self.cap:
-            return
-        self.items[key] = [size, now + ttl]
-        self.used += size
-        while self.used > self.cap:
-            old = self.items.popitem(last=False)[1]
-            self.used -= old[0]
+        super().put(key, size)
+        # an object larger than the budget was not cached
+        if key in self.nodes:
+            self.expiry[key] = now + ttl
 
 
 # ==================== follow-up 4 ====================
@@ -255,8 +225,8 @@ def main():
 main()
 
 # follow-up:
-# 1. plain LRU by item count (LC 146) -> evict while len(sizes) > cap; store values
-# 2. no OrderedDict -> dict + doubly linked list: select/py/14-design/01-lru-cache
-# 3. TTL per object -> store (size, expiry); get treats an expired one as a miss
+# 1. plain LRU by item count (LC 146) -> evict while len(nodes) > cap: must/18
+# 2. OrderedDict -> move_to_end(key) on a use, popitem(last=False) to evict
+# 3. TTL per object -> keep an expiry per key; get treats an expired one as a miss
 # 4. one-hit wonders flush the cache -> admit on the 2nd request, or a segmented LRU
 # 5. several threads -> one threading.Lock; get also writes (it moves the key)

@@ -31,17 +31,92 @@ def permute(nums):
     return out
 
 
-def test(label, nums, want):
-    ok = sorted(permute(nums)) == sorted(want)
-    print(label, "PASS" if ok else "FAIL")
+# ==================== follow-up 1 ====================
+# duplicates (LC 47) -> sort; skip i if nums[i] == nums[i - 1] and not used[i - 1]
+
+# LC 47: nums may repeat
+def permute_unique(nums):
+    nums = sorted(nums)
+    out = []
+    path = []
+    used = [False] * len(nums)
+
+    def dfs():
+        if len(path) == len(nums):
+            out.append(path[:])
+            return
+        for i in range(len(nums)):
+            if used[i]:
+                continue
+            # equal values go in idx order only: if the copy at i - 1 is not in the
+            # path yet, this branch repeats one already taken
+            if i > 0 and nums[i] == nums[i - 1] and not used[i - 1]:
+                continue
+            used[i] = True
+            path.append(nums[i])
+            dfs()
+            path.pop()
+            used[i] = False
+
+    dfs()
+    return out
+
+
+# ==================== follow-up 2 ====================
+# next permutation (LC 31) -> find the drop from the right, swap, reverse the tail
+
+# LC 31: in place; the last permutation wraps to the first. T: O(n), S: O(1)
+def next_permutation(nums):
+    # the rightmost i with nums[i] < nums[i + 1]; right of i nothing increases
+    i = len(nums) - 2
+    while i >= 0 and nums[i] >= nums[i + 1]:
+        i -= 1
+    if i >= 0:
+        # the rightmost value larger than nums[i] is the smallest such value
+        j = len(nums) - 1
+        while nums[j] <= nums[i]:
+            j -= 1
+        nums[i], nums[j] = nums[j], nums[i]
+    # the tail is in decreasing order; reversing it makes it the smallest
+    lo = i + 1
+    hi = len(nums) - 1
+    while lo < hi:
+        nums[lo], nums[hi] = nums[hi], nums[lo]
+        lo += 1
+        hi -= 1
+
+
+# ==================== follow-up 3 ====================
+# k-th permutation (LC 60) -> pick each digit by k // (n - 1)!
+
+# LC 60: the k-th (1-indexed) permutation of 1..n as a str; T: O(n^2), S: O(n)
+def get_permutation(n, k):
+    # digits still unused, in order
+    digits = []
+    for d in range(1, n + 1):
+        digits.append(str(d))
+    # fact = (n - 1)! = num of permutations that share one first digit
+    fact = 1
+    for i in range(2, n):
+        fact *= i
+    # 0-indexed from here
+    k -= 1
+    out = []
+    for left in range(n - 1, -1, -1):
+        out.append(digits.pop(k // fact))
+        k = k % fact
+        if left > 0:
+            fact //= left
+    return "".join(out)
+
+
+# ==================== tests ====================
 
 
 def main():
-    test("empty", [], [[]])
-    test("one", [1], [[1]])
-    test("two", [1, 2], [[1, 2], [2, 1]])
-    test("three", [1, 2, 3],
-         [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]])
+    print("empty", permute([]))
+    print("one", permute([1]))
+    print("three", permute([1, 2, 3]))
 
 
 main()

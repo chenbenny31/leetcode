@@ -23,6 +23,33 @@ def is_valid(s):
     return not stack
 
 
+# ==================== follow-up 2 ====================
+# min removals to make it valid (LC 1249) -> stack of open idxs, drop the unmatched
+
+# LC 1249: s has letters and ( ); remove the fewest parens so it is valid
+# T: O(n), S: O(n)
+def min_remove_to_make_valid(s):
+    chars = list(s)
+    # idxs of the "(" not matched yet
+    opens = []
+    for i in range(len(chars)):
+        if chars[i] == "(":
+            opens.append(i)
+        elif chars[i] == ")":
+            if opens:
+                opens.pop()
+            else:
+                # a ")" with nothing to close
+                chars[i] = ""
+    # the "(" that were never closed
+    for i in opens:
+        chars[i] = ""
+    return "".join(chars)
+
+
+# ==================== tests ====================
+
+
 def test(label, s, want):
     ok = is_valid(s) == want
     print(label, "PASS" if ok else "FAIL")

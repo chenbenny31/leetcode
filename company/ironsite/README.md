@@ -38,6 +38,8 @@ before writing code ("after these three moves, what does `move` return?").
 
 ## Code conventions
 
+Repo-wide style: `STYLE_PY.md` / `STYLE_CPP.md` at the repo root; where this section differs, they win.
+
 The python-interview-style skill for the `.py` files, the cpp-live-interview-style
 skill for the `.cpp` ones. A game is a small class: data members first (the
 board and whatever makes the next check O(1)), then one public method per action.

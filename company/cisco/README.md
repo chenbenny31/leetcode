@@ -83,6 +83,8 @@ don't add others (no per-problem notes).
 
 ## Code conventions
 
+Repo-wide style: `STYLE_PY.md` / `STYLE_CPP.md` at the repo root; where this section differs, they win.
+
 Use the Python interview style for one runnable file per problem. State one assumption
 per line, give time and space bounds above the solution, and end with numbered
 follow-up one-liners. Tests print `label PASS` or `label FAIL` and cover each base-case

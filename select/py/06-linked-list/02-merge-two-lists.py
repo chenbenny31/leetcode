@@ -5,6 +5,8 @@
 # either list empty -> return the other
 # equal values -> l1's node first (stable)
 
+import heapq
+
 
 class ListNode:
     def __init__(self, val, next=None):
@@ -32,6 +34,66 @@ def merge_two_lists(l1, l2):
     else:
         tail.next = l2
     return dummy.next
+
+
+# ==================== follow-up 1 ====================
+# k lists (LC 23) -> min-heap of (val, list idx, node)
+
+# LC 23: T: O(N log k), S: O(k)
+def merge_k_lists(lists):
+    # (val, list idx, node); the idx breaks ties, so two nodes are never compared
+    heap = []
+    for i in range(len(lists)):
+        if lists[i]:
+            heapq.heappush(heap, (lists[i].val, i, lists[i]))
+    dummy = ListNode(0)
+    tail = dummy
+    while heap:
+        _, i, node = heapq.heappop(heap)
+        tail.next = node
+        tail = node
+        if node.next:
+            heapq.heappush(heap, (node.next.val, i, node.next))
+    return dummy.next
+
+
+# ==================== follow-up 2 ====================
+# recursive -> the smaller head's next = merge(the rest); return the smaller head
+
+# T: O(m + n), S: O(m + n) call stack
+def merge_two_rec(l1, l2):
+    if l1 is None:
+        return l2
+    if l2 is None:
+        return l1
+    if l1.val <= l2.val:
+        l1.next = merge_two_rec(l1.next, l2)
+        return l1
+    l2.next = merge_two_rec(l1, l2.next)
+    return l2
+
+
+# ==================== follow-up 3 ====================
+# two sorted arrays in place (LC 88) -> fill from the back
+
+# LC 88: nums1 holds m values, then n free slots; fill from the back so no value of
+# nums1 is overwritten before it is read. T: O(m + n), S: O(1)
+def merge_arrays(nums1, m, nums2, n):
+    i = m - 1
+    j = n - 1
+    for k in range(m + n - 1, -1, -1):
+        # nums2 used up: the rest of nums1 is already in place
+        if j < 0:
+            break
+        if i >= 0 and nums1[i] > nums2[j]:
+            nums1[k] = nums1[i]
+            i -= 1
+        else:
+            nums1[k] = nums2[j]
+            j -= 1
+
+
+# ==================== tests ====================
 
 
 def build(values):

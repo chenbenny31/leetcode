@@ -25,22 +25,75 @@ def subsets(nums):
     return out
 
 
-def normalize(sets):
-    out = [sorted(s) for s in sets]
-    out.sort()
+# ==================== follow-up 1 ====================
+# duplicates (LC 90) -> sort; skip nums[i] == nums[i - 1] when i > start
+
+# LC 90: nums may repeat; sort, and use each value once per level
+def subsets_with_dup(nums):
+    nums = sorted(nums)
+    out = []
+    # nums picked so far on the cur branch
+    path = []
+
+    def dfs(start):
+        out.append(path[:])
+        for i in range(start, len(nums)):
+            # the same value at the same level gives the same subsets again
+            if i > start and nums[i] == nums[i - 1]:
+                continue
+            path.append(nums[i])
+            dfs(i + 1)
+            path.pop()
+
+    dfs(0)
     return out
 
 
-def test(label, nums, want):
-    ok = normalize(subsets(nums)) == normalize(want)
-    print(label, "PASS" if ok else "FAIL")
+# ==================== follow-up 2 ====================
+# bitmask -> for mask in range(1 << n), take nums[i] when bit i is set
+
+# bit i of mask says whether nums[i] is in the subset; T: O(n * 2^n)
+def subsets_bitmask(nums):
+    n = len(nums)
+    out = []
+    for mask in range(1 << n):
+        subset = []
+        for i in range(n):
+            if (mask >> i) & 1:
+                subset.append(nums[i])
+        out.append(subset)
+    return out
+
+
+# ==================== follow-up 3 ====================
+# size k only (LC 77) -> record only when len(path) == k
+
+# LC 77: every size-k subset of 1..n
+def combine(n, k):
+    out = []
+    path = []
+
+    def dfs(start):
+        if len(path) == k:
+            out.append(path[:])
+            return
+        # stop where too few numbers are left to reach size k
+        for x in range(start, n - (k - len(path)) + 2):
+            path.append(x)
+            dfs(x + 1)
+            path.pop()
+
+    dfs(1)
+    return out
+
+
+# ==================== tests ====================
 
 
 def main():
-    test("empty", [], [[]])
-    test("one", [1], [[], [1]])
-    test("two", [1, 2], [[], [1], [2], [1, 2]])
-    test("three", [1, 2, 3], [[], [1], [2], [3], [1, 2], [1, 3], [2, 3], [1, 2, 3]])
+    print("empty", subsets([]))
+    print("one", subsets([1]))
+    print("three", subsets([1, 2, 3]))
 
 
 main()

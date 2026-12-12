@@ -30,6 +30,29 @@ def search_range(nums, target):
     return [first, last]
 
 
+# ==================== follow-up 3 ====================
+# first bad version (LC 278) -> same template on a true / false predicate
+
+# the same [lo, hi) template on a check: first x in [lo, hi) with is_good(x), hi if
+# none. Needs is_good to be False ... False True ... True over the range
+def first_true(lo, hi, is_good):
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if not is_good(mid):
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+
+# LC 278: versions 1..n, is_bad(v) turns True at the first bad version and stays True
+def first_bad_version(n, is_bad):
+    return first_true(1, n + 1, is_bad)
+
+
+# ==================== tests ====================
+
+
 def test(label, nums, target, want):
     ok = search_range(nums, target) == want
     print(label, "PASS" if ok else "FAIL")

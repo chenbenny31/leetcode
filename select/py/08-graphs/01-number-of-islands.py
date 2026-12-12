@@ -42,6 +42,117 @@ def num_islands(grid):
     return count
 
 
+# ==================== follow-up 1 ====================
+# max area (LC 695) -> count the cells in each BFS, keep the max
+
+# LC 695: the same BFS, counting each island's cells; LC 695 uses ints 1 / 0
+def max_area_of_island(grid):
+    rows = len(grid)
+    cols = len(grid[0])
+    best = 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] != 1:
+                continue
+            grid[r][c] = 0
+            q = deque([(r, c)])
+            area = 0
+            while q:
+                cr, cc = q.popleft()
+                area += 1
+                for dr, dc in DIRS:
+                    nr = cr + dr
+                    nc = cc + dc
+                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1:
+                        grid[nr][nc] = 0
+                        q.append((nr, nc))
+            best = max(best, area)
+    return best
+
+
+# ==================== follow-up 2 ====================
+# union-find -> union each land cell with its right and down land; count the roots
+
+# root of x's set, with path halving
+def find(parent, x):
+    while parent[x] != x:
+        parent[x] = parent[parent[x]]
+        x = parent[x]
+    return x
+
+
+# joins the sets of a and b, smaller under larger; False if already one set
+def unite(parent, size, a, b):
+    root_a = find(parent, a)
+    root_b = find(parent, b)
+    if root_a == root_b:
+        return False
+    if size[root_a] < size[root_b]:
+        root_a, root_b = root_b, root_a
+    parent[root_b] = root_a
+    size[root_a] += size[root_b]
+    return True
+
+
+# cell (r, c) is set r * cols + c; islands = land cells - successful unions
+# T: O(R * C * alpha), S: O(R * C); the grid is not changed
+def num_islands_uf(grid):
+    if not grid:
+        return 0
+    rows = len(grid)
+    cols = len(grid[0])
+    parent = list(range(rows * cols))
+    size = [1] * (rows * cols)
+    count = 0
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] != "1":
+                continue
+            count += 1
+            # right and down only: each pair of neighbors is joined once
+            for dr, dc in ((0, 1), (1, 0)):
+                nr = r + dr
+                nc = c + dc
+                if nr < rows and nc < cols and grid[nr][nc] == "1":
+                    if unite(parent, size, r * cols + c, nr * cols + nc):
+                        count -= 1
+    return count
+
+
+# ==================== follow-up 3 ====================
+# distinct shapes (LC 694) -> key = sorted offsets from the island's first cell
+
+# LC 694: islands equal up to a shift count once; key = sorted offsets of the cells
+# from the island's first cell (the scan meets every island at its top-left-most cell)
+# T: O(R * C * log), S: O(R * C)
+def num_distinct_islands(grid):
+    rows = len(grid)
+    cols = len(grid[0])
+    # shapes = set of offset tuples, one per distinct shape
+    shapes = set()
+    for r in range(rows):
+        for c in range(cols):
+            if grid[r][c] != "1":
+                continue
+            grid[r][c] = "0"
+            q = deque([(r, c)])
+            cells = []
+            while q:
+                cr, cc = q.popleft()
+                cells.append((cr - r, cc - c))
+                for dr, dc in DIRS:
+                    nr = cr + dr
+                    nc = cc + dc
+                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == "1":
+                        grid[nr][nc] = "0"
+                        q.append((nr, nc))
+            shapes.add(tuple(sorted(cells)))
+    return len(shapes)
+
+
+# ==================== tests ====================
+
+
 def test(label, grid, want):
     copy = [row[:] for row in grid]
     ok = num_islands(copy) == want

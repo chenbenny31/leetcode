@@ -24,6 +24,52 @@ def length_of_longest_substring(s):
     return best
 
 
+# ==================== follow-up 2 ====================
+# at most k distinct chars (LC 340) -> count dict, shrink while len(count) > k
+
+# LC 340: T: O(n), S: O(k)
+def longest_k_distinct(s, k):
+    # count[c] = times c is inside the window
+    count = {}
+    left = 0
+    best = 0
+    for r in range(len(s)):
+        count[s[r]] = count.get(s[r], 0) + 1
+        while len(count) > k:
+            count[s[left]] -= 1
+            if count[s[left]] == 0:
+                del count[s[left]]
+            left += 1
+        best = max(best, r - left + 1)
+    return best
+
+
+# ==================== follow-up 3 ====================
+# at most k replacements (LC 424) -> window len - max freq <= k
+
+# LC 424: the longest window that becomes one letter after at most k replacements
+# T: O(n), S: O(alphabet)
+def character_replacement(s, k):
+    count = {}
+    left = 0
+    # highest count of one letter in any window so far; it never has to go down,
+    # because only a higher max_freq can give a longer answer
+    max_freq = 0
+    best = 0
+    for r in range(len(s)):
+        count[s[r]] = count.get(s[r], 0) + 1
+        max_freq = max(max_freq, count[s[r]])
+        # chars to replace = window len - max_freq; too many -> slide, don't grow
+        if r - left + 1 - max_freq > k:
+            count[s[left]] -= 1
+            left += 1
+        best = max(best, r - left + 1)
+    return best
+
+
+# ==================== tests ====================
+
+
 def test(label, s, want):
     ok = length_of_longest_substring(s) == want
     print(label, "PASS" if ok else "FAIL")

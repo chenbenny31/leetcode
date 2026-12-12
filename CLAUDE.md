@@ -1,1 +1,3 @@
 @AGENTS.md
+@STYLE_PY.md
+@STYLE_CPP.md
