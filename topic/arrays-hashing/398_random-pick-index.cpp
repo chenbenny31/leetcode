@@ -1,52 +1,60 @@
-// precompute hash-map, T: O(1) pick, S: O(n)
+// LC 398 Random Pick Index (Medium) — hash map value -> list of idx
+// pick(target): return a random idx i with nums[i] == target, each equally likely
+//
+// clarify:
+// target present? -> yes, guaranteed
+// dups -> that is the point: uniform over all matching idx
+// extra memory allowed? -> yes, O(n); if not, reservoir sampling per pick
+// random source -> rand() here; mt19937 in production
 
+#include <iostream>
 #include <vector>
+#include <string>
 #include <unordered_map>
-#include <cstdlib> // std::srand, std::rand
-#include <ctime> // std::time
+#include <cstdlib>
 
-class Solution {
-private:
-    std::unordered_map<int, std::vector<int>> map; // val: [idx,]
+using std::cout;
+using std::string;
+using std::vector;
+using std::unordered_map;
+using std::rand;
+
+// core idea: group idx by value once; a pick is one random element of the group
+// T: O(n) build, O(1) per pick, S: O(n)
+class RandomPicker {
+    // value -> every idx that holds it
+    unordered_map<int, vector<int>> positions;
 
 public:
-    Solution(std::vector<int>& nums) {
-        std::srand(static_cast<unsigned int>(std::time(nullptr)));
-        map.max_load_factor(0.25f);
-        map.reserve(nums.size());
-        for (int i = 0; i < static_cast<int>(nums.size()); i++) {
-            map[nums[i]].push_back(i);
+    RandomPicker(const vector<int>& nums) {
+        int n = nums.size();
+        for (int i = 0; i < n; i++) {
+            positions[nums[i]].push_back(i);
         }
     }
 
     int pick(int target) {
-        const std::vector<int>& indices = map.at(target);
-        return indices[std::rand() % indices.size()];
+        const vector<int>& matches = positions[target];
+        return matches[rand() % matches.size()];
     }
 };
 
-// reservoir-sampling, T: O(n) pick, S: O(1)
-// follow-up: no space allocation || stream input
+void check(bool ok, const string& label) {
+    cout << label << (ok ? " PASS\n" : " FAIL\n");
+}
 
-class Solution {
-private:
-    std::vector<int> nums;
-
-public:
-    Solution(std::vector<int>& nums) : nums(nums) {
-        std::srand(static_cast<unsigned int>(std::time(nullptr)));
+int main() {
+    RandomPicker picker({1, 2, 3, 3, 3});
+    check(picker.pick(1) == 0, "single-match");
+    // cnt[i] = times idx i was picked
+    vector<int> cnt(5, 0);
+    for (int i = 0; i < 300; i++) {
+        cnt[picker.pick(3)]++;
     }
+    check(cnt[0] == 0 && cnt[1] == 0, "only-matching-idx");
+    check(cnt[2] > 0 && cnt[3] > 0 && cnt[4] > 0, "every-match-picked");
+    return 0;
+}
 
-    int pick(int target) {
-        int count = 0;
-        int result = -1;
-
-        for (int i = 0; i < static_cast<int>(nums.size()); i++) {
-            if (nums[i] == target) {
-                count++;
-                if (std::rand() % count == 0) { result = i; } // fire with prob 1/count
-            }
-        }
-        return result;
-    }
-};
+// follow-up:
+// 1. O(1) extra space -> reservoir: k-th match replaces the pick with prob 1 / k

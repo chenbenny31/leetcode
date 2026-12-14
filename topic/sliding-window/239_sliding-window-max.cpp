@@ -1,49 +1,46 @@
-// max-heap with lazy-del, T: O(nlogn), S: O(n)
+// LC 239 Sliding Window Maximum (Hard) — monotonic deque
+// a window of size k slides over nums one step at a time; return the max of each window
+//
+// clarify:
+// k -> assumed >= 1
+// k = 1 -> the answer is nums itself
+// k > n or empty nums -> return {}
+// dup values -> the newer idx replaces the older one
 
+#include <iostream>
 #include <vector>
-#include <queue> // std::priority_queue
-#include <utility> // std::pair
-
-class Solution {
-public:
-    std::vector<int> maxSlidingWindow(std::vector<int>& nums, int k) {
-        const int n = static_cast<int>(nums.size());
-        std::priority_queue<std::pair<int, int>> maxHeap; // (val, idx), cmp by val first
-
-        std::vector<int> out;
-        out.reserve(n - k + 1);
-
-        for (int i = 0; i < n; i++) {
-            maxHeap.push({nums[i], i});
-            // only the top has to be in-window, stale pairs underline are harmless
-            while (maxHeap.top().second <= i - k) { maxHeap.pop(); }
-            if (i >= k - 1) { out.push_back(maxHeap.top().first); }
-        }
-        return out;
-    }
-};
-
-// mono-deque, T: O(n), S: O(k)
-
-#include <vector>
+#include <string>
 #include <deque>
 
-class Solution {
-public:
-    std::vector<int> maxSlidingWindow(std::vector<int>& nums, int k) {
-        const int n = static_cast<int>(nums.size());
-        std::deque<int> win; // indices of vals non-incre front to back, front is win max
+using std::cout;
+using std::string;
+using std::vector;
+using std::deque;
 
-        std::vector<int> out;
-        out.reserve(n - k + 1);
+// core idea: deque of indices with decreasing values; the front is the window max
+// T: O(n), S: O(k) besides the result
+vector<int> maxSlidingWindow(const vector<int>& nums, int k) {
+    deque<int> dq;      // indices in the window, values strictly decreasing front to back
+    vector<int> result;
+    int n = nums.size();
 
-        for (int i = 0; i < n; i++) {
-            while (!win.empty() && nums[win.back()] <= nums[i]) { win.pop_back(); }
-            win.push_back(i);
-
-            if (win.front() <= i - k) { win.pop_front(); }
-            if (i >= k - 1) { out.push_back(nums[win.front()]); }
-        }
-        return out;
+    for (int i = 0; i < n; i++) {
+        if (!dq.empty() && dq.front() <= i - k) { dq.pop_front(); }   // left the window
+        // a smaller older value can never be a max while nums[i] is in the window
+        while (!dq.empty() && nums[dq.back()] <= nums[i]) { dq.pop_back(); }
+        dq.push_back(i);
+        if (i >= k - 1) { result.push_back(nums[dq.front()]); }
     }
-};
+
+    return result;
+}
+
+void test(const string& label, const vector<int>& nums, int k, const vector<int>& want) {
+    cout << label << (maxSlidingWindow(nums, k) == want ? " PASS\n" : " FAIL\n");
+}
+
+int main() {
+    test("lc ex1", {1, 3, -1, -3, 5, 3, 6, 7}, 3, {3, 3, 5, 5, 6, 7});
+    test("single", {1}, 1, {1});
+    test("max expires", {4, 2, 12, 3}, 2, {4, 12, 12});
+}

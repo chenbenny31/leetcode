@@ -1,14 +1,14 @@
-# 13 · Todo Task Manager (Cisco onsite, Easy) — Python class, CRUD + status check
-# The report asks for Python. Tasks have an id, a title and a status in
-# {new, pending, resolved}.
-#   create(title, status="new") -> new task id (ids start at 1, never reused)
-#   get(task_id)                -> the Task
-#   update(task_id, title=None, status=None) -> changes the given fields
-#   delete(task_id)
-#   list_tasks(status=None)     -> tasks in id order, optionally one status
-# Invalid status -> ValueError; unknown id -> KeyError (assumption: raise, don't return
-# None, so a caller can't miss the error).
-# Assumption: any status may change to any other; ordered transitions are a follow-up.
+# 13 · Todo Task Manager Operations (Cisco onsite, Medium) — dict + CRUD
+# CREATE id title starts new. READ id returns id|title|status. UPDATE_TITLE and
+# UPDATE_STATUS take id and the new field. DELETE takes id. Return one str per op.
+# Successful writes return OK. Errors are EXISTS, NOT_FOUND or INVALID_STATUS.
+#
+# clarify:
+# ids -> nonnegative decimal integers, normalize leading zeros, reuse after delete
+# missing id and invalid status -> assume NOT_FOUND takes priority
+# transitions -> any of new, pending, resolved, no mutation on error
+# inputs -> valid operation names and arity, titles have no pipe
+# class API -> create also supports generated ids, missing get raises KeyError
 
 VALID_STATUSES = ("new", "pending", "resolved")
 
@@ -21,7 +21,7 @@ class Task:
 
 
 class TodoManager:
-    # tasks[task_id] = Task; dicts keep insertion order, which is id order here
+    # tasks[task_id] = live Task
     def __init__(self):
         self.tasks = {}
         self.next_id = 1
@@ -35,9 +35,11 @@ class TodoManager:
             raise KeyError(task_id)
         return self.tasks[task_id]
 
-    # T: O(1) for create / get / update / delete, O(n) for list_tasks
+    # T: O(1) amortized CRUD, O(n log n) for list_tasks
     def create(self, title, status="new"):
         self._check_status(status)
+        while self.next_id in self.tasks:
+            self.next_id += 1
         task_id = self.next_id
         self.next_id += 1
         self.tasks[task_id] = Task(task_id, title, status)
@@ -65,10 +67,52 @@ class TodoManager:
         if status is not None:
             self._check_status(status)
         result = []
-        for task in self.tasks.values():
+        for task_id in sorted(self.tasks):
+            task = self.tasks[task_id]
             if status is None or task.status == status:
                 result.append(task)
         return result
+
+    def apply(self, op):
+        action = op[0]
+        task_id = int(op[1])
+        if action == "CREATE":
+            if task_id in self.tasks:
+                return "EXISTS"
+            self.tasks[task_id] = Task(task_id, op[2], "new")
+            return "OK"
+
+        if task_id not in self.tasks:
+            return "NOT_FOUND"
+        task = self.tasks[task_id]
+        if action == "READ":
+            return f"{task_id}|{task.title}|{task.status}"
+        if action == "UPDATE_TITLE":
+            self.update(task_id, title=op[2])
+
+        elif action == "UPDATE_STATUS":
+            if op[2] not in VALID_STATUSES:
+                return "INVALID_STATUS"
+            self.update(task_id, status=op[2])
+
+        elif action == "DELETE":
+            self.delete(task_id)
+        return "OK"
+
+
+# core idea: use one manager per batch and validate before touching a task.
+# T: O(num of operations + output chars), S: O(live tasks) besides output
+def manageTasks(operations):
+    todo = TodoManager()
+    res = []
+    for op in operations:
+        res.append(todo.apply(op))
+    return res
+
+
+def test(label, operations, want):
+    ok = manageTasks(operations) == want
+    print(label, "PASS" if ok else "FAIL")
 
 
 def check(label, ok):
@@ -84,6 +128,19 @@ def raises(error, func, *args):
 
 
 def main():
+    ops = [["CREATE", "0", "go"], ["CREATE", "00", "x"], ["READ", "0"]]
+    test("exists", ops, ["OK", "EXISTS", "0|go|new"])
+    ops = [["CREATE", "3", "a"], ["UPDATE_TITLE", "3", "b c"],
+           ["UPDATE_STATUS", "3", "pending"], ["READ", "3"]]
+    test("edit", ops, ["OK", "OK", "OK", "3|b c|pending"])
+    ops = [["CREATE", "2", "a"], ["UPDATE_STATUS", "2", "resolved"],
+           ["UPDATE_STATUS", "2", "bad"], ["READ", "2"]]
+    test("unchanged", ops, ["OK", "OK", "INVALID_STATUS", "2|a|resolved"])
+    ops = [["CREATE", "4", "a"], ["DELETE", "4"], ["READ", "4"], ["CREATE", "4", "b"]]
+    test("reuse", ops, ["OK", "OK", "NOT_FOUND", "OK"])
+    ops = [["DELETE", "1"], ["UPDATE_TITLE", "1", "b"], ["UPDATE_STATUS", "1", "bad"]]
+    test("missing", ops, ["NOT_FOUND", "NOT_FOUND", "NOT_FOUND"])
+
     todo = TodoManager()
     first = todo.create("write tests")
     second = todo.create("fix flaky test", "pending")
@@ -104,9 +161,7 @@ def main():
 main()
 
 # follow-up:
-# allowed transitions only (new -> pending -> resolved) -> dict status -> next statuses,
-#   check it in update() before assigning
-# status as an Enum -> class Status(Enum); parse the string once at the API boundary
-# persistence -> save tasks as JSON (id, title, status) on each change, or SQLite
-# thread safety -> one threading.Lock held around every method body
-# pytest version -> a fixture that returns a fresh TodoManager; parametrize bad statuses
+# 1. ordered transitions -> check a dict of legal next statuses before updating
+# 2. persistence -> store tasks in SQLite with id as primary key
+# 3. concurrent operations -> lock the whole lookup and mutation
+# 4. pytest -> fixture for a fresh manager, parametrize invalid updates

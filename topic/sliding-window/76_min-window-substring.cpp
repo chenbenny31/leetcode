@@ -1,43 +1,69 @@
-// sliding-window + char-index-array, S: O(m+n), S: O(1)
+// LC 76 Minimum Window Substring (Hard) — variable window, need counts + missing
+// return the shortest substring of s holding every char of t with multiplicity, else ""
+//
+// clarify:
+// charset -> ASCII, case-sensitive, 128 slots
+// dup chars in t -> the window needs as many copies
+// several shortest windows -> return the leftmost
+// t empty -> assume non-empty
 
-#include <string>
+#include <iostream>
 #include <vector>
-#include <climits> // INT_MAX
+#include <string>
 
-class Solution {
-public:
-    std::string minWindow(std::string s, std::string t) {
-        if (s.size() < t.size()) { return ""; }
+using std::cout;
+using std::string;
+using std::vector;
 
-        constexpr int R = 256; // safe for complete signed impl of char
-        std::vector<int> freq(R, 0); // freq[c] = win still owed char & count
-        for (char c : t) {
-            freq[static_cast<unsigned char>(c)]++;
-        }
-
-        int need = static_cast<int>(t.size()); // total count required, include dup
-        int have = 0;
-        int start = 0;
-        int len = INT_MAX; // min len of qualified win
-
-        int left = 0;
-        for (int right = 0; right < static_cast<int>(s.size()); right++) {
-            int rc = static_cast<unsigned char>(s[right]);
-            if (freq[rc] > 0) { have++; } // check before decre
-            freq[rc]--;
-
-            while (have == need) {
-                if (right - left + 1 < len) {
-                    start = left;
-                    len = right - left + 1; 
-                }
-
-                int lc = static_cast<unsigned char>(s[left]);
-                left++;
-                freq[lc]++;
-                if (freq[lc] > 0) { have--; } // check after incre
-            }
-        }
-        return len == INT_MAX ? "" : s.substr(start, len);
+// core idea: grow right until the window covers t, then drop surplus chars on the left
+// T: O(|s| + |t|), S: O(1) — 128 slots
+string minWindow(const string& s, const string& t) {
+    // need[c] = copies of c the window still lacks (negative = extra copies)
+    vector<int> need(128, 0);
+    for (char c : t) {
+        need[c]++;
     }
-};
+    // chars of t the window still lacks; 0 = window covers t
+    int missing = t.size();
+    int bestStart = 0;
+    int bestLen = -1;
+    int left = 0;
+    int n = s.size();
+    for (int right = 0; right < n; right++) {
+        char c = s[right];
+        if (need[c] > 0) {
+            missing--;
+        }
+        need[c]--;
+        if (missing > 0) { continue; }
+        // drop left chars the window has more of than t needs
+        while (need[s[left]] < 0) {
+            need[s[left]]++;
+            left++;
+        }
+        int len = right - left + 1;
+        if (bestLen == -1 || len < bestLen) {
+            bestLen = len;
+            bestStart = left;
+        }
+    }
+    if (bestLen == -1) {
+        return "";
+    }
+    return s.substr(bestStart, bestLen);
+}
+
+void test(const string& label, const string& s, const string& t, const string& want) {
+    cout << label << (minWindow(s, t) == want ? " PASS\n" : " FAIL\n");
+}
+
+int main() {
+    test("multiplicity", "abba", "aa", "abba");
+    test("shorter-later", "xaybxab", "ab", "ab");
+    test("whole", "cab", "abc", "cab");
+    test("missing", "abc", "d", "");
+    return 0;
+}
+
+// follow-up:
+// 1. why O(n) -> right and left each move at most |s| times

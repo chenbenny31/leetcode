@@ -1,58 +1,52 @@
-// mono-stack of indices, T: O(n), S: O(n)
+// LC 84 Largest Rectangle in Histogram (Hard) — monotonic stack
+// bars of width 1 with the given heights; return the area of the largest rectangle
+// inside the histogram
+//
+// clarify:
+// empty heights -> return 0
+// equal heights -> the earlier bar is popped, the later one covers the full width
+// overflow -> the area is assumed to fit in int
+// input -> taken by value, the caller's vector is not changed
 
+#include <iostream>
 #include <vector>
+#include <string>
 #include <algorithm>
 
-class Solution {
-public:
-    int largestRectangleArea(std::vector<int>& heights) {
-        const int n = static_cast<int>(heights.size());
-        std::vector<int> stk; // indices with incre-equal heights
-        stk.reserve(n + 1);
+using std::cout;
+using std::string;
+using std::vector;
+using std::max;
 
-        int maxArea = 0;
-        for (int i = 0; i <= n; i++) {
-            int curH = (i == n) ? 0 : heights[i]; // sentinel bar of height 0
-            while (!stk.empty() && heights[stk.back()] >= curH) {
-                int h = heights[stk.back()];
-                stk.pop_back();
-                int left = stk.empty() ? -1 : stk.back(); // first shorter bar on left side
-                maxArea = std::max(maxArea, h * (i - left - 1)); // i always has higher bar than left
-            }
-            stk.push_back(i);
+// core idea: increasing stack of indices; popping a bar fixes both ends of its rectangle
+// T: O(n), S: O(n)
+int largestRectangleArea(vector<int> heights) {
+    heights.push_back(0);   // sentinel: flushes every bar left on the stack
+    int n = heights.size();
+    vector<int> stk;        // indices with strictly increasing heights
+    int best = 0;
+
+    for (int i = 0; i < n; i++) {
+        while (!stk.empty() && heights[stk.back()] >= heights[i]) {
+            int h = heights[stk.back()];
+            stk.pop_back();
+            // the bar below on the stack is the first lower bar to the left
+            int left = stk.empty() ? -1 : stk.back();
+            best = max(best, h * (i - left - 1));
         }
-        return maxArea;
+
+        stk.push_back(i);
     }
-};
 
-// nearest-samller dp with jump reuse, T: O(n), S: O(n)
+    return best;
+}
 
-class Solution {
-public:
-    int largestRectangleArea(std::vector<int>& heights) {
-        int n = static_cast<int>(heights.size());
-        std::vector<int> left(n, -1); // nearest shorter bar on the left
-        std::vector<int> right(n, n); // nearest shorter bar on the right
+void test(const string& label, const vector<int>& heights, int want) {
+    cout << label << (largestRectangleArea(heights) == want ? " PASS\n" : " FAIL\n");
+}
 
-        for (int i = 0; i < n; i++) {
-            int j = i - 1;
-            while (j >= 0 && heights[j] >= heights[i]) {
-                j = left[j];
-            }
-            left[i] = j;
-        }
-        for (int i = n - 1; i >= 0; i--) {
-            int j = i + 1;
-            while (j < n && heights[j] >= heights[i]) {
-                j = right[j];
-            }
-            right[i] = j;
-        }
-
-        int maxArea = 0;
-        for (int i = 0; i < n; i++) {
-            maxArea = std::max(maxArea, heights[i] * (right[i] - left[i] - 1));
-        }
-        return maxArea;
-    }
-};
+int main() {
+    test("lc ex1", {2, 1, 5, 6, 2, 3}, 10);
+    test("increasing", {2, 4}, 4);
+    test("single", {1}, 1);
+}

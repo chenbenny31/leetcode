@@ -1,5 +1,5 @@
 # 15 · Reachable Nodes (extends must/10, Medium) — edges with any int ids, not a grid
-# copy of `select/py/08-graphs/10-graph-reachability.py`
+# copy of `select/py/must/08-graphs/10-graph-reachability.py`
 # Reachable Nodes (graph basics drill, Medium) — dict adjacency list + DFS from start
 # edges = list of (u, v) pairs, each a directed edge u -> v; ids are any ints
 # return every node reachable from start, in any order

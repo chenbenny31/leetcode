@@ -31,7 +31,7 @@ scheduling/         hard/               monotonic-sweep/
 optional/
 ```
 
-One file per problem, named by number: `128.cpp`, `1044.cpp`. Each carries a header comment with the approach and its time/space bounds.
+Reference solutions only, one file per problem: `<category>/<LC num>_<slug>.cpp`, e.g. `arrays-hashing/128_longest-consecutive.cpp`. Style: `STYLE_CPP.md`; each file has its `clarify:` points, core idea and time/space bounds.
 
 ---
 

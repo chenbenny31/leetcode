@@ -58,17 +58,14 @@ don't add others (no per-problem notes).
   compress ranges (input may be unsorted: don't sort).
 - Language: Python for most algorithms (confirm at the start). Practice `ref/must/02`
   (plain-C linked lists) and `ref/must/04` (register bits) with C semantics.
-  `ref/must/05` is a C++17 drill.
+  `ref/must/05` has Python and C++17 versions.
 
 ## Folders
 
 - `prep/` — his own hand-written solutions. Never create, edit or reformat files here.
-- `ref/` — numbered reference solutions, mostly Python, in four tiers:
-  `must/` (reported in live rounds), `extend/` (same family, different technique),
-  `optional/` and `oa/` (the OA pool, reference only); rules under "Tiers". The number
-  is the priority order across the folders, 01 first (renumbered 2026-12-01, when
-  `recommended/` was split into `extend/` and `oa/`). Some older entries in the
-  extension, optional, and OA tables are retained as problem notes.
+- `ref/must/` holds live rounds and `ref/extend/` holds related drills.
+  The older optional and OA tables are historical notes. Their file numbers
+  belong to that old index. Follow the doing order below for current priorities.
 
 ## How to run a session
 
@@ -98,10 +95,8 @@ Tier rules (2026-12-01):
 - `must/` = every problem reported from a live Cisco round (phone, onsite, any team),
   ordered by how recent and how often. Type each cold once.
 - `extend/` = for each `must/` pattern, one high-frequency LeetCode problem of the same
-  family that needs a different technique. No duplicates of `must/`, at most 12 files.
-  Read; type the first one.
-- `optional/` = LeetCode-tag and guide-list leftovers.
-- `oa/` = the OA pool, ordered by report count. He has no OA; kept for reference only.
+  family that needs a different technique. No duplicates of `must/`, at most 12 files in the active rotation.
+  Read, then type the highest priority one. Use 28 in place of 16 for this pass.
 
 The `prep/` column names his file (— = not written yet).
 
@@ -113,7 +108,7 @@ The `prep/` column names his file (— = not written yet).
 | 02 | `02-linked-list-plain-c.cpp` | phone screen 2026-11, many older reports | Easy | pointer rewiring, fast / slow | reverse both ways, delete, delete given the node, cycle; `malloc` / `free` | — |
 | 03 | `03-longest-unique-substring.py` | embedded team live 2026-07 (LC 3) | Medium | sliding window + last index | return the substring: track `best_start` | — |
 | 04 | `04-register-bits.cpp` | embedded live | Easy | bit masks | set / clear / toggle / test, fields, `1u << 32`, `volatile` | — |
-| 05 | `05-k-step-bit-flip.cpp` | phone screen 2026-11 (statement reconstructed) | Medium | simulate + cycle skip | state = (string, label parity), k up to 1e9 | — |
+| 05 | [05-k-step-bit-flip.py](ref/must/05-k-step-bit-flip.py) | phone screen 2026-11 | Medium | parity, O(n) | unkept bits and the target flip together, k up to 1e9 | — |
 | 06 | `06-find-duplicate.py` | onsite 2026-09 (LC 287) | Medium | Floyd cycle on idx -> value | no change to the array, O(1) space | — |
 | 07 | `07-lru-cache.py` | ThousandEyes phone 2026-05; graduate 2025 (LC 146) | Medium | hash map + doubly linked list | O(1) get / put, sentinels | — |
 | 08 | `08-merge-into-scattered-slots.py` | new grad live 2026-05 (Glassdoor): LC 88 variant, written by hand after a long project talk (statement reconstructed) | Easy | pack to the front, then merge from the back | slots anywhere, not only at the end; how a slot is marked | — |
@@ -121,37 +116,50 @@ The `prep/` column names his file (— = not written yet).
 | 10 | `10-number-of-islands.py` | graduate 2025 (LC 200) | Medium | flood fill | mark a cell when it is pushed; 4 directions | — |
 | 11 | `11-level-order.py` | graduate 2025 (LC 102) | Medium | BFS by level | the queue size fixes the level; empty tree | — |
 | 12 | `12-no-signal-gaps.py` | Meraki full-stack new-grad phone 2024-11 (`1p3a/1098939`; statement reconstructed, the round added two follow-ups) | Medium | sort by start + covered end | touching intervals, clipping to the range, gaps at both ends | — |
-| 13 | `13-todo-manager.py` | onsite 2026-10, QA team (Python required) | Easy | dict id → task, status check | status is only new / pending / resolved; asked with pytest fixture, decorator, generator and MRO questions | — |
+| 13 | [13-todo-manager.py](ref/must/13-todo-manager.py) | onsite 2026-10, QA team (Python required) | Medium | dict id → task | class CRUD plus reconstructed `manageTasks` batch API, one result per op, errors leave tasks unchanged | — |
 | 14 | `14-lfu-cache.py` | ThousandEyes phone 2026-05 (LC 460); above NeetCode level: read, don't type | Hard | ordered keys per freq + min freq | tie → least recently used; clarify first | — |
+| 27 | [27-device-records.py](ref/must/27-device-records.py) | Your SD-WAN round, 2026-12-04 | Easy | parse then merge | first valid record wins, A wins ties across files | — |
 
 ### Extend — same family, different technique — `ref/extend/`
 
 | # | File | Extends | Difficulty | Core DS / algorithm | Why it is here |
 |---|---|---|---|---|---|
-| 15 | `15-graph-reachability.cpp` | `must/10` (grid flood fill) | Medium | adjacency map + DFS with a stack | a graph given as edges with any int ids, not a grid; his 2026-11-27 drill, 10 minutes |
-| 16 | `16-circular-queue.cpp` | `must/07` (design) | Medium | array + head + count | a fixed array instead of map + list; the ring buffer embedded guides ask for (LC 622) |
-| 17 | `17-first-unique-in-stream.cpp` | `must/01` (values that appear once) | Easy | count array + queue of candidates | streaming version: an answer after every char |
+| 15 | `15-graph-reachability.py` | `must/10` (grid flood fill) | Medium | adjacency map + DFS with a stack | a graph given as edges with any int ids, not a grid; his 2026-11-27 drill, 10 minutes |
+| 16 | `16-circular-queue.py` | `must/07` (design) | Medium | array + head + count | a fixed array instead of map + list; the ring buffer embedded guides ask for (LC 622) |
+| 17 | `17-first-unique-in-stream.py` | `must/01` (values that appear once) | Easy | count array + queue of candidates | streaming version: an answer after every char |
 | 18 | `18-bit-ops.cpp` | `must/04` | Easy | `x & (x - 1)` | count set bits without testing all 32 positions; the most common embedded bit question |
 | 19 | `19-memmove.cpp` | `must/02` (C pointers) | Easy | byte copy, direction by overlap | raw memory; copy backward when dst is after src |
 | 20 | `20-endian-fixed-width.cpp` | `must/04` | Easy | shifts per byte | byte order instead of single bits; host order check |
-| 21 | `21-string-to-integer-atoi.cpp` | `must/01` (string basics) | Medium | char loop | sign and overflow clamp (LC 8) |
+| 21 | `21-string-to-integer-atoi.py` | `must/01` (string basics) | Medium | char loop | sign and overflow clamp (LC 8) |
 | 22 | `22-merge-two-lists.py` | `must/02`, `must/08` | Easy | dummy head + tail | merge by relinking nodes, against merging arrays from the back (LC 21) |
-| 23 | `23-min-stack.cpp` | `must/01` (valid parentheses) | Medium | stack of (val, min) | a stack that carries extra state (LC 155) |
-| 24 | `24-min-size-subarray-sum.cpp` | `must/03` | Medium | window that shrinks while valid | shortest window instead of longest; a running sum instead of last-seen (LC 209) |
-| 25 | `25-course-schedule.cpp` | `must/10`, `must/11` (BFS) | Medium | Kahn topological sort | BFS driven by indegree; cycle detection (LC 207) |
-| 26 | `26-network-delay.cpp` | `must/10`, `must/11` (BFS) | Medium | Dijkstra with a min-heap | weighted edges; the networking flavor (LC 743) |
+| 23 | `23-min-stack.py` | `must/01` (valid parentheses) | Medium | stack of (val, min) | a stack that carries extra state (LC 155) |
+| 24 | `24-min-size-subarray-sum.py` | `must/03` | Medium | window that shrinks while valid | shortest window instead of longest; a running sum instead of last-seen (LC 209) |
+| 25 | `25-course-schedule.py` | `must/10`, `must/11` (BFS) | Medium | Kahn topological sort | BFS driven by indegree; cycle detection (LC 207) |
+| 26 | `26-network-delay.py` | `must/10`, `must/11` (BFS) | Medium | Dijkstra with a min-heap | weighted edges; the networking flavor (LC 743) |
+| 28 | [28-implement-router.py](ref/extend/28-implement-router.py) | `must/07`, `extend/16` | Medium | FIFO, set, binary search | [LC 3508](https://leetcode.com/problems/implement-router/), reject duplicates before eviction and count buffered packets by destination |
 
-### Optional — `ref/optional/`
+**2026-12-13 additions, in priority order**
+
+1. **Must 27** first. Repeat the device lookup and sorted merge from your screen.
+   Agree on malformed records and whether ids compare as strings before coding.
+2. **Extend 28** next. The Cisco tag supports this networking drill. I found no
+   first-hand live report for the exact router prompt. Explain why a global eviction
+   also removes the oldest timestamp for that destination.
+
+For a time-based follow-up to `must/09`, try LC 1797. Store the latest expiry per
+token and ignore stale renewal records when draining the expiry queue. Variable
+lifetimes (LC 2622) require ordering by expiry instead. Keep these as oral variants.
+
+### Historical optional index (files no longer on disk)
 
 | # | File | Source | Difficulty | Core DS / algorithm |
 |---|---|---|---|---|
 | 27 | `27-kth-largest.cpp` | guides: top K (LC 215) | Medium | min-heap of size k |
-| 28 | `28-implement-router.cpp` | LeetCode tag (LC 3508) | Medium | queue + set + sorted times |
 | 29 | `29-predict-the-winner.cpp` | LC tag (LC 486) | Medium | interval DP on score difference |
 | 30 | `30-apples-in-tree.cpp` | LC tag (LC 1443) | Medium | BFS order, then leaves-first |
 | 31 | `31-autocomplete-system.cpp` | LC tag (LC 642) | Hard | trie, per-node sentence set |
 
-### OA pool — reference only — `ref/oa/`
+### Historical OA index (files no longer on disk)
 
 | # | File | Source | Difficulty | Core DS / algorithm |
 |---|---|---|---|---|
@@ -230,7 +238,7 @@ paths are inside this folder, the rest from the repo root.
 | 56 | Merge Intervals | `select/cpp/11-intervals-greedy/01-merge-intervals.cpp` |
 | 2016 | Maximum Difference Between Increasing Elements | follow-up line in `ref/oa/35-best-time-stock.cpp` |
 | 121 | Best Time to Buy and Sell Stock | `ref/oa/35-best-time-stock.cpp` |
-| 141 | Linked List Cycle | `ref/must/02`, `topic/linked-list/ref/141_list-cycle.cpp` |
+| 141 | Linked List Cycle | `ref/must/02`, `topic/linked-list/141_list-cycle.cpp` |
 | 146 | LRU Cache | `ref/must/07-lru-cache.py` |
 | 149 | Max Points on a Line | `select/cpp/optional/16-bit-math-matrix/12-max-points-on-a-line.cpp` |
 | 198 | House Robber | `ref/oa/32-house-robber.cpp` |
@@ -244,8 +252,8 @@ paths are inside this folder, the rest from the repo root.
 | 206 | Reverse Linked List | `ref/must/02`, `select/cpp/06-linked-list/01-reverse-list.cpp` |
 | 2 | Add Two Numbers | `ref/oa/44-add-two-numbers.cpp` |
 | 49 | Group Anagrams | `select/cpp/01-arrays-hashing/03-group-anagrams.cpp` |
-| 17 | Letter Combinations of a Phone Number | `topic/backtracking/ref/17_phone-letters.cpp` |
-| 151 | Reverse Words in a String | `topic/parser/ref/151_reverse-words.cpp` |
+| 17 | Letter Combinations of a Phone Number | `topic/backtracking/17_phone-letters.cpp` |
+| 151 | Reverse Words in a String | `topic/parser/151_reverse-words.cpp` |
 | 125 | Valid Palindrome | `select/cpp/02-two-pointers/02-valid-palindrome.cpp` |
 | 26 | Remove Duplicates from Sorted Array | follow-up line in `select/cpp/02-two-pointers/06-move-zeroes.cpp` |
 | 3 | Longest Substring Without Repeating Characters | `ref/must/03`, `select/cpp/03-sliding-window/01-longest-substring-no-repeat.cpp` |
@@ -254,7 +262,7 @@ paths are inside this folder, the rest from the repo root.
 | 287 | Find the Duplicate Number | `ref/must/06-find-duplicate.py` |
 | 253 | Meeting Rooms II | `select/cpp/11-intervals-greedy/02-meeting-rooms-ii.cpp` |
 | 486 | Predict the Winner | `ref/optional/29-predict-the-winner.cpp` |
-| 3508 | Implement Router | `ref/optional/28-implement-router.cpp` |
+| 3508 | Implement Router | [extend/28](ref/extend/28-implement-router.py) |
 | 380 | Insert Delete GetRandom O(1) | `select/cpp/14-design/05-insert-delete-getrandom.cpp` |
 | 84 | Largest Rectangle in Histogram | `select/cpp/optional/05-stack/04-largest-rectangle-histogram.cpp` |
 | 3607 | Power Grid Maintenance | `ref/oa/50-power-grid-maintenance.cpp` |
@@ -268,7 +276,7 @@ paths are inside this folder, the rest from the repo root.
 | 50 | Pow(x, n) | `select/cpp/16-bit-math-matrix/10-pow-x-n.cpp` |
 | 498 | Diagonal Traverse | `ref/oa/43-diagonal-traverse.cpp` |
 | 79 | Word Search | `select/cpp/12-backtracking/04-word-search.cpp` |
-| 273 | Integer to English Words | `topic/parser/ref/273_integer-to-english.cpp` |
+| 273 | Integer to English Words | `topic/parser/273_integer-to-english.cpp` |
 | 642 | Design Search Autocomplete System | `ref/optional/31-autocomplete-system.cpp` |
 | 236 | Lowest Common Ancestor of a Binary Tree | `select/cpp/07-trees/02-lca.cpp` |
 | 1143 | Longest Common Subsequence | `ref/oa/46-longest-common-subsequence.cpp` |
@@ -276,12 +284,12 @@ paths are inside this folder, the rest from the repo root.
 | 312 | Burst Balloons | `select/cpp/optional/13-dp/14-burst-balloons.cpp` |
 | 242 | Valid Anagram | follow-up line in `select/cpp/01-arrays-hashing/03-group-anagrams.cpp` |
 | 15 | 3Sum | `select/cpp/02-two-pointers/01-three-sum.cpp` |
-| 207 | Course Schedule | `ref/extend/25-course-schedule.cpp` |
+| 207 | Course Schedule | `ref/extend/25-course-schedule.py` |
 | 239 | Sliding Window Maximum | `select/cpp/optional/03-sliding-window/04-sliding-window-max.cpp` |
 
 ## Doing order
 
-Just follow the numbers: `ref/must/` typed cold, then `ref/extend/` read in order.
+Start with `must/27` from your own screen. Then use the sequence below.
 
 Every problem in `must/` and `extend/` is at NeetCode level or below (2026-11-27 rule,
 `AGENTS.md`) except `must/14` (LFU, reported, so it stays; read it). Time each `must/`
@@ -294,10 +302,9 @@ problem: 15 minutes.
    slots: write it once on paper, the 2026-05 new-grad round was by hand).
 4. `must/09` (LC 2034), `must/10`, `must/11` (islands and level order: a re-type, both
    are in `select/` Tier 1), `must/12` (no-signal gaps); read `must/13` and `must/14`.
-5. Type `select/py/08-graphs/10-graph-reachability.py` in 10 minutes, then read
+5. Type `select/py/must/08-graphs/10-graph-reachability.py` in 10 minutes, then read
    `extend/22-merge-two-lists.py`. The other extension rows are practice pointers.
-6. The idea table, read once; then the LeetCode tag table (already-solved problems
-   only need a re-read); `optional/` and `oa/` only if time is left.
+6. Type `extend/28`. Test a full router receiving an exact duplicate before forwarding.
 
 Moveworks (2026-11-30) and Ironsite (2026-12-03) have their own Doing order.
 

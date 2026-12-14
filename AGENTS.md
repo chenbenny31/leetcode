@@ -16,7 +16,8 @@ LeetCode / interview prep repo, Python by default (2026-11-30). Read these befor
    folders, comments as terse one-line notes (`// clarify:` one point per line,
    `// core idea:` one line, `// T: .., S: ..`, follow-ups as one-line ideas, no code for
    variants) and harder ones in `select/cpp/optional/`. C++ files are under `select/cpp/`,
-   Python files under `select/py/` with the same relative paths. Its **How to use** section sets the
+   Python files under `select/py/must/` (the Tier 1 set) and `select/py/extend/` (every
+   other problem, core and optional together) as `<topic>/NN-slug.py`. Its **How to use** section sets the
    company-neutral order: Tier 1 (30 files, typed cold), Tier 2 (rest of core, read).
 3. `company/<company>/README.md`: that company's session workflow, code conventions and tier
    tables (current companies: `cisco`, `moveworks`, `ironsite`; finished ones are under
@@ -25,8 +26,9 @@ LeetCode / interview prep repo, Python by default (2026-11-30). Read these befor
 
 Rules that hold across the repo:
 
-- `prep/` folders and the drills in `topic/<category>/` (outside `ref/`) are the user's own
-  code. Don't create, edit or reformat them; show fixes in chat.
+- `prep/` folders are the user's own code. Don't create, edit or reformat them; show fixes
+  in chat. `topic/<category>/` holds reference solutions only, `<LC num>_<slug>.cpp`
+  (2026-12-11: the old drills were removed, `ref/` flattened).
 - AI-written reference solutions go in a `ref/` folder (company sets) or in `select/`.
   `select/` holds mother problems only: a second solution only when the mother problem
   itself has several standard named techniques (heap / buckets / quickselect, Kahn /
@@ -50,7 +52,8 @@ Rules that hold across the repo:
   for C++). C++ per `STYLE_CPP.md` only for a problem that needs it: a C++ or
   quant role that tests the language (smart pointers, RAII, a class), or C-style questions
   (pointers, bit registers, `malloc` / `free`). Existing C++ files stay; new solutions are
-  Python. In `select/` the two languages live in `cpp/` and `py/` with the same paths.
+  Python. In `select/` the two languages use the same file names: `cpp/<topic>/` (plus
+  `cpp/optional/`) and `py/must/<topic>/` or `py/extend/<topic>/`.
 - "check" = run the file's own tests and report only errors (commands in the style files).
 - Code-format rules that used to live here (follow-up lines, multi-part sections, comment
   wording, tests, Python as a drop-in for C++) are now in `STYLE_PY.md` / `STYLE_CPP.md`.

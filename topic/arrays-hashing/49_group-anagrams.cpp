@@ -1,46 +1,63 @@
-// counting-key grouping, T: O(nk), S: O(nk), n = num of strs, k = max str len
+// LC 49 Group Anagrams (Medium) — hash map with a canonical key
+// group strings that are anagrams of each other; any order of groups and of words
+//
+// clarify:
+// charset -> lowercase only; sorted key works for any charset
+// empty strings -> one group together
+// dup words -> each copy stays
+// output order -> any
 
+#include <iostream>
 #include <vector>
-#include <string> // std::to_string
+#include <string>
 #include <unordered_map>
-#include <utility> // std::move
+#include <algorithm>
 
-class Solution {
-private:
-    static constexpr int R = 26;
-    static constexpr char BASE = 'a';
+using std::cout;
+using std::string;
+using std::vector;
+using std::unordered_map;
+using std::sort;
 
-    std::string countKey(const std::string& s) const {
-        int freq[R] = {};
-        for (int i = 0; i < static_cast<int>(s.size()); i++) {
-            freq[s[i] - BASE]++;
-        }
-
-        std::string key; // no-reserve, typical keys are short for SSO
-        for (int i = 0; i < R; i++) {
-            if (freq[i] > 0) {
-                key += static_cast<char>(BASE + i);
-                key += std::to_string(freq[i]);
-            }
-        }
-        return key;
+// core idea: anagrams share one key = the word's letters sorted; map key -> words
+// T: O(n * k log k), S: O(n * k) — k = word len
+vector<vector<string>> groupAnagrams(const vector<string>& strs) {
+    // groups[sorted letters] = words with those letters
+    unordered_map<string, vector<string>> groups;
+    for (const string& word : strs) {
+        // sort a copy; the group stores the original word
+        string key = word;
+        sort(key.begin(), key.end());
+        groups[key].push_back(word);
     }
-
-public:
-    std::vector<std::vector<std::string>> groupAnagrams(std::vector<std::string>& strs) {
-        std::unordered_map<std::string, std::vector<std::string>> groups;
-        groups.reserve(strs.size());
-
-        for (int i = 0; i < static_cast<int>(strs.size()); i++) {
-            std::string key = countKey(strs[i]);
-            groups[key].push_back(std::move(strs[i]));
-        }
-
-        std::vector<std::vector<std::string>> out;
-        out.reserve(groups.size());
-        for (auto& entry : groups) {
-            out.push_back(std::move(entry.second));
-        }
-        return out;
+    vector<vector<string>> result;
+    for (auto& [key, words] : groups) {
+        result.push_back(words);
     }
-};
+    return result;
+}
+
+vector<vector<string>> normalize(vector<vector<string>> groups) {
+    for (vector<string>& group : groups) {
+        sort(group.begin(), group.end());
+    }
+    sort(groups.begin(), groups.end());
+    return groups;
+}
+
+void test(const string& label, const vector<string>& strs,
+          const vector<vector<string>>& want) {
+    bool ok = normalize(groupAnagrams(strs)) == normalize(want);
+    cout << label << (ok ? " PASS\n" : " FAIL\n");
+}
+
+int main() {
+    test("basic", {"ab", "c", "ba"}, {{"ab", "ba"}, {"c"}});
+    test("same-letters-diff-count", {"aab", "ab"}, {{"aab"}, {"ab"}});
+    test("empty-word", {"", "b", ""}, {{"", ""}, {"b"}});
+    return 0;
+}
+
+// follow-up:
+// 1. no sort, O(n * k) -> key = 26 letter cnts joined with a separator
+// 2. any charset -> sorted key unchanged; cnt key becomes ordered (char, cnt) pairs

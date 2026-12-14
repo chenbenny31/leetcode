@@ -97,4 +97,4 @@ main()
 # 2. list form "[3, 5, 7-9]" -> split the inside on ',' first, then the same per piece
 # 3. only overlapping (not touching) ranges merge -> use lo <= merged[-1][1]
 # 4. ranges arrive over time -> sorted list of starts + bisect, merge with neighbors
-# 5. merge intervals mother problem -> select/py/11-intervals-greedy/01-merge-intervals
+# 5. merge intervals mother problem -> select/py/must/11-intervals-greedy/01-merge-intervals

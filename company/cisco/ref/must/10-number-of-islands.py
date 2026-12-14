@@ -11,7 +11,7 @@ from collections import deque
 DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]
 
 
-# BFS adapted from select/py/08-graphs/01-number-of-islands.py.
+# BFS adapted from select/py/must/08-graphs/01-number-of-islands.py.
 # core idea: each unvisited land cell starts a BFS that sinks its entire island
 # T: O(rows * cols), S: O(rows * cols)
 def num_islands(grid):

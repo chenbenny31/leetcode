@@ -1,17 +1,16 @@
-# 05 · K-Step Bit Flip With Retention (Cisco phone screen 2026-11, Medium) — cycle skip
+# 05 · K-Step Bit Flip With Retention (Cisco phone screen 2026-11, Medium) — parity
 # binary str s; run k steps labelled k, k - 1, ..., 1. A step with an odd label keeps
 # the leftmost "1", an even label keeps the leftmost "0" (none -> keep the last bit);
 # every other bit flips. k up to 1e9: return s after all k steps
-# (statement reconstructed from a summary)
 #
 # clarify:
 # "odd / even" -> refers to the step's label, not to a position (confirm)
 # none of the wanted bit -> keep the last bit (given)
 # k == 0 -> s unchanged
-# len of s -> small enough to store the states seen so far
+# len of s -> up to 10^4
 
 
-# one step
+# core idea: simulate one step for the small-input reference
 # T: O(n), S: O(n)
 def flip_step(s, label):
     if label % 2 == 1:
@@ -33,7 +32,7 @@ def flip_step(s, label):
     return "".join(out)
 
 
-# solution 1: simulate every step; only for small k
+# core idea: simulate every step for small k
 # T: O(k * n), S: O(n)
 def simulate(s, k):
     for label in range(k, 0, -1):
@@ -41,26 +40,30 @@ def simulate(s, k):
     return s
 
 
-# solution 2: the next state depends only on (str, label parity), so once that pair
-# repeats the steps cycle; skip the whole cycles and simulate what is left
-# T: O(n * states), S: O(n * states) — states = distinct pairs before the first repeat
-def k_step_flip(s, k):
-    # seen[(str, parity)] = num of steps done when that pair came up
-    seen = {}
-    done = 0
-    while done < k:
-        label = k - done
-        key = (s, label % 2)
-        if key in seen:
-            # both ends have the same parity, so the cycle len is even
-            cycle = done - seen[key]
-            rest = (k - done) % cycle
-            # rest has the parity of label, so labels rest..1 flip the same way
-            return simulate(s, rest)
-        seen[key] = done
-        s = flip_step(s, label)
-        done += 1
-    return s
+# core idea: each flip changes both the bit and the next wanted bit, so a match
+# stays a match until kept. Only the last position can be kept more than once.
+# T: O(n), S: O(n) for the output buffer
+def kStepBitFlip(s, k):
+    if not s:
+        return s
+    want = str(k % 2)
+    out = list(s)
+    kept = 0
+    for i in range(len(s) - 1):
+        flips = k
+        if s[i] == want and kept < k:
+            kept += 1
+            flips -= 1
+        if flips % 2:
+            out[i] = "1" if s[i] == "0" else "0"
+
+    # The last bit flips only when a different bit was kept.
+    if kept % 2:
+        out[-1] = "1" if s[-1] == "0" else "0"
+    return "".join(out)
+
+
+k_step_flip = kStepBitFlip
 
 
 def test(label, s, k, want):
@@ -81,6 +84,5 @@ def main():
 main()
 
 # follow-up:
-# 1. why parity is in the key -> the same str steps differently at odd and even labels
-# 2. huge n -> store hash(s) in the key, confirm a match with a direct compare
-# 3. n up to 60 -> keep s as an int, flip = s ^ mask with the kept bit cleared in mask
+# 1. huge decimal k -> track parity and cap the num of keeps before the last at n
+# 2. rightmost match, fallback first -> scan backward and handle index 0 last

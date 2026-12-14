@@ -7,7 +7,7 @@
 // fields (requests with the same values there share a counter)
 //
 // clarify:
-// window -> a past time t still counts if now - t < window
+// window -> a past time t still counts if now - t <= window
 // a blocked request -> not recorded, so it does not extend the block
 // several rules match -> blocked if any of them is full
 
@@ -15,6 +15,7 @@ package main
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 )
 
@@ -48,7 +49,7 @@ func NewLimiter(rules []Rule) *Limiter {
 
 func matches(filters map[string]string, req map[string]string) bool {
 	for field, want := range filters {
-		if req[field] != want {
+		if value, ok := req[field]; !ok || value != want {
 			return false
 		}
 	}
@@ -63,7 +64,8 @@ func (l *Limiter) IsRateLimited(req map[string]string, now int) bool {
 		}
 		var values []string
 		for _, field := range rule.KeyFields {
-			values = append(values, req[field])
+			value := req[field]
+			values = append(values, strconv.Itoa(len(value))+":"+value)
 		}
 		keys = append(keys, counterKey{idx, strings.Join(values, "|")})
 	}
@@ -72,7 +74,7 @@ func (l *Limiter) IsRateLimited(req map[string]string, now int) bool {
 	for _, key := range keys {
 		rule := l.rules[key.rule]
 		times := l.history[key]
-		for len(times) > 0 && now-times[0] >= rule.Window {
+		for len(times) > 0 && now-times[0] > rule.Window {
 			times = times[1:]
 		}
 		l.history[key] = times
@@ -136,10 +138,14 @@ func main() {
 	test("filter-only-matching", login, []Req{aliceHome, alice, bob}, []int{0, 1, 2},
 		[]bool{false, false, true})
 
-	test("window-expires", global, []Req{alice, alice, alice, alice}, []int{0, 1, 2, 60},
+	test("window-expires", global, []Req{alice, alice, alice, alice}, []int{0, 1, 60, 61},
 		[]bool{false, false, true, false})
 
-	two := []Rule{{Limit: 5, Window: 60}, {KeyFields: []string{"user"}, Limit: 1, Window: 60}}
+	test("key-separator", userPath,
+		[]Req{{"user": "a|b", "path": "c"}, {"user": "a", "path": "b|c"}},
+		[]int{0, 0}, []bool{false, false})
+
+	two := []Rule{{Limit: 2, Window: 60}, {KeyFields: []string{"user"}, Limit: 1, Window: 60}}
 	test("blocked-not-recorded", two, []Req{alice, alice, bob, bob}, []int{0, 1, 2, 3},
 		[]bool{false, true, false, true})
 }

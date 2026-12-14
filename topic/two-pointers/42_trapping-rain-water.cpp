@@ -1,57 +1,80 @@
-// monotonic-stack, T: O(n), S: O(n)
+// LC 42 Trapping Rain Water (Hard) — two pointers
+// height[i] is a bar of width 1; return how much rain water is trapped between the bars
+//
+// clarify:
+// empty height -> return 0
+// fewer than 3 bars -> 0
+// heights -> assumed >= 0
+// overflow -> the total is assumed to fit in int
 
+#include <iostream>
 #include <vector>
-#include <stack>
-#include <algorithm> // std::min
-#include <utility> // std::move
+#include <string>
+#include <algorithm>
 
-class Solution {
-public:
-    int trap(std::vector<int>& height) {
-        const int n = static_cast<int>(height.size());
-        std::stack<int> stk; // indices of non-incre order of val
+using std::cout;
+using std::string;
+using std::vector;
+using std::max;
+using std::min;
 
-        int water = 0;
-        for (int i = 0; i < n; i++) {
-            while (!stk.empty() && height[i] > height[stk.top()]) {
-                int bottom = stk.top(); stk.pop();
-                if (stk.empty()) { break; } // no left wall: nothing above bottom
-                int left = stk.top();
-                int w = i - left - 1;
-                int h = std::min(height[left], height[i]) - height[bottom];
-                water += w * h;
-            }
-            stk.push(i);
+// core idea: move the lower side; the max seen on that side bounds its water
+// T: O(n), S: O(1)
+int trap(const vector<int>& height) {
+    int n = height.size();
+    int lo = 0, hi = n - 1;
+    int leftMax = 0;    // tallest bar in height[0..lo]
+    int rightMax = 0;   // tallest bar in height[hi..n-1]
+    int water = 0;
+
+    while (lo < hi) {
+        // the shorter side is the limit: the other side has a wall at least as tall
+        if (height[lo] < height[hi]) {
+            leftMax = max(leftMax, height[lo]);
+            water += leftMax - height[lo];
+            lo++;
+        } else {
+            rightMax = max(rightMax, height[hi]);
+            water += rightMax - height[hi];
+            hi--;
         }
-        return water;
     }
-};
 
-// two-pointers, T: O(n), S: O(1)
+    return water;
+}
 
-#include <vector>
-#include <algorithm> // std::max
+// core idea: decreasing stack; a taller bar closes the basin above the popped bottom
+// T: O(n), S: O(n)
+int trapStack(const vector<int>& height) {
+    vector<int> stk;   // indices of bars with non-increasing heights
+    int water = 0;
+    int n = height.size();
 
-class Solution {
-public:
-    int trap(std::vector<int>& height) {
-        int left = 0;
-        int right = static_cast<int>(height.size()) - 1;
-        int leftMax = 0;
-        int rightMax = 0;
-        int water = 0;
-
-        while (left < right) {
-            if (height[left] < height[right]) {
-                leftMax = std::max(leftMax, height[left]);
-                water += leftMax - height[left];
-                left++;
-            } else {
-                rightMax = std::max(rightMax, height[right]);
-                water += rightMax - height[right];
-                right--;
-            }
+    for (int i = 0; i < n; i++) {
+        while (!stk.empty() && height[i] > height[stk.back()]) {
+            int bottom = stk.back();
+            stk.pop_back();
+            if (stk.empty()) { break; }   // no left wall: water spills out
+            int left = stk.back();
+            int depth = min(height[left], height[i]) - height[bottom];
+            water += depth * (i - left - 1);
         }
-        return water;
+
+        stk.push_back(i);
     }
-};
+
+    return water;
+}
+
+void test(const string& label, const vector<int>& height, int want) {
+    cout << label << (trap(height) == want ? " PASS\n" : " FAIL\n");
+}
+
+int main() {
+    test("lc ex1", {0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1}, 6);
+    test("lc ex2", {4, 2, 0, 3, 2, 5}, 9);
+    test("empty", {}, 0);
+}
+
+// follow-up:
+// 1. monotonic stack -> trapStack: add water layer by layer as a taller bar pops bars

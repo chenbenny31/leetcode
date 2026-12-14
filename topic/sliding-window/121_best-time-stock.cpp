@@ -1,36 +1,44 @@
-// one pass state tracing, Kadane's Algorithm, T: O(n), S: O(1)
+// LC 121 Best Time to Buy and Sell Stock (Easy) — running min, one pass
+// prices[i] = price on day i; buy once, sell on a later day; return max profit, 0 if none
+//
+// clarify:
+// prices non-empty -> prices[0] is safe
+// sell strictly after buy -> same day = profit 0
+// at most one transaction -> yes
+// profit fits in int -> yes
 
+#include <iostream>
 #include <vector>
-#include <algorithm> // std::max, std::min
-#include <climits> // INT_MAX
+#include <string>
+#include <algorithm>
 
-class Solution {
-public:
-    int maxProfit(std::vector<int>& prices) {
-        int minPrice = INT_MAX;
-        int maxProfit = 0;
+using std::cout;
+using std::string;
+using std::vector;
+using std::min;
+using std::max;
 
-        for (int price : prices) {
-            maxProfit = std::max(maxProfit, price - minPrice);
-            minPrice = std::min(minPrice, price);
-        }
-        return maxProfit;
+// core idea: sell today against the cheapest earlier day; keep the best profit
+// T: O(n), S: O(1)
+int maxProfit(const vector<int>& prices) {
+    // cheapest price seen so far
+    int minPrice = prices[0];
+    int best = 0;
+    for (int price : prices) {
+        best = max(best, price - minPrice);
+        minPrice = min(minPrice, price);
     }
-};
+    return best;
+}
 
-// state-machine, T: O(n), S: O(1)
+void test(const string& label, const vector<int>& prices, int want) {
+    cout << label << (maxProfit(prices) == want ? " PASS\n" : " FAIL\n");
+}
 
-class Solution {
-public:
-    int maxProfit(std::vector<int>& prices) {
-        int hold = -prices[0]; // buy on day0 -> become hold state
-        int cash = 0; // never transacted -> become cash state
-
-        for (int price : prices) {
-            // case need yesterday's hold to update first
-            cash = std::max(cash, hold + price); // unchange or sell today
-            hold = std::max(hold, -price); // unchange or buy today (only one buy)
-        }
-        return cash;
-    }
-};
+int main() {
+    test("basic", {3, 1, 4, 2}, 3);
+    test("late-min", {2, 5, 1, 3}, 3);
+    test("falling", {3, 2, 1}, 0);
+    test("one-day", {5}, 0);
+    return 0;
+}

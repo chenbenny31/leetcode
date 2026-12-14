@@ -1,55 +1,69 @@
-// generalized recursive K-sum, T: O(n3), S: O(1) aux + O(k) recursion
+// LC 18 4Sum (Medium) — sort + fix two + two pointers
+// return all unique quadruplets of values (distinct idx) that sum to target
+//
+// clarify:
+// dup quadruplets in output -> not allowed, skip equal values
+// overflow -> values up to 1e9, so sum in long long
+// fewer than 4 nums -> empty
+// output order -> any
 
+#include <iostream>
 #include <vector>
-#include <algorithm> // std::sort
-#include <utility> // std::move
+#include <string>
+#include <algorithm>
 
-class Solution {
-private:
-    std::vector<std::vector<int>> kSum(std::vector<int>& nums, int start, int k, long long target) {
-        std::vector<std::vector<int>> out;
-        const int n = static_cast<int>(nums.size());
+using std::cout;
+using std::string;
+using std::vector;
+using std::sort;
 
-        if (k == 2) {
-            int left = start;
+// core idea: sort, fix the two smallest, close two pointers on the rest
+// T: O(n^3), S: O(n) for the copy + output
+vector<vector<int>> fourSum(vector<int> nums, int target) {
+    sort(nums.begin(), nums.end());
+    // quadruplets, each ascending
+    vector<vector<int>> result;
+    int n = nums.size();
+    for (int i = 0; i < n - 3; i++) {
+        if (i > 0 && nums[i] == nums[i - 1]) { continue; }
+        for (int j = i + 1; j < n - 2; j++) {
+            // j > i + 1: the first j may equal nums[i]
+            if (j > i + 1 && nums[j] == nums[j - 1]) { continue; }
+            int left = j + 1;
             int right = n - 1;
             while (left < right) {
-                long long sum = static_cast<long long>(nums[left]) + nums[right];
-                if (sum < target) { left++; }
-                else if (sum > target) { right--; }
-                else {
-                    out.push_back({nums[left], nums[right]});
-                    left++; right--;
-                    while (left < right && nums[left] == nums[left - 1]) { left++; }
-                    while (left < right && nums[right] == nums[right + 1]) { right--; }
+                long long sum = 1LL * nums[i] + nums[j] + nums[left] + nums[right];
+                if (sum < target) {
+                    left++;
+                } else if (sum > target) {
+                    right--;
+                } else {
+                    result.push_back({nums[i], nums[j], nums[left], nums[right]});
+                    left++;
+                    right--;
+                    while (left < right && nums[left] == nums[left - 1]) {
+                        left++;
+                    }
                 }
             }
-            return out;
         }
-
-        for (int i = start; i <= n - k; i++) {
-            if (i > start && nums[i] == nums[i - 1]) { continue; }
-
-            long long minSum = 0;
-            for (int t = 0; t < k; t++) { minSum += nums[i + t]; }
-            if (minSum > target) { break; }
-
-            long long maxSum = 0;
-            for (int t = 0; t < k; t++) { maxSum += nums[n - 1 - t]; }
-            if (maxSum < target) { continue; }
-
-            auto subOut = kSum(nums, i + 1, k - 1, target - nums[i]);
-            for (auto& sub : subOut) {
-                sub.insert(sub.begin(), nums[i]);
-                out.push_back(std::move(sub));
-            }
-        }
-        return out;
     }
+    return result;
+}
 
-public:
-    std::vector<std::vector<int>> fourSum(std::vector<int>& nums, int target) {
-        std::sort(nums.begin(), nums.end());
-        return kSum(nums, 0, 4, static_cast<long long>(target));
-    }
-};
+void test(const string& label, const vector<int>& nums, int target,
+          const vector<vector<int>>& want) {
+    cout << label << (fourSum(nums, target) == want ? " PASS\n" : " FAIL\n");
+}
+
+int main() {
+    test("basic", {1, 0, -1, 0, -2, 2}, 0,
+         {{-2, -1, 1, 2}, {-2, 0, 0, 2}, {-1, 0, 0, 1}});
+    test("all-same", {2, 2, 2, 2, 2}, 8, {{2, 2, 2, 2}});
+    test("overflow", {1000000000, 1000000000, 1000000000, 1000000000}, -294967296, {});
+    test("too-few", {1, 2, 3}, 6, {});
+    return 0;
+}
+
+// follow-up:
+// 1. kSum -> recurse, fix one value per level with dup skips; two pointers at k = 2

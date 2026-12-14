@@ -1,46 +1,45 @@
-// sign-marking, T: O(n), S: O(1)
+// LC 442 Find All Duplicates in an Array (Medium) — mark seen values by sign
+// n values in 1..n, each appears once or twice; return those that appear twice
+//
+// clarify:
+// extra space -> O(1) besides the output
+// may modify input? -> yes; the function works on its own copy here
+// output order -> order of the second occurrence
 
+#include <iostream>
 #include <vector>
-#include <cstdlib> // std::abs
+#include <string>
+#include <cstdlib>
 
-class Solution {
-public:
-    std::vector<int> findDuplicates(std::vector<int>& nums) {
-        std::vector<int> out;
+using std::cout;
+using std::string;
+using std::vector;
+using std::abs;
 
-        for (int i = 0; i < static_cast<int>(nums.size()); i++) {
-            int idx = std::abs(nums[i]) - 1;
-            if (nums[idx] < 0) {
-                out.push_back(std::abs(nums[i]));
-            } else {
-                nums[idx] *= -1;
-            }
+// core idea: value v flips the sign at idx v - 1; already negative = v seen before
+// T: O(n), S: O(1) — besides the output
+vector<int> findDuplicates(vector<int> nums) {
+    vector<int> result;
+    int n = nums.size();
+    for (int i = 0; i < n; i++) {
+        // abs: this slot may already carry another value's mark
+        int value = abs(nums[i]);
+        if (nums[value - 1] < 0) {
+            result.push_back(value);
+        } else {
+            nums[value - 1] = -nums[value - 1];
         }
-        return out;
     }
-};
+    return result;
+}
 
-// cycle-sort, T: O(n), S: O(1)
+void test(const string& label, const vector<int>& nums, const vector<int>& want) {
+    cout << label << (findDuplicates(nums) == want ? " PASS\n" : " FAIL\n");
+}
 
-#include <utility> // std::swap
-
-class Solution {
-public:
-    std::vector<int> findDuplicates(std::vector<int>& nums) {
-        const int n = static_cast<int>(nums.size());
-
-        for (int i = 0; i < n; i++) {
-            while (nums[nums[i] - 1] != nums[i]) {
-                std::swap(nums[i], nums[nums[i] - 1]);
-            }
-        }
-
-        std::vector<int> out;
-        for (int i = 0; i < n; i++) {
-            if (nums[i] != i + 1) {
-                out.push_back(nums[i]);
-            }
-        }
-        return out;
-    }
-};
+int main() {
+    test("two-dups", {4, 3, 2, 1, 2, 3}, {2, 3});
+    test("no-dups", {2, 1, 3}, {});
+    test("single", {1}, {});
+    return 0;
+}

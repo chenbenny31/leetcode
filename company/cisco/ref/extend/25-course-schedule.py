@@ -1,5 +1,5 @@
 # 25 · Course Schedule (extends must/10 and must/11, Medium) — LC 207, Kahn
-# copy of `select/py/08-graphs/02-course-schedule.py`
+# copy of `select/py/must/08-graphs/02-course-schedule.py`
 # LC 207 Course Schedule (Medium) — Kahn's topological sort
 # n courses 0..n-1; prereq [a, b] means take b before a. Can every course be finished?
 #

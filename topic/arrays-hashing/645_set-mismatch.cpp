@@ -1,29 +1,49 @@
-// sign-marking, T: O(n), S: O(1)
+// LC 645 Set Mismatch (Easy) — mark seen values by sign
+// nums should hold 1..n, but one value was overwritten by a copy of another
+// return {the value that appears twice, the value that is missing}
+//
+// clarify:
+// exactly one dup and one missing -> yes
+// sorted input? -> no
+// may modify input? -> yes; the function works on its own copy here
 
+#include <iostream>
 #include <vector>
-#include <cstdlib> // std::abs
+#include <string>
+#include <cstdlib>
 
-class Solution {
-public:
-    std::vector<int> findErrorNums(std::vector<int>& nums) {
-        const int n = static_cast<int>(nums.size());
-        int dup = -1;
+using std::cout;
+using std::string;
+using std::vector;
+using std::abs;
 
-        for (int i = 0; i < n; i++) {
-            int idx = std::abs(nums[i]) - 1;
-            if (nums[idx] < 0) {
-                dup = std::abs(nums[i]);
-            } else {
-                nums[idx] *= -1;
-            }
+// core idea: value v negates idx v - 1; second visit = dup, idx left positive = missing
+// T: O(n), S: O(1)
+vector<int> findErrorNums(vector<int> nums) {
+    int n = nums.size();
+    int twice = 0;
+    for (int i = 0; i < n; i++) {
+        int value = abs(nums[i]);
+        if (nums[value - 1] < 0) {
+            twice = value;
+        } else {
+            nums[value - 1] = -nums[value - 1];
         }
-
-        int miss = -1;
-        for (int i = 0; i < n; i++) {
-            if (nums[i] > 0) {
-                miss = i + 1;
-            }
-        }
-        return {dup, miss};
     }
-};
+    int missing = 0;
+    for (int i = 0; i < n; i++) {
+        if (nums[i] > 0) { missing = i + 1; }
+    }
+    return {twice, missing};
+}
+
+void test(const string& label, const vector<int>& nums, const vector<int>& want) {
+    cout << label << (findErrorNums(nums) == want ? " PASS\n" : " FAIL\n");
+}
+
+int main() {
+    test("middle", {1, 2, 2, 4}, {2, 3});
+    test("missing-first", {3, 2, 3}, {3, 1});
+    test("missing-last", {1, 1}, {1, 2});
+    return 0;
+}

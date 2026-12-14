@@ -23,11 +23,12 @@ reported variants that need different code); `must/00` is his own round 1.
   Mon 12-14 11:30-12:00** (Manas Taneja, Head of Infrastructure;
   `~/Code/interview/jd/ironsite.md`); **Cisco round 2 Tue 12-15 12:00-1:00** (Avani,
   HackerRank over Webex; the Fri 12-11 slot was cancelled; `~/Code/interview/jd/cisco.md`).
-  **Cloudflare Fri 12-11 11:00-11:20** (AJ Kinnas, 20 minutes, Google Meet, camera on;
-  most likely the recruiter with next steps). Cloudflare: coding screen done 2026-12-08
-  (ring buffer, went well); the round after that is
-  a Go / Rust pair-programming panel, date not set; prep in
-  `company/cloudflare/ref/onsite-go/`. Waiting: Moveworks round 1 (2026-11-30),
+  **Cloudflare Fri 12-18 06:00–06:30 Orange Cloud** (behavioral).
+  **Mon 12-21** Systems Design 10:00–11:15, Programming 11:30–12:45,
+  Product Manager 13:00–13:45. All PT on Google Meet. The Dec 8 ring-buffer
+  screen is complete. Prepare for a Go implementation pairing session in
+  [onsite-go](company/cloudflare/ref/onsite-go/) and use the
+  [round guide](company/cloudflare/README.md). Waiting: Moveworks round 1 (2026-11-30),
   Gradient Robotics intro call (2026-12-07), Mechanize. Passed: Ironsite technical
   screen (2026-12-03), Cisco round 1 (2026-12-04). Google next round not scheduled;
   Amazon, PlusAI and Scientech are done.
@@ -106,7 +107,7 @@ reported variants that need different code); `must/00` is his own round 1.
   - **Fri 12-04 · Cisco 4:00 PM.** Morning, 3 h: ✍ `must/06` LC 287 · ✍ `07` LRU · ✍
     `08` LC 88 with scattered slots, once on paper · ✍ `09` LC 2034 · ✍ `10` islands · ✍
     `11` level order · ✍ `12` no-signal gaps · 📖 `13`, `14` · ✍
-    `select/py/08-graphs/10-graph-reachability.py` (10 min) · 📖 `extend/22` merge
+    `select/py/must/08-graphs/10-graph-reachability.py` (10 min) · 📖 `extend/22` merge
     two linked lists. 2:30 PM: ✍ `must/01` again as a
     warm-up, then stop. (Cisco `ref/` was regrouped on 12-01: live-round reports in
     `must/`, `extend/` instead of `recommended/`, the OA pool in `oa/`.)
@@ -130,8 +131,7 @@ reported variants that need different code); `must/00` is his own round 1.
     items of `~/Code/interview/bagu/CF_SCREEN.md` (in case of concept questions), then stop.
   - **Wed 12-09 – Tue 12-15 · Cisco round 2, Cloudflare Go panel, Edgehog, Ironsite.**
     Files are in `~/Code/interview/bagu/`; `NET n` = `WALK_NET.md` item n, `SYS n` =
-    `WALK_SYS.md`. If Cloudflare schedules its panel inside this week, move the two Go
-    days right before it. `NETWORK_SYSTEMS_PLAN.md` waits until after 12-15.
+    `WALK_SYS.md`. `NETWORK_SYSTEMS_PLAN.md` waits until after 12-15.
     Wed 12-09 (5 h, Cisco networking): NET 1-4 and 18 (encapsulation, ARP and switching,
     hop by hop, NAT, DHCP) · NET 7-10 (TCP) · NET 23, 24 (troubleshooting, Linux as a
     router) · ✍ `cisco/ref/must/02` linked list in C, ✍ `04` register bits.
@@ -141,7 +141,7 @@ reported variants that need different code); `must/00` is his own round 1.
     Fri 12-11 (Go day 1): 10:30 read `~/Code/interview/jd/cloudflare.md` "下一步" out loud;
     11:00 Cloudflare call with AJ. Afternoon: `~/Code/interview/coding/go_idioms.md` once
     · ✍ `cloudflare/ref/onsite-go/01` ring buffer and `04` LRU from a blank file in your
-    own IDE, `go run` each. If AJ gives a panel date, move the Go days to fit it.
+    own IDE, `go run` each.
     Sat 12-12 (Go day 2): ✍ `onsite-go/02` rule rate limiter, `03` hit counter, `05` KV
     store · `CF_SCREEN.md` E (Rust / Go basics) · TCP / TLS round trips / HTTP/1.1 out
     loud (what Manuel named: NET 7-10, 13, 19; TCP + TLS 1.2 = 3 RTT,
@@ -152,7 +152,17 @@ reported variants that need different code); `must/00` is his own round 1.
     Mon 12-14: 9:30 Edgehog, 11:30 Ironsite. Afternoon: `CISCO_BASICS.md` ★ out loud,
     NET 23 once more, one C drill.
     Tue 12-15: 10:00 one warm-up problem, then stop. 12:00 Cisco.
-  - **After 12-04.** `select/README.md` Tier 1 in Python (`select/py/`), five files a day,
+  - **Wed 12-16 – Mon 12-21 · Cloudflare (PT).** Use Go for implementation.
+    - Dec 16–17 · Rehearse Orange Cloud stories and pair on `onsite-go/05`.
+      Start with the interfaces, then test failed login, isolation and tampering.
+    - Fri Dec 18 · Orange Cloud 06:00–06:30. Later, draw the edge log pipeline.
+    - Sat Dec 19 · Run a 75-minute Go mock with `onsite-go/02`. Add a second
+      matching rule and check exact expiry and rejection without partial writes.
+    - Sun Dec 20 · Rehearse an outage and key rotation, then a PM trade-off.
+      Review ring buffer concurrency, hit counter and LRU if time permits.
+    - Mon Dec 21 · Systems Design 10:00–11:15, Go pairing 11:30–12:45,
+      Product Manager 13:00–13:45. Leave both 15-minute breaks free.
+  - **After 12-04.** `select/README.md` Tier 1 in Python (`select/py/must/`), five files a day,
     15 minutes each.
 - Ironsite (2026-11-29, field infrastructure engineer, a DSA problem with game elements,
   C++): bank and doing order in `company/ironsite/README.md`.
@@ -461,11 +471,13 @@ Open these after the ★★ rows: `04-binary-search/06-median-two-sorted-arrays`
 
 ## Part B — company sets
 
+- [ByteDance / TikTok](company/bytedance/README.md) — type 01–04 with follow-ups,
+  then 05–06 for fuel-state search, 3D DP and interview-slot matching.
 - Google: `company/google/README.md` (study list `ref/` 00–133 in must / recommended /
   optional, Optional reports table).
-- Cloudflare: `company/cloudflare/README.md` (ref 01–12).
+- [Cloudflare](company/cloudflare/README.md) — Go pairing in `ref/onsite-go/` 01–05.
 
 ## Part C — reference only
 
 `select/cpp/optional/<topic>/` (harder or niche versions of each pattern) and `topic/` (the older
-300-problem bank with the user's early drills). Open them only for a specific reported problem.
+300-problem bank, reference solutions only). Open them only for a specific reported problem.

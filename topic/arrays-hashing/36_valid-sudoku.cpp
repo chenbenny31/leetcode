@@ -1,34 +1,60 @@
-// fixed uint8_t constraint tables, T: O(1), S: O(1)
+// LC 36 Valid Sudoku (Medium) — seen flags per row, column and box
+// is a partly filled 9x9 board valid? no digit repeats in a row, column or 3x3 box
+//
+// clarify:
+// empty cell -> '.'
+// must it be solvable? -> no, only check the filled cells
+// other chars -> assume only '1'..'9' and '.'
 
+#include <iostream>
 #include <vector>
-#include <cstdint> // uint8_t
+#include <string>
 
-class Solution {
-public:
-    bool isValidSudoku(std::vector<std::vector<char>>& board) {
-        constexpr int SZ = 9;
-        constexpr int BOX = 3;
-        constexpr char EMPTY = '.';
-        constexpr char BASE = '1';
+using std::cout;
+using std::string;
+using std::vector;
 
-        std::uint8_t row[SZ][SZ] = {}; // row[i][j] = 1 means row_i has num j
-        std::uint8_t col[SZ][SZ] = {};
-        std::uint8_t box[SZ][SZ] = {};
-
-        for (int r = 0; r < SZ; r++) {
-            for (int c = 0; c < SZ; c++) {
-                char ch = board[r][c];
-                if (ch == EMPTY) { continue; }
-
-                int d = ch - BASE;
-                int b = (r / BOX) * BOX + (c / BOX);
-
-                if (row[r][d] || col[c][d] || box[b][d]) { return false; }
-                row[r][d] = 1;
-                col[c][d] = 1;
-                box[b][d] = 1;
+// core idea: one pass; each digit marks its row, column and box, a second mark = invalid
+// T: O(81), S: O(81)
+bool isValidSudoku(const vector<vector<char>>& board) {
+    // rows[r][digit] = digit already in row r (digit 0..8); same for cols and boxes
+    vector<vector<bool>> rows(9, vector<bool>(9, false));
+    vector<vector<bool>> cols(9, vector<bool>(9, false));
+    vector<vector<bool>> boxes(9, vector<bool>(9, false));
+    for (int r = 0; r < 9; r++) {
+        for (int c = 0; c < 9; c++) {
+            if (board[r][c] == '.') { continue; }
+            // '1'..'9' -> 0..8
+            int digit = board[r][c] - '1';
+            // box idx 0..8, row-major
+            int box = (r / 3) * 3 + c / 3;
+            if (rows[r][digit] || cols[c][digit] || boxes[box][digit]) {
+                return false;
             }
+            rows[r][digit] = true;
+            cols[c][digit] = true;
+            boxes[box][digit] = true;
         }
-        return true;
     }
-};
+    return true;
+}
+
+// cells = {r, c, digit} placed on an otherwise empty board
+void test(const string& label, const vector<vector<int>>& cells, bool want) {
+    vector<vector<char>> board(9, vector<char>(9, '.'));
+    for (const auto& cell : cells) {
+        board[cell[0]][cell[1]] = '0' + cell[2];
+    }
+    cout << label << (isValidSudoku(board) == want ? " PASS\n" : " FAIL\n");
+}
+
+int main() {
+    test("ok", {{0, 0, 5}, {4, 4, 5}}, true);
+    test("row", {{0, 0, 5}, {0, 8, 5}}, false);
+    test("col", {{0, 0, 5}, {8, 0, 5}}, false);
+    test("box", {{0, 0, 5}, {1, 1, 5}}, false);
+    return 0;
+}
+
+// follow-up:
+// 1. less memory -> one int bitmask per row / column / box, bit d = digit seen

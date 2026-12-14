@@ -1,47 +1,62 @@
-// length-prefix + string_view, T: O(n), S: O(n)
+// LC 271 Encode and Decode Strings (Medium) — length prefix
+// encode a list of strs into one str and decode it back exactly
+//
+// clarify:
+// any chars, '#' and digits included -> the len prefix keeps framing unambiguous
+// empty list -> "" and back to an empty list
+// empty str -> "0#", different from an empty list
+// decode input -> assumed produced by encode, not validated
 
+#include <iostream>
 #include <vector>
-#include <string> // std::to_string
-#include <string_view>
-#include <charconv> // std::from_chars
+#include <string>
 
-class Codec {
-private:
-    static constexpr char DELIM = '#';
-    static constexpr int MAX_DIGITS = 3; // strs[i].length <= 300
+using std::cout;
+using std::string;
+using std::vector;
+using std::to_string;
 
-public:
-    std::string encode(std::vector<std::string>& strs) {
-        int total = 0;
-        for (const std::string& s : strs) { total += s.size() + MAX_DIGITS + 1; } // digits + delim
-        std::string out;
-        out.reserve(total);
+// core idea: write len + '#' before each str
+// T: O(total chars), S: O(total chars)
+string encode(const vector<string>& strs) {
+    string result;
+    for (const string& s : strs) { result += to_string(s.size()) + "#" + s; }
 
-        for (const std::string& s : strs) {
-            out += std::to_string(s.size());
-            out += DELIM;
-            out += s;
+    return result;
+}
+
+// core idea: read digits up to '#', then copy len chars without looking at them
+// T: O(total chars), S: O(total chars)
+vector<string> decode(const string& s) {
+    vector<string> result;
+    int n = s.size();
+    int i = 0;
+
+    while (i < n) {
+        int len = 0;
+        while (s[i] != '#') {
+            len = len * 10 + (s[i] - '0');
+            i++;
         }
-        return out;
+
+        i++;   // skip '#'
+        result.push_back(s.substr(i, len));
+        i += len;
     }
 
-    std::vector<std::string> decode(std::string s) {
-        std::vector<std::string> out;
-        std::string_view buf(s);
-        int i = 0;
+    return result;
+}
 
-        while (i < buf.size()) {
-            int j = i;
+void test(const string& label, const vector<string>& strs, const string& want) {
+    cout << label << (encode(strs) == want ? " PASS\n" : " FAIL\n");
+}
 
-            while (buf[j] != DELIM) { j++; }
+void testRoundTrip(const string& label, const vector<string>& strs) {
+    cout << label << (decode(encode(strs)) == strs ? " PASS\n" : " FAIL\n");
+}
 
-            int len = 0;
-            std::from_chars(buf.data() + i, buf.data() + j, len);
-
-            int start = j + 1;
-            out.emplace_back(buf.substr(start, len));
-            i = start + len;
-        }
-        return out;
-    }
-};
+int main() {
+    test("lc ex1", {"lint", "code"}, "4#lint4#code");
+    testRoundTrip("tricky chars", {"", "#", "12#ab"});
+    testRoundTrip("empty list", {});
+}

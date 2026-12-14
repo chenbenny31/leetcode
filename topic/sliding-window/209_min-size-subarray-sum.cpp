@@ -1,57 +1,54 @@
-// sliding-window, T: O(n), S: O(1)
+// LC 209 Minimum Size Subarray Sum (Medium) — variable window, shrink while valid
+// nums all positive; return min len of contiguous subarray with sum >= target, 0 if none
+//
+// clarify:
+// all positive? -> yes; zero / negative breaks the window
+// overflow -> assume sum fits in int
+// no valid subarray -> 0
+// return -> len, not the subarray
 
+#include <iostream>
 #include <vector>
-#include <algorithm> // std::min
-#include <climits> // INT_MAX
+#include <string>
+#include <algorithm>
 
-class Solution {
-public:
-    int minSubArrayLen(int target, std::vector<int>& nums) {
-        int left = 0;
-        int sum = 0;
-        int len = INT_MAX;
+using std::cout;
+using std::string;
+using std::vector;
+using std::min;
 
-        for (int right = 0; right < static_cast<int>(nums.size()); right++) {
-            sum += nums[right];
-            while (sum >= target) { // all vals positive, shrinking only lowers the sum
-                len = std::min(len, right - left + 1);
-                sum -= nums[left];
-                left++;
-            }
+// core idea: right++ raises the sum, left++ lowers it; shrink while still >= target
+// T: O(n), S: O(1)
+int minSubArrayLen(int target, const vector<int>& nums) {
+    int n = nums.size();
+    // n + 1 = no valid window yet
+    int best = n + 1;
+    // sum of nums[left..right]
+    int sum = 0;
+    int left = 0;
+    for (int right = 0; right < n; right++) {
+        sum += nums[right];
+        while (sum >= target) {
+            best = min(best, right - left + 1);
+            sum -= nums[left];
+            left++;
         }
-        return len == INT_MAX ? 0 : len;
     }
-};
+    return best == n + 1 ? 0 : best;
+}
 
-// prefix-sum + binary-search when all values positive, T: O(nlogn), S: O(n)
-// follow-up: the required O(nlogn) solution
+void test(const string& label, int target, const vector<int>& nums, int want) {
+    cout << label << (minSubArrayLen(target, nums) == want ? " PASS\n" : " FAIL\n");
+}
 
-class Solution {
-public:
-    int minSubArrayLen(int target, std::vector<int>& nums) {
-        const int n = static_cast<int>(nums.size());
+int main() {
+    test("pair", 5, {1, 4, 1}, 2);
+    test("one-element", 4, {1, 1, 4}, 1);
+    test("whole-array", 6, {1, 2, 3}, 3);
+    test("impossible", 10, {1, 2, 3}, 0);
+    return 0;
+}
 
-        std::vector<long long> prefix(n + 1, 0); // all vals postive: prefix is strictly incre -> enable binary-search
-        for (int i = 0; i < n; i++) {
-            prefix[i + 1] = prefix[i] + nums[i];
-        }
-
-        int len = INT_MAX;
-        for (int i = 0; i < n; i++) {
-            long long need = static_cast<long long>(target) + prefix[i]; // search need in [i+1,n)
-            int lo = i + 1;
-            int hi = n;
-            while (lo < hi) { // lower_bound: first prefix >= need
-                int mid = lo + (hi - lo) / 2;
-                if (prefix[mid] < need) {
-                    lo = mid + 1;
-                } else {
-                    hi = mid;
-                }
-            }
-
-            if (lo <= n && prefix[lo] >= need) { len = std::min(len, lo - i); }
-        }
-        return len == INT_MAX ? 0 : len;
-    }
-};
+// follow-up:
+// 1. O(n log n) version -> prefix sums increase; binary search the first end per start
+// 2. negatives allowed -> window fails; monotonic deque of prefix idx, O(n)

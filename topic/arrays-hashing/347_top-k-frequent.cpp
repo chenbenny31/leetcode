@@ -1,148 +1,65 @@
-// min-heap of size k. T: O(nlogk), S: O(n) + O(k)
+// LC 347 Top K Frequent Elements (Medium) — count map + size-k min-heap
+// return the k most frequent values of nums, any order
+//
+// clarify:
+// k range -> k <= num of distinct values
+// ties at k-th place -> assume answer unique
+// output order -> any
+// negative values -> ok, map keys
 
+#include <iostream>
 #include <vector>
+#include <string>
 #include <unordered_map>
-#include <queue> // std::priority_queue
-#include <utility> // std::pair
-#include <functional> // std::greater
+#include <queue>
+#include <functional>
+#include <algorithm>
 
-class Solution {
-public:
-    std::vector<int> topKFrequent(std::vector<int>& nums, int k) {
-        std::unordered_map<int, int> freq;
-        freq.reserve(n);
-        freq.max_load_factor(0.25f);
-        for (int num : nums) { freq[num]++; }
+using std::cout;
+using std::string;
+using std::vector;
+using std::pair;
+using std::unordered_map;
+using std::priority_queue;
+using std::greater;
+using std::sort;
 
-        std::vector<std::pair<int, int>> buf;
-        buf.reserve(k + 1);
-        std::priority_queue<std::pair<int, int>,
-                            std::vector<std::pair<int, int>>,
-                            std::greater<std::pair<int, int>>> min_heap(std::greater<std::pair<int, int>>{}, std::move(buf));
-
-        for (auto& [val, cnt] : freq) {
-            min_heap.push({cnt, val});
-            if (static_cast<int>(min_heap.size()) > k) { min_heap.pop(); }
-        }
-
-        std::vector<int> out(k);
-        for (int i = k - 1; i >= 0; i--) {
-            out[i] = min_heap.top().second;
-            min_heap.pop();
-        }
-        return out;
+// core idea: keep k best (cnt, value) in a min-heap; top = weakest kept, leaves at k + 1
+// T: O(n log k), S: O(n)
+vector<int> topKFrequent(const vector<int>& nums, int k) {
+    // value -> cnt
+    unordered_map<int, int> count;
+    for (int num : nums) { count[num]++; }
+    // (cnt, value), smallest cnt on top, at most k pairs
+    priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> heap;
+    for (const auto& [value, freq] : count) {
+        heap.push({freq, value});
+        if ((int)heap.size() > k) { heap.pop(); }
     }
-};
-
-// bucket-sort, T: O(n), S: O(n)
-
-class Solution {
-public:
-    std::vector<int> topKFrequent(std::vector<int>& nums, int k) {
-        const int n = static_cast<int>(nums.size());
-
-        std::unordered_map<int, int> freq;
-        freq.reserve(n);
-        freq.max_load_factor(0.25f);
-        for (int num : nums) { freq[num]++; }
-
-        std::vector<std::vector<int>> buckets(n + 1); // element appears at most n
-        for (auto& [val, cnt] : freq) {
-            buckets[cnt].push_back(val);
-        }
-
-        std::vector<int> out;
-        out.reserve(k);
-        for (int i = n; i >= 1 && static_cast<int>(out.size()) < k; i--) {
-            for (int val : buckets[i]) {
-                out.push_back(val);
-                if (static_cast<int>(out.size()) == k) { break; }
-            }
-        }
-        return out;
+    vector<int> result;
+    while (!heap.empty()) {
+        result.push_back(heap.top().second);
+        heap.pop();
     }
-};
+    return result;
+}
 
-// quick-sort, 3-way partition + std::mt19937 shuffle, T: O(n), S: O(n)
+void test(const string& label, const vector<int>& nums, int k, vector<int> want) {
+    vector<int> got = topKFrequent(nums, k);
+    sort(got.begin(), got.end());
+    sort(want.begin(), want.end());
+    cout << label << (got == want ? " PASS\n" : " FAIL\n");
+}
 
-#include <vector>
-#include <unordered_map>
-#include <random> // std::mt19937, std::random_device
-#include <algorithm> // std::shuffle
-#include <utility> // std::pair, std::swap
+int main() {
+    test("two-winners", {5, 5, 5, 7, 7, 9}, 2, {5, 7});
+    test("k-equals-distinct", {4, 6, 4}, 2, {4, 6});
+    test("negative-values", {-3, -3, 8}, 1, {-3});
+    test("single", {2}, 1, {2});
+    return 0;
+}
 
-class Solution {
-private:
-    std::pair<int, int> partition3(std::vector<std::pair<int, int>>& entries, int lo, int hi) {
-        int pivot = entries[lo].first;
-        int lt = lo;
-        int gt = hi;
-        int i = lo;
-        while (i <= gt) {
-            if (entries[i].first < pivot) { std::swap(entries[i++], entries[lt++]); }
-            else if (entries[i].first > pivot) { std::swap(entries[i], entries[gt--]); }
-            else { i++; }
-        }
-        return {lt, gt};
-    }
-
-public:
-    std::vector<int> topKFrequent(std::vector<int>& nums, int k) {
-        std::unordered_map<int, int> freq;
-        freq.reserve(nums.size());
-        freq.max_load_factor(0.25f);
-        for (int val : nums) { freq[val]++; }
-
-        std::vector<std::pair<int, int>> entries;
-        entries.reserve(freq.size());
-        for (auto& [val, cnt] : freq) { entries.push_back({cnt, val}); }
-
-        std::mt19937 rng(std::random_device{}());
-        std::shuffle(entries.begin(), entries.end(), rng);
-
-        int n = static_cast<int>(entries.size());
-        int target = n - k;
-        int lo = 0;
-        int hi = n - 1;
-
-        while (lo < hi) {
-            auto [lt, gt] = partition3(entries, lo, hi);
-            if (target > gt) { lo = gt + 1; }
-            else if (target < lt) { hi = lt - 1; }
-            else { break; }
-        }
-
-        std::vector<int> out;
-        out.reserve(k);
-        for (int i = target; i < n; i++) { out.push_back(entries[i].second); }
-        return out;
-    }
-};
-
-// quick-sort + STL, T: O(n), S: O(1)
-
-#include <algorithm> // std::nth_element
-
-class Solution {
-public:
-    std::vector<int> topKFrequent(std::vector<int>& nums, int k) {
-        std::unordered_map<int, int> freq;
-        freq.reserve(nums.size());
-        freq.max_load_factor(0.25f);
-        for (int num : nums) { freq[num]++; }
-
-        std::vector<std::pair<int, int>> entries; // (cnt, val) pairs
-        entries.reserve(freq.size());
-        for (const auto& [val, cnt] : freq) { entries.push_back({cnt, val}); }
-
-        int cut = entries.size() - k;
-        std::nth_element(entries.begin(), entries.begin() + cut, entries.end());
-
-        std::vector<int> out;
-        out.reserve(k);
-        for (int i = cut; i < static_cast<int>(entries.size()); i++) {
-            out.push_back(entries[i].second);
-        }
-        return out;
-    }
-};
+// follow-up:
+// 1. O(n) worst case -> buckets[cnt] holds values; read from n down until k taken
+// 2. stream of adds, query any time -> set of (-cnt, value); erase old key first
+// 3. file too big for memory -> hash-partition into shards, top k each, merge

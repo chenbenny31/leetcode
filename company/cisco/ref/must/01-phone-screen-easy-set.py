@@ -61,7 +61,7 @@ def middle_node(head):
 
 
 # ==================== (5) ====================
-# Reverse a mutable list of characters in place. T: O(n), S: O(1)
+# Reverse in place and return the same list. T: O(n), S: O(1)
 def reverse_string(chars):
     left = 0
     right = len(chars) - 1
@@ -69,6 +69,7 @@ def reverse_string(chars):
         chars[left], chars[right] = chars[right], chars[left]
         left += 1
         right -= 1
+    return chars
 
 
 # ==================== (6) ====================
@@ -110,7 +111,7 @@ def main():
     test("middle-empty", middle_node(None), None)
 
     chars = list("cisco")
-    reverse_string(chars)
+    test("same-list", reverse_string(chars) is chars, True)
     test("reverse-string", chars, list("ocsic"))
     test("nested-brackets", is_valid("([]{})"), True)
     test("wrong-closer", is_valid("(]"), False)

@@ -1,5 +1,5 @@
 # 03 · Longest Substring Without Repeats, Return It (Cisco embedded live, Medium)
-# Adapted from select/py/03-sliding-window/01-longest-substring-no-repeat.py.
+# Adapted from select/py/must/03-sliding-window/01-longest-substring-no-repeat.py.
 # Return the longest substring with distinct chars, using the earliest on ties.
 #
 # clarify:

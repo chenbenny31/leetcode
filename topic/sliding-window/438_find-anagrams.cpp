@@ -1,38 +1,55 @@
-// sliding-window + char-index-array, T: O(m+n), S: O(R)
+// LC 438 Find All Anagrams in a String (Medium) — fixed-size window of letter counts
+// return every start idx in s where a substring is an anagram of p
+//
+// clarify:
+// charset -> lowercase only, 26 slots
+// p longer than s -> empty result
+// overlapping matches -> each is reported
+// output order -> increasing idx
 
+#include <iostream>
 #include <vector>
 #include <string>
 
-class Solution {
-public:
-    std::vector<int> findAnagrams(std::string s, std::string p) {
-        std::vector<int> out;
-        if (s.size() < p.size()) { return out; }
+using std::cout;
+using std::string;
+using std::vector;
 
-        constexpr int R = 26;
-        constexpr char BASE = 'a';
-        std::vector<int> freq(R, 0); // cnts of char in win
-        for (char c : p) { freq[c - BASE]++; }
-
-        int len = static_cast<int>(p.size());
-        int n = static_cast<int>(s.size());
-
-        int have = 0;
-        int left = 0;
-        for (int right = 0; right < n; right++) {
-            int r = s[right] - BASE;
-            if (freq[r] > 0) { have++; }
-            freq[r]--;
-
-            if (right - left + 1 > len) {
-                int l = s[left] - BASE;
-                left++;
-                freq[l]++;
-                if (freq[l] > 0) { have--; }
-            }
-
-            if (have == len) { out.push_back(left); }
-        }
-        return out;
+// core idea: slide a window of size |p| over s; anagram iff letter cnts equal p's
+// T: O(26 * n), S: O(1) — besides the output
+vector<int> findAnagrams(const string& s, const string& p) {
+    int n = s.size();
+    int m = p.size();
+    // need[c] = cnt of letter 'a' + c in p
+    vector<int> need(26, 0);
+    for (char c : p) {
+        need[c - 'a']++;
     }
-};
+    // window[c] = cnt of letter 'a' + c in s[i-m+1..i]
+    vector<int> window(26, 0);
+    vector<int> result;
+    for (int i = 0; i < n; i++) {
+        window[s[i] - 'a']++;
+        // s[i - m] just left the size-m window
+        if (i >= m) {
+            window[s[i - m] - 'a']--;
+        }
+        if (window == need) {
+            result.push_back(i - m + 1);
+        }
+    }
+    return result;
+}
+
+void test(const string& label, const string& s, const string& p,
+          const vector<int>& want) {
+    cout << label << (findAnagrams(s, p) == want ? " PASS\n" : " FAIL\n");
+}
+
+int main() {
+    test("two-matches", "cbaebabacd", "abc", {0, 6});
+    test("overlapping", "abab", "ab", {0, 1, 2});
+    test("count-differs", "abba", "aab", {});
+    test("p-longer", "ab", "abc", {});
+    return 0;
+}

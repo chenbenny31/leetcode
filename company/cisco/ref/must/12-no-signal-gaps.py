@@ -53,4 +53,4 @@ main()
 # 2. total time with no signal -> add up end - start over the gaps
 # 3. need at least k switches on -> sweep: +1 at start, -1 at end; gaps where count < k
 # 4. intervals arrive one by one -> sorted list of merged ranges, bisect + merge neighbors
-# 5. only merge (LC 56) -> select/py/11-intervals-greedy/01-merge-intervals
+# 5. only merge (LC 56) -> select/py/must/11-intervals-greedy/01-merge-intervals

@@ -1,36 +1,56 @@
-// sliding-window + char-index-array, T: O(m + n), S: O(R)
+// LC 567 Permutation in String (Medium) — fixed-size window of letter counts
+// return true if some permutation of s1 is a substring of s2
+//
+// clarify:
+// charset -> lowercase only, 26 slots
+// s1 longer than s2 -> false
+// empty s1 -> assume non-empty
+// repeated letters -> cnts must match, not just the set
 
-#include <string>
+#include <iostream>
 #include <vector>
+#include <string>
 
-class Solution {
-public:
-    bool checkInclusion(std::string s1, std::string s2) {
-        if (s1.size() > s2.size()) { return false; }
-        constexpr int R = 26;
-        constexpr char BASE = 'a';
+using std::cout;
+using std::string;
+using std::vector;
 
-        std::vector<int> freq(R, 0); // char: remain cnt need towards s1
-        for (char c : s1) { freq[c - BASE]++; }
-
-        int m = static_cast<int>(s1.size());
-        int n = static_cast<int>(s2.size());
-
-        int have = 0;
-        int left = 0;
-        for (int right = 0; right < n; right++) {
-            int r = s2[right] - BASE;
-            if (freq[r] > 0) { have++; }
-            freq[r]--;
-
-            if (right - left + 1 > m) {
-                int l = s2[left] - BASE;
-                left++;
-                freq[l]++;
-                if (freq[l] > 0) { have--; }
-            }
-            if (have == m) { return true; }
-        }
-        return false;
+// core idea: slide window of size |s1| over s2; permutation iff letter cnts = s1's
+// T: O(26 * n), S: O(1)
+bool checkInclusion(const string& s1, const string& s2) {
+    int m = s1.size();
+    int n = s2.size();
+    // need[c] = cnt of letter 'a' + c in s1
+    vector<int> need(26, 0);
+    for (char c : s1) {
+        need[c - 'a']++;
     }
-};
+    // window[c] = cnt of letter 'a' + c in s2[i-m+1..i]
+    vector<int> window(26, 0);
+    for (int i = 0; i < n; i++) {
+        window[s2[i] - 'a']++;
+        // s2[i - m] just left the size-m window
+        if (i >= m) {
+            window[s2[i - m] - 'a']--;
+        }
+        if (window == need) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void test(const string& label, const string& s1, const string& s2, bool want) {
+    cout << label << (checkInclusion(s1, s2) == want ? " PASS\n" : " FAIL\n");
+}
+
+int main() {
+    test("middle", "ab", "xbay", true);
+    test("at-end", "abc", "xxcab", true);
+    test("count-differs", "aab", "abba", false);
+    test("too-long", "abc", "ab", false);
+    return 0;
+}
+
+// follow-up:
+// 1. strict O(n) -> matches = letters whose two cnts agree; update entering / leaving

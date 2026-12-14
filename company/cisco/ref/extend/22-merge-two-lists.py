@@ -1,5 +1,5 @@
 # 22 · Merge Two Sorted Lists (extends must/02 and must/08, Easy) — LC 21, dummy head
-# copy of `select/py/06-linked-list/02-merge-two-lists.py`
+# copy of `select/py/must/06-linked-list/02-merge-two-lists.py`
 # LC 21 Merge Two Sorted Lists (Easy) — dummy head + tail
 # merge two ascending lists into one ascending list by relinking their nodes
 #

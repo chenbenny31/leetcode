@@ -1,24 +1,49 @@
-// two-pointers, T: O(n), S: O(1)
+// LC 125 Valid Palindrome (Easy) — two pointers from both ends
+// after lowercasing and dropping non-alphanumeric chars, is s a palindrome?
+//
+// clarify:
+// digits -> count as chars
+// empty after filtering -> palindrome
+// charset -> ASCII only
+// extra space -> O(1) wanted, so no filtered copy
 
+#include <iostream>
 #include <string>
-#include <cctype> // std::isalnum, std::tolower
+#include <cctype>
 
-class Solution {
-public:
-    bool isPalindrome(std::string s) {
-        int left = 0;
-        int right = static_cast<int>(s.length()) - 1;
-        
-        while (left < right) {
-            unsigned char l = static_cast<unsigned char>(s[left]);
-            unsigned char r = static_cast<unsigned char>(s[right]);
+using std::cout;
+using std::string;
+using std::isalnum;
+using std::tolower;
 
-            if (!std::isalnum(l)) { left++; continue; }
-            if (!std::isalnum(r)) { right--; continue; }
-
-            if (std::tolower(l) != std::tolower(r)) { return false; }
-            left++; right--;
+// core idea: move both pointers inward, skip non-alnum, compare the lowercased pair
+// T: O(n), S: O(1)
+bool isPalindrome(const string& s) {
+    int left = 0;
+    int right = (int)s.size() - 1;
+    while (left < right) {
+        if (!isalnum(s[left])) {
+            left++;
+        } else if (!isalnum(s[right])) {
+            right--;
+        } else if (tolower(s[left]) != tolower(s[right])) {
+            return false;
+        } else {
+            left++;
+            right--;
         }
-        return true;
     }
-};
+    return true;
+}
+
+void test(const string& label, const string& s, bool want) {
+    cout << label << (isPalindrome(s) == want ? " PASS\n" : " FAIL\n");
+}
+
+int main() {
+    test("case-and-symbols", "No, on!", true);
+    test("mismatch", "abca", false);
+    test("digit-vs-letter", "2R", false);
+    test("only-symbols", " ,.", true);
+    return 0;
+}

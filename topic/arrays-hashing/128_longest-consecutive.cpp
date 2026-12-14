@@ -1,93 +1,47 @@
-// sort + scan, T: O(nlogn), S: O(1)
+// LC 128 Longest Consecutive Sequence (Medium) — hash set, count from run heads
+// length of the longest run of consecutive integers in unsorted nums, in O(n)
+//
+// clarify:
+// empty input -> 0
+// dup values -> counted once
+// order in nums -> irrelevant, the run need not be contiguous
+// overflow -> assumed |x| <= 1e9, so x - 1 and x + len fit int
 
+#include <iostream>
 #include <vector>
-#include <algorithm> // std::max, std::sort
-
-class Solution {
-public:
-    int longestConsecutive(std::vector<int>& nums) {
-        if (nums.empty()) { return 0; }
-        std::sort(nums.begin(), nums.end());
-
-        int maxLen = 1;
-        int len = 1;
-        for (int i = 1; i < static_cast<int>(nums.size()); i++) {
-            if (nums[i] == nums[i - 1]) { continue; }
-            len = (nums[i] == nums[i - 1] + 1) ? len + 1 : 1;
-            maxLen = std::max(maxLen, len);
-        }
-        return maxLen;
-    }
-};
-
-// hash-set, T: O(n) amortized, S: O(n)
-
+#include <string>
 #include <unordered_set>
+#include <algorithm>
 
-class Solution {
-public:
-    int longestConsecutive(std::vector<int>& nums) {
-        std::unordered_set<int> visited;
-        visited.reserve(nums.size());
-        visited.max_load_factor(0.25f);
-        visited.insert(nums.begin(), nums.end());
+using std::cout;
+using std::string;
+using std::vector;
+using std::unordered_set;
+using std::max;
 
-        int maxLen = 0;
-        for (int v : visited) {
-            if (visited.count(v - 1)) { continue; } // not a start
+// core idea: hash set; count up only from x with no x - 1, the head of a run
+// T: O(n) average, S: O(n)
+int longestConsecutive(const vector<int>& nums) {
+    unordered_set<int> present(nums.begin(), nums.end());   // distinct values of nums
+    int best = 0;
 
-            int len = 1;
-            while (visited.count(v + len)) { len++; }
-            maxLen = std::max(maxLen, len);
-        }
-        return maxLen;
-    }
-};
-
-// union-find, T: O(na(n)) ~= O(n), S: O(n)
-// follow-up, only worth when streaming
-
-#include <unordered_map>
-#include <utility> // std::swap
-
-class Solution {
-private:
-    std::unordered_map<int, int> id; // val -> dense-id
-    std::vector<int> parent;
-    std::vector<int> sz;
-    int maxLen = 0;
-
-    int find(int x) {
-        while (parent[x] != x) {
-            parent[x] = parent[parent[x]];
-            x = parent[x];
-        }
-        return x;
+    for (int x : present) {
+        // non-heads skip, so each run is walked once in total
+        if (present.count(x - 1)) { continue; }
+        int len = 1;
+        while (present.count(x + len)) { len++; }
+        best = max(best, len);
     }
 
-    int unite(int a, int b) {
-        a = find(a);
-        b = find(b);
-        if (a == b) { return; }
-        if (sz[a] < sz[b]) { std::swap(a, b); }
-        parent[b] = a;
-        sz[a] += sz[b];
-        maxLen = std::(maxLen, sz[a]);
-    }
+    return best;
+}
 
-public:
-    int add(int v) {
-        auto [it, inserted] = id.try_emplace(v, static_cast<int>(parent.size()));
-        if (!inserted) { return maxLen; } // duplicate
+void test(const string& label, const vector<int>& nums, int want) {
+    cout << label << (longestConsecutive(nums) == want ? " PASS\n" : " FAIL\n");
+}
 
-        parent.push_back(static_cast<int>(parent.size()));
-        sz.push_back(1);
-        maxLen = std::max(maxLen, 1);
-
-        for (int d : {-1, 1}) { // both +- 1
-            auto j = id.find(v + d);
-            if (j != id.end()) { unite(it->second, j->second); }
-        }
-        return maxLen;
-    }
-};
+int main() {
+    test("lc ex1", {100, 4, 200, 1, 3, 2}, 4);
+    test("duplicates", {1, 2, 0, 1}, 3);
+    test("empty", {}, 0);
+}

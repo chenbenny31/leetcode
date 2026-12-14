@@ -1,23 +1,53 @@
-// sliding-window (direct-jump-left) + char-index-array, T: O(n), S: O(1)
+// LC 3 Longest Substring Without Repeating Characters (Medium) — window, jump left
+// return len of longest substring of s with no repeated char
+//
+// clarify:
+// charset -> ASCII, 128 slots
+// substring -> contiguous
+// space -> a normal char
+// empty string -> 0
+// return -> len, not the substring
 
+#include <iostream>
+#include <vector>
 #include <string>
-#include <cstring> // std::memset
-#include <algorithm> // std::max
+#include <algorithm>
 
-class Solution {
-public:
-    int lengthOfLongestSubstring(std::string s) {
-        constexpr int R = 256;
-        std::vector<int> lastSeen(R, -1); // -1 means unseen, lastSeen[i] = lastIdx of char i-'a'
+using std::cout;
+using std::string;
+using std::vector;
+using std::max;
 
-        int maxLen = 0;
-        int left = 0;
-        for (int right = 0; right < static_cast<int>(s.length()); right++) {
-            unsigned char c = static_cast<unsigned char>(s[right]);
-            if (lastSeen[c] >= left) { left = lastSeen[c] + 1; } // >=left include dup char at left/right
-            lastSeen[c] = right;
-            maxLen = std::max(maxLen, right - left + 1);
-        }
-        return maxLen;
+// core idea: s[left..right] has no repeat; on a repeat jump left past its last idx
+// T: O(n), S: O(1) — 128 slots
+int lengthOfLongestSubstring(const string& s) {
+    // last[c] = latest idx of char c, -1 = not seen
+    vector<int> last(128, -1);
+    int best = 0;
+    int left = 0;
+    int n = s.size();
+    for (int right = 0; right < n; right++) {
+        char c = s[right];
+        // max: a last idx left of the window must not move left backwards
+        left = max(left, last[c] + 1);
+        last[c] = right;
+        best = max(best, right - left + 1);
     }
-};
+    return best;
+}
+
+void test(const string& label, const string& s, int want) {
+    cout << label << (lengthOfLongestSubstring(s) == want ? " PASS\n" : " FAIL\n");
+}
+
+int main() {
+    test("repeat-at-start", "abcad", 4);
+    test("all-same", "aaa", 1);
+    test("stale-index", "abba", 2);
+    test("empty", "", 0);
+    return 0;
+}
+
+// follow-up:
+// 1. return the substring -> record bestStart = left whenever best improves
+// 2. large alphabet -> last becomes a hash map; bytes > 127 need (unsigned char)c

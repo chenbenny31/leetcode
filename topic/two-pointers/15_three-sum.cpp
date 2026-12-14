@@ -1,35 +1,66 @@
-// sort + two-pointers, T: O(n2), S: O(1)
+// LC 15 3Sum (Medium) — sort + fix one + two pointers
+// return all unique triplets of values (distinct idx) that sum to 0
+//
+// clarify:
+// dup triplets in output -> not allowed, skip equal values
+// output order -> any
+// fewer than 3 nums -> empty
+// may modify input? -> sort a copy here
 
+#include <iostream>
 #include <vector>
-#include <algorithm> // std::sort
+#include <string>
+#include <algorithm>
 
-class Solution {
-public:
-    std::vector<std::vector<int>> threeSum(std::vector<int>& nums) {
-        std::sort(nums.begin(), nums.end());
-        std::vector<std::vector<int>> triplets;
-        const int n = static_cast<int>(nums.size());
+using std::cout;
+using std::string;
+using std::vector;
+using std::sort;
 
-        for (int i = 0; i < n - 2; i++) {
-            if (i > 0 && nums[i] == nums[i -1]) { continue; }
-            if (nums[i] > 0) { break; }
-
-            int left = i + 1;
-            int right = n - 1;
-            while (left < right) {
-                int sum = nums[i] + nums[left] + nums[right];
-                if (sum < 0) {
+// core idea: sort, fix the smallest value, close two pointers on the rest
+// T: O(n^2), S: O(n) for the copy + output
+vector<vector<int>> threeSum(vector<int> nums) {
+    sort(nums.begin(), nums.end());
+    // triplets, each ascending
+    vector<vector<int>> result;
+    int n = nums.size();
+    for (int i = 0; i < n - 2; i++) {
+        // same first value -> same triplets
+        if (i > 0 && nums[i] == nums[i - 1]) { continue; }
+        int left = i + 1;
+        int right = n - 1;
+        while (left < right) {
+            int sum = nums[i] + nums[left] + nums[right];
+            if (sum < 0) {
+                left++;
+            } else if (sum > 0) {
+                right--;
+            } else {
+                result.push_back({nums[i], nums[left], nums[right]});
+                left++;
+                right--;
+                // skip equal left values so the same pair is not added again
+                while (left < right && nums[left] == nums[left - 1]) {
                     left++;
-                } else if (sum > 0) {
-                    right--;
-                } else {
-                    triplets.push_back({nums[i], nums[left], nums[right]});
-                    left++; right--;
-                    while (left < right && nums[left] == nums[left - 1]) { left++; }
-                    while (left < right && nums[right] == nums[right + 1]) { right--; }
                 }
             }
         }
-        return triplets;
     }
-};
+    return result;
+}
+
+void test(const string& label, const vector<int>& nums,
+          const vector<vector<int>>& want) {
+    cout << label << (threeSum(nums) == want ? " PASS\n" : " FAIL\n");
+}
+
+int main() {
+    test("dup-values", {2, -1, 0, -1, 1}, {{-1, -1, 2}, {-1, 0, 1}});
+    test("all-zeros", {0, 0, 0, 0}, {{0, 0, 0}});
+    test("dup-pair", {-2, 1, 1, 1, 1}, {{-2, 1, 1}});
+    test("none", {1, 2, -4}, {});
+    return 0;
+}
+
+// follow-up:
+// 1. cnt triplets with sum < target -> if sum < target: add right - left, left++

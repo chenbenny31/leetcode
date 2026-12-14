@@ -68,5 +68,5 @@ main()
 # 1. why sort the offsets -> BFS order can differ between copies; sorted offsets don't
 # 2. key without sorting -> DFS path str ("d", "r", ...) + a "back" mark per return
 # 3. rotations / reflections same (LC 711) -> 8 transforms, normalize, min = key
-# 4. count islands only -> select/py/08-graphs/01-number-of-islands
+# 4. count islands only -> select/py/must/08-graphs/01-number-of-islands
 # 5. no copy of the grid -> a separate visited set of (r, c)

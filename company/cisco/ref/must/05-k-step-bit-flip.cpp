@@ -4,16 +4,14 @@
 //
 // clarify:
 // statement reconstructed -> confirm labels count down from k
-// k up to 1e9 -> skip repeated states
+// k up to 1e9 -> count flips by parity
 // k == 0 or empty str -> return the original str
 
 #include <iostream>
 #include <string>
-#include <unordered_map>
 
 using std::cout;
 using std::string;
-using std::unordered_map;
 
 // Find the kept bit before changing any bits. T: O(n), S: O(n) for the returned str
 string flipStep(string bits, long long label) {
@@ -26,7 +24,7 @@ string flipStep(string bits, long long label) {
     return bits;
 }
 
-// Use only for the residual steps or for small k. T: O(k * n), S: O(n)
+// Use only for small k. T: O(k * n), S: O(n)
 string simulate(string bits, long long steps) {
     for (long long label = steps; label > 0; label--) {
         bits = flipStep(bits, label);
@@ -34,24 +32,23 @@ string simulate(string bits, long long steps) {
     return bits;
 }
 
-// core idea: equal bits and label parity lead to the same next state
-// T: O(n * S) expected, S: O(n * S), where S is the num of distinct states visited
+// core idea: an unkept bit and the target both flip, so matches stay in order.
+// The last bit flips once for each earlier position kept.
+// T: O(n), S: O(1) besides the returned str
 string kStepFlip(string bits, long long steps) {
     if (bits.empty()) { return bits; }
-    // Each parity keeps the label at which a bit pattern was first seen.
-    unordered_map<string, long long> seen[2];
-    while (steps > 0) {
-        auto& labels = seen[steps % 2];
-        auto prev = labels.find(bits);
-        if (prev != labels.end()) {
-            long long period = prev->second - steps;
-            // The period is even, so the smaller starting label has the same parity.
-            return simulate(bits, steps % period);
+    int n = bits.size();
+    char want = steps % 2 == 0 ? '0' : '1';
+    int kept = 0;
+    for (int i = 0; i < n - 1; i++) {
+        long long flips = steps;
+        if (bits[i] == want && kept < steps) {
+            kept++;
+            flips--;
         }
-        labels[bits] = steps;
-        bits = flipStep(bits, steps);
-        steps--;
+        if (flips % 2) { bits[i] = bits[i] == '0' ? '1' : '0'; }
     }
+    if (kept % 2) { bits.back() = bits.back() == '0' ? '1' : '0'; }
     return bits;
 }
 

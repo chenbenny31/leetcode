@@ -1,5 +1,5 @@
 # 07 · Cisco graduate 2025, ThousandEyes
-# copy of `select/py/14-design/01-lru-cache.py`
+# copy of `select/py/must/14-design/01-lru-cache.py`
 # LC 146 LRU Cache (Medium) — dict + doubly linked list with sentinels
 # get(key) = value or -1; put(key, value) inserts / updates, evicts the least recently
 # used key when over capacity; both O(1)

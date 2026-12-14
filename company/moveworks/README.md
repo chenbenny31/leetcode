@@ -150,47 +150,47 @@ paths are inside this folder, the rest from the repo root.
 | 5 | Longest Palindromic Substring | `select/cpp/optional/13-dp/09-longest-palindromic-substring.cpp` |
 | 11 | Container With Most Water | `select/cpp/02-two-pointers/04-container-most-water.cpp` |
 | 20 | Valid Parentheses | `select/cpp/05-stack/01-valid-parentheses.cpp` |
-| 22 | Generate Parentheses | `topic/stack/22_generate-parentheses.cpp` (his own drill; iterative version: idea table) |
+| 22 | Generate Parentheses | `topic/stack/22_generate-parentheses.cpp` (iterative version: idea table) |
 | 42 | Trapping Rain Water | `select/cpp/optional/02-two-pointers/03-trapping-rain-water.cpp` |
 | 53 | Maximum Subarray | `select/cpp/13-dp/16-maximum-subarray.cpp` |
 | 56 | Merge Intervals | `select/cpp/11-intervals-greedy/01-merge-intervals.cpp` |
 | 146 | LRU Cache | `ref/must/11-lru-cache.py` |
-| 179 | Largest Number | `topic/hard/ref/179_largest-number.cpp` |
+| 179 | Largest Number | `topic/hard/179_largest-number.cpp` |
 | 200 | Number of Islands | `select/cpp/08-graphs/01-number-of-islands.cpp` |
 | 206 | Reverse Linked List | `select/cpp/06-linked-list/01-reverse-list.cpp` |
-| 1944 | Number of Visible People in a Queue | `topic/monotonic-sweep/ref/1944_people-seen-queue.cpp` |
-| 417 | Pacific Atlantic Water Flow | `topic/graphs/ref/417_pacific-atlantic.cpp` |
-| 735 | Asteroid Collision | `topic/stack/ref/735_asteroid-collision.cpp` |
-| 443 | String Compression | `topic/parser/ref/443_string-compression.cpp` |
+| 1944 | Number of Visible People in a Queue | `topic/monotonic-sweep/1944_people-seen-queue.cpp` |
+| 417 | Pacific Atlantic Water Flow | `topic/graphs/417_pacific-atlantic.cpp` |
+| 735 | Asteroid Collision | `topic/stack/735_asteroid-collision.cpp` |
+| 443 | String Compression | `topic/parser/443_string-compression.cpp` |
 | 41 | First Missing Positive | `select/cpp/optional/01-arrays-hashing/07-first-missing-positive.cpp` |
-| 199 | Binary Tree Right Side View | `topic/trees/ref/199_right-side-view.cpp` |
+| 199 | Binary Tree Right Side View | `topic/trees/199_right-side-view.cpp` |
 | 239 | Sliding Window Maximum | `select/cpp/optional/03-sliding-window/04-sliding-window-max.cpp` |
 | 694 | Number of Distinct Islands | `ref/must/14-distinct-islands.py` |
-| 31 | Next Permutation | `topic/two-pointers/ref/31_next-permutation.cpp` |
+| 31 | Next Permutation | `topic/two-pointers/31_next-permutation.cpp` |
 | 322 | Coin Change | `select/cpp/13-dp/02-coin-change.cpp` |
 | 2291 | Maximum Profit From Trading Stocks | follow-up line in `select/cpp/13-dp/07-partition-equal-subset-sum.cpp` |
 | 1963 | Minimum Number of Swaps to Make the String Balanced | follow-up line in `select/cpp/optional/11-intervals-greedy/08-valid-parenthesis-string.cpp` |
 | 2116 | Check if a Parentheses String Can Be Valid | follow-up line in `select/cpp/optional/11-intervals-greedy/08-valid-parenthesis-string.cpp` |
 | 347 | Top K Frequent Elements | `select/cpp/10-heap/02-top-k-frequent.cpp` |
 | 424 | Longest Repeating Character Replacement | `select/cpp/03-sliding-window/03-longest-repeating-replacement.cpp` |
-| 213 | House Robber II | `topic/dp/ref/213_house-robber-ii.cpp` |
-| 45 | Jump Game II | `topic/greedy-intervals/ref/45_jump-game-ii.cpp` |
+| 213 | House Robber II | `topic/dp/213_house-robber-ii.cpp` |
+| 45 | Jump Game II | `topic/greedy-intervals/45_jump-game-ii.cpp` |
 | 162 | Find Peak Element | `select/cpp/04-binary-search/07-find-peak-element.cpp` |
-| 992 | Subarrays with K Different Integers | `topic/hard/ref/992_subarrays-k-different-integers.cpp` |
-| 151 | Reverse Words in a String | `topic/parser/ref/151_reverse-words.cpp` |
-| 540 | Single Element in a Sorted Array | `topic/binary-search/ref/540_single-element-sorted.cpp` |
+| 992 | Subarrays with K Different Integers | `topic/hard/992_subarrays-k-different-integers.cpp` |
+| 151 | Reverse Words in a String | `topic/parser/151_reverse-words.cpp` |
+| 540 | Single Element in a Sorted Array | `topic/binary-search/540_single-element-sorted.cpp` |
 | 994 | Rotting Oranges | `select/cpp/08-graphs/03-rotting-oranges.cpp` |
 | 21 | Merge Two Sorted Lists | `select/cpp/06-linked-list/02-merge-two-lists.cpp` |
-| 122 | Best Time to Buy and Sell Stock II | `topic/dp/ref/122_stock-ii.cpp` |
+| 122 | Best Time to Buy and Sell Stock II | `topic/dp/122_stock-ii.cpp` |
 | 560 | Subarray Sum Equals K | `ref/must/20-subarray-sum-k.py` |
-| 17 | Letter Combinations of a Phone Number | `topic/backtracking/ref/17_phone-letters.cpp` |
+| 17 | Letter Combinations of a Phone Number | `topic/backtracking/17_phone-letters.cpp` |
 | 1143 | Longest Common Subsequence | `select/cpp/13-dp/04-longest-common-subsequence.cpp` |
-| 503 | Next Greater Element II | `topic/stack/ref/503_next-greater-ii.cpp` |
+| 503 | Next Greater Element II | `topic/stack/503_next-greater-ii.cpp` |
 | 127 | Word Ladder | `select/cpp/optional/08-graphs/04-word-ladder.cpp` |
-| 71 | Simplify Path | `topic/conditional/ref/71_simplify-path.cpp` |
-| 904 | Fruit Into Baskets | `topic/sliding-window/ref/904_fruit-into-baskets.cpp` |
+| 71 | Simplify Path | `topic/conditional/71_simplify-path.cpp` |
+| 904 | Fruit Into Baskets | `topic/sliding-window/904_fruit-into-baskets.cpp` |
 | 39 | Combination Sum | `select/cpp/12-backtracking/03-combination-sum.cpp` |
-| 1192 | Critical Connections in a Network | `topic/optional/ref/1192_critical-connections.cpp` |
+| 1192 | Critical Connections in a Network | `topic/optional/1192_critical-connections.cpp` |
 | 75 | Sort Colors | `select/cpp/02-two-pointers/07-sort-colors.cpp` |
 | 238 | Product of Array Except Self | `select/cpp/01-arrays-hashing/05-product-except-self.cpp` |
 

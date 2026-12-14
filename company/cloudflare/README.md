@@ -2,6 +2,20 @@
 
 Read this before helping Siyue prep for Cloudflare. It is the only md in this company folder.
 
+## Upcoming rounds · December 2026 · Pacific time
+
+| Day | Time | Round | Rehearsal |
+|---|---|---|---|
+| Fri Dec 18 | 06:00–06:30 | Orange Cloud | Prepare a disagreement, a mistake and how feedback changed your work. |
+| Mon Dec 21 | 10:00–11:15 | Systems Design | Walk through encrypted log delivery and a regional outage. |
+| Mon Dec 21 | 11:30–12:45 | Programming | Pair in Go on a stateful implementation. |
+| Mon Dec 21 | 13:00–13:45 | Product Manager | Explain a reliability trade-off through user impact, rollout and success metrics. |
+
+The Python coding screen is complete. Plan for one remaining programming round,
+in **Go**. The Python bank below is historical reference. Start with
+[encrypted KV](ref/onsite-go/05-kv-store.go) and
+[rule limiter](ref/onsite-go/02-rule-rate-limiter.go). Exact panel questions are unknown.
+
 ## What we know
 
 - Full JD and current status: `~/Code/interview/jd/cloudflare.md`.
@@ -19,16 +33,9 @@ Read this before helping Siyue prep for Cloudflare. It is the only md in this co
   congestion control, retransmission, UDP), HTTP/1.1 vs 2 vs 3 (QUIC), TLS handshake, CDN
   caching and cache keys, DNS, latency vs throughput, percentiles, monitoring and alerting.
 
-- HM call done 2026-11-16 (simple questions, went fairly well). The HM described the
-  rest as elimination-style (failing one round ends the process), about 4 rounds:
-  product, leadership / behavioral, system design (networking / systems flavored), and
-  live coding with no AI, in Rust or Go; he uses Go.
-- **Coding interview: Tue 2026-12-08, 11:30-12:15 PT**, Google Meet + HackerRank, camera
-  on, no AI. Interviewer: Manuel Olguín Muñoz, Systems Engineer (at Cloudflare since
-  2022-11; control- and data-plane services in Rust and Go; worked on Orpheus, which is
-  part of Argo, and on the open-source `ecdysis` graceful-restart library; KTH PhD on
-  edge computing and latency-sensitive applications; taught TCP/IP). Expect one
-  practical problem with a networking story and follow-ups, 45 minutes in all.
+- HM call 2026-11-16. Coding screen 2026-12-08 with Manuel Olguín Muñoz.
+  The task was a ring buffer followed by thread safety. The Go implementation
+  is [01](ref/onsite-go/01-ring-buffer.go).
 - Reported coding problems, updated 2026-12-03 (PracHub bank, Interview Query, LeetCode
   discuss, Glassdoor): a rule-based rate limiter (`isRateLimited` over client IP,
   method, path, user id, tenant id; onsite), a thread-safe circular queue with unit
@@ -76,17 +83,38 @@ Read this before helping Siyue prep for Cloudflare. It is the only md in this co
     cache, a URL shortener, a distributed key-value store, design Twitter.
   - Process notes: some teams have no coding round at all; several rounds end the
     process on one failure; teams use Go, Rust or C++, and one candidate wrote C++.
-- **Language (his call, 2026-12-04; confirmed from his memory of the HM call,
-  2026-12-06): Python for this round.** Tuesday's round is the coding screen. The
-  Rust / Go restriction the HM described is for a later pair-programming
-  (implementation) round. Eight prep guides read on 2026-12-06 agree: screens let
-  the candidate pick the language; some systems teams name Go / Rust / C++ for a
-  later round and say so in advance. So Go becomes real prep only after this round
-  passes. Ask in the
-  first minute ("Is Python fine, or would you prefer Go?"). The Go versions of
-  `must/01`-`05` and `~/Code/interview/coding/go_idioms.md` are the fallback.
-- Text parsing in Python (the weak spot of the Apple and Cisco rounds):
-  `~/Code/interview/coding/python_text_parsing.md`.
+## Systems design · encrypted edge logs
+
+Clarify volume, acceptable data loss, latency, regions, query patterns and the
+decryption boundary. The earlier on-premises report above and this practice SLA
+are separate scenarios. At 10 TB/day across 100 sites, budget about 116 MB/s total
+before bursts and replication. Five minutes of average traffic is about 35 GB.
+
+1. **At the edge**, assign each batch a site and sequence number. Append to a
+   durable spool. Replicate to another failure domain before acknowledging if the
+   SLA covers total site loss. A local disk alone cannot meet that requirement.
+2. **Trust boundary.** Encrypt each batch with a fresh data key using authenticated
+   encryption. Wrap that key with the central recipient's public key. Include key
+   version and authenticated batch identity. Use [mutual TLS](https://www.rfc-editor.org/rfc/rfc8446)
+   for each hop. Relays and the durable queue see ciphertext. Only the authorized
+   central processor can unwrap keys through KMS or an HSM. Retain prior key
+   versions through the replay period and audit decrypt access.
+3. **Delivery.** Acknowledge durable replication, retry with backoff and deduplicate
+   by batch identity at the sink. Partition streams by site and shard. Scale readers
+   on oldest backlog age. For hourly batch analytics, upload sealed objects and
+   commit a manifest. Hourly delivery cannot meet a five-minute freshness goal.
+4. **Failure drill.** Separate 99.99% ingest availability from delivery latency.
+   Monitor end-to-end age, spool free space, missing sequences and decrypt failures.
+   An isolated site needs an alternate link to keep a five-minute deadline.
+   Replay buffered batches after recovery while reserving capacity for live traffic.
+
+## Networking warm-up · ping and HTTPS
+
+A successful [ICMP echo](https://www.rfc-editor.org/rfc/rfc792) leaves TCP 443
+untested. From the affected client, connect to the intended service on 443 and
+check the [TCP handshake](https://www.rfc-editor.org/rfc/rfc9293). A refusal and
+a timeout are different failures. Then make an HTTPS request using the service
+hostname to verify certificate identity and the expected application response.
 
 ## Folders
 
@@ -101,19 +129,18 @@ Read this before helping Siyue prep for Cloudflare. It is the only md in this co
   versions for the pair-programming panel after the screen (2026-12-08): `01` ring
   buffer, `02` rule rate limiter, `03` hit counter, `04` LRU, `05` KV store. Each is
   `package main`; run one with `go run 01-ring-buffer.go`.
-- `ref/extend/` — `02`, `04`, `08`: same family as a reported problem, but not
+- `ref/extend/` — `02`, `04`, `08`, `19`: same family as a reported problem, but not
   reported themselves (audit 2026-12-06). The older C++ files (`ref/01`-`12`) were removed from disk on 2026-12-03
   (commit `c5f8f23`); `git show c5f8f23^:company/archive/cloudflare/ref/<file>` prints
   one.
 
 ## How to run a session
 
-1. One problem at a time, in table order, in Python, 20 minutes each. Start with the
-   three steps in `~/Code/interview/LESSONS.md` §2 (repeat it back, one tiny example,
-   one sentence of approach); on a parsing problem print the first parsed record
-   before writing the rest.
-2. "check" = `python3` on his `prep/` file (`gofmt -l`, `go vet`, `go run` for a Go
-   file); report only errors; never edit his file.
+Practice one 75-minute Go session at a time. Spend 5 minutes agreeing on the
+API and failure cases, 35 implementing, 15 testing, 15 changing one constraint
+and 5 explaining trade-offs. Talk through each change with your partner.
+Run `gofmt -l FILE.go`, `go vet FILE.go` and `go run FILE.go` individually.
+Each file declares its own main. Leave personal prep files untouched.
 
 ## Code conventions
 
@@ -183,17 +210,18 @@ versions, with every guessed follow-up implemented, are in `_to_delete/cloudflar
 
 ### Onsite Go — `ref/onsite-go/` (2026-12-08)
 
-Format (Blind reply about the 45-minute pair-programming round): not LeetCode style, a
-practical exercise in the role's language, your own IDE with the screen shared, open
-book. For Argo, Manuel said the panel is Go or Rust (Rust data plane, Go control plane).
+Use Go 1.24+ for the standard-library [PBKDF2](https://pkg.go.dev/crypto/pbkdf2)
+and [AES-GCM with automatic nonces](https://pkg.go.dev/crypto/cipher#NewGCMWithRandomNonce)
+in 05. Its [password work factor](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
+is 600,000 iterations. No external packages are required.
 
 | File | Problem | Why it is here |
 |---|---|---|
 | 01 | Ring buffer, greedy `Write` returns the count, `Read(n)`, one mutex | Manuel's screen problem 2026-12-08; the most reported Cloudflare problem |
-| 02 | Rate limiter with rules (filters + key fields) | reported (must/03, LeetCode 2024-07) |
+| 02 | Rate limiter with inclusive windows, filters and key fields | reported (must/03, LeetCode 2024-07) |
 | 03 | Hit counter over the last 300 s | reported (must/11) |
 | 04 | LRU cache with `container/list` | LRU is reported (must/18) |
-| 05 | KV store with a password: store the hash and the ciphertext | reported (must/09) |
+| 05 | Multi-user encrypted KV with injectable KDF and cipher, login, put/get/delete/list | screen family (must/09), extended for pairing |
 
 Which problem the panel uses is not known; these are the reported problems that fit a
 "practical, stateful" exercise. The thread-safety follow-up is first-hand only for 01.
@@ -208,9 +236,18 @@ File numbers kept so the old references still point at the same problem.
 | 02 | `02-lru-bytes.py` | LRU is reported (`must/18`); "modified" / "memory-layered" is all the reports say, the byte budget is our guess | Medium | dict + doubly linked list, byte budget | evict several, update resizes, oversized object skipped | — |
 | 04 | `04-token-bucket.py` | one report says "a rate-limit style method"; the token bucket is our pick | Medium | dict client → bucket, lazy refill | refill math, cap at burst, per-client buckets | — |
 | 08 | `08-flatten-nested-list.py` | Interview Query's featured practice question, not a candidate report | Easy | nested `dfs`, then an explicit stack | empty lists, depth limit of recursion | — |
+| 19 | [19-edge-logger.py](ref/extend/19-edge-logger.py) | LC 359 tag with a practice tenant key | Easy | FIFO + active set | reclaim idle keys and allow a repeat exactly at expiry | — |
 
-15-18 are copies (same code as `company/cisco/ref/extend/16`, `select/py/08-graphs/02`,
-`company/moveworks/ref/must/16`, `select/py/14-design/01`) with Cloudflare headers.
+**Python screen reference.** See the [reported rule limiter](ref/must/03-rule-rate-limiter.py)
+and [hit counter](ref/must/11-hit-counter.py), plus **extend/19**. The
+[limiter report](https://leetcode.com/discuss/post/6396271/Cloudflare-interview-experience/)
+uses several request fields. The [hit counter report](https://leetcode.com/discuss/post/6796944/cloudflare-software-engineer-interview-o-yju9/)
+covers window counts. The new [LC 359](https://leetcode.com/problems/logger-rate-limiter/)
+drill combines a per-tenant key with expiry of idle messages. That combination is
+a practice variant. Explain why ignoring a duplicate leaves its deadline unchanged.
+
+15-18 are copies (same code as `company/cisco/ref/extend/16`, `select/py/must/08-graphs/02`,
+`company/moveworks/ref/must/16`, `select/py/must/14-design/01`) with Cloudflare headers.
 
 Idea only: top 10 URLs by rolling requests per second from Apache logs → per-URL deque
 of timestamps, drop the ones older than the window, then `most_common(10)`. The JD-derived problems of the old table (Dijkstra route, longest
@@ -236,27 +273,17 @@ Dijkstra and tries.
 | 11 | `11-stack-with-increment.cpp` | LC tag (1381) | Medium | vector stack; lazy inc[] passed down on pop | bottom-k loop first, O(1) lazy add as the follow-up | — |
 | 12 | `12-reaching-points.cpp` | LC tag (780) | Hard | work backward, subtraction -> modulo | unique parent backward, gcd-style %, multiple check at the start | — |
 
-## LeetCode company tag (Cloudflare, more than six months)
+## LeetCode company tag — 11 questions reviewed 2026-12-13
 
-Only 1381 and 780 needed new files (rows 11-12); the rest were already covered:
-
-| LC | Problem | Where it lives |
-|---|---|---|
-| 15 | 3Sum | `select/cpp/02-two-pointers/01-three-sum.cpp` |
-| 18 | 4Sum | `topic/two-pointers/18_four-sum.cpp` |
-| 1381 | Design a Stack With Increment Operation | `ref/11-stack-with-increment.cpp` |
-| 362 | Design Hit Counter | `select/cpp/14-design/03-hit-counter.cpp` |
-| 622 | Design Circular Queue | `select/cpp/14-design/02-circular-queue.cpp` |
-| 146 | LRU Cache | `select/cpp/14-design/01-lru-cache.cpp` (byte-budget variant: `ref/02`) |
-| 200 | Number of Islands | `select/cpp/08-graphs/01-number-of-islands.cpp` |
-| 780 | Reaching Points | `ref/12-reaching-points.cpp` |
-| 359 | Logger Rate Limiter | `topic/design/ref/359_logger-rate-limiter.cpp` |
-| 23 | Merge k Sorted Lists | `select/cpp/10-heap/03-merge-k-sorted-lists.cpp` |
-| 207 | Course Schedule | `select/cpp/08-graphs/02-course-schedule.cpp` |
-
-Rate-limiter family in priority order: `ref/03` token bucket -> `ref/10` multi-field rules
--> LC 359 / 362 as warm-ups. Distributed rate limiting theory:
-`~/Code/interview/bagu/foundation/distributed_systems.md` (Rate limiting and token bucket).
+| LC | Where to practice |
+|---|---|
+| 15, 18 | [3Sum to 4Sum](ref/must/12-three-sum-to-four-sum.py) |
+| 622, 362 | [Circular queue](ref/must/15-circular-queue.py), [hit counter](ref/must/11-hit-counter.py) |
+| 146, 23, 207 | [LRU](ref/must/18-lru-cache.py), [merge k lists](ref/must/17-merge-k-sorted-lists.py), [course schedule](ref/must/16-course-schedule.py) |
+| 359 | [Edge logger](ref/extend/19-edge-logger.py) |
+| 1381 | [Min Stack follow-up 4](../../select/py/extend/05-stack/09-min-stack.py) already implements lazy increments. |
+| 200 | [Number of Islands](../../select/py/must/08-graphs/01-number-of-islands.py) |
+| 780 | Reaching Points stays out of the drill set. Hard, tag only, no verified live variant. |
 
 Related generic patterns in `select/`: 14-design/01 lru-cache, 14-design/02 circular-queue,
 14-design/03 hit-counter, 09-advanced-graphs/01 network-delay, 15-trie/01 implement-trie,

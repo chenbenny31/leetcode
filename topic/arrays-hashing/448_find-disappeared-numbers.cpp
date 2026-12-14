@@ -1,52 +1,47 @@
-// sign-marking, T: O(n), S: O(1)
+// LC 448 Find All Numbers Disappeared in an Array (Easy) — sign marking
+// nums has n values in [1, n]; return every value in [1, n] that does not appear,
+// in O(n) time and O(1) extra space
+//
+// clarify:
+// may nums change -> yes, signs are flipped and not restored
+// dup values -> the slot is negated only once
+// output order -> ascending
+// nothing missing -> {}
 
+#include <iostream>
 #include <vector>
-#include <cstdlib> // std::abs
+#include <string>
+#include <cstdlib>
 
-class Solution {
-public:
-    std::vector<int> findDisappearedNumbers(std::vector<int>& nums) {
-        const int n = static_cast<int>(nums.size());
+using std::cout;
+using std::string;
+using std::vector;
+using std::abs;
 
-        for (int i = 0; i < n; i++) {
-            int idx = std::abs(nums[i]) - 1;
-            if (nums[idx] > 0) {
-                nums[idx] *= -1;
-            }
-        }
+// core idea: negate nums[v - 1] to mark v seen; positive slots are the missing values
+// T: O(n), S: O(1) besides the output
+vector<int> findDisappearedNumbers(vector<int>& nums) {
+    int n = nums.size();
 
-        std::vector<int> out;
-        for (int i = 0; i < n; i++) {
-            if (nums[i] > 0) {
-                out.push_back(i + 1);
-            }
-        }
-        return out;
+    for (int i = 0; i < n; i++) {
+        int v = abs(nums[i]);
+        // negate only once, so a repeated v keeps the slot negative
+        if (nums[v - 1] > 0) { nums[v - 1] = -nums[v - 1]; }
     }
-};
 
-// cycle-sort, T: O(n) amortized, S: O(1)
-
-#include <vector>
-#include <utility> // std::swap
-
-class Solution {
-public:
-    std::vector<int> findDisappearedNumbers(std::vector<int>& nums) {
-        const int n = static_cast<int>(nums.size());
-
-        for (int i = 0; i < n; i++) {
-            while (nums[nums[i] - 1] != nums[i])  { // send nums[i] to its correct pos
-                std::swap(nums[i], nums[nums[i] - 1]);
-            }
-        }
-
-        std::vector<int> out;
-        for (int i = 0; i < n; i++) {
-            if (nums[i] != i + 1) {
-                out.push_back(i + 1);
-            }
-        }
-        return out;
+    vector<int> missing;   // values never seen, ascending
+    for (int i = 0; i < n; i++) {
+        if (nums[i] > 0) { missing.push_back(i + 1); }
     }
-};
+
+    return missing;
+}
+
+void test(const string& label, vector<int> nums, const vector<int>& want) {
+    cout << label << (findDisappearedNumbers(nums) == want ? " PASS\n" : " FAIL\n");
+}
+
+int main() {
+    test("lc ex1", {4, 3, 2, 7, 8, 2, 3, 1}, {5, 6});
+    test("duplicate", {1, 1}, {2});
+}
