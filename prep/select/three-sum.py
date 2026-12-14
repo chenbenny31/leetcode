@@ -52,6 +52,72 @@ def main():
 
 main()
 
-# closest sum to target -> keep the best abs(total - target)
-# 4sum -> one more fixed loop in T: O(n^3)
-# count triplets with sum < target -> when total < target, add right - left
+# closest sum to target -> keep best abs(total - target), T: O(n^2), S: O(1)
+def three_sum_closest(nums, target):
+    nums = sorted(nums)
+    best = nums[0] + nums[1] + nums[2]
+    for i in range(len(nums) - 2):
+        left = i + 1
+        right = len(nums) - 1
+        while left < right:
+            total = nums[i] + nums[left] + nums[right]
+            if abs(total - target) < abs(best - target):
+                best = total
+            if total < target:
+                left += 1
+            elif total > target:
+                right -= 1
+            else:
+                return total
+    return best
+
+# 4-sum/k-sum, recurse to two-sum, T: O(n^(k-1)), S: O(k)
+def k_sum(nums, k, target):
+    nums = sorted(nums)
+    n = len(nums)
+    out = []
+    path = []
+
+    # every unq group of count valus in nums[start..n-1] sum to need
+    def dfs(start, count, need):
+        if count == 2:
+            left = start
+            right = n - 1
+            while left < right:
+                total = nums[left] + nums[right]
+                if total < need:
+                    left += 1
+                elif total > need:
+                    right -= 1
+                else:
+                    out.append(path + [nums[left], nums[right]])
+                    left += 1
+                    right -= 1
+                    while left < right and nums[left] == nums[left - 1]:
+                        left += 1
+                    while left < right and nums[right] == nums[right - 1]:
+                        right -= 1
+        for i in range(start, n - count + 1):
+            if i > start and nums[i] == nums[i - 1]:
+                continue
+            path.append(nums[i])
+            dfs(i + 1, count - 1, need - nums[i])
+            path.pop()
+            
+    dfs(0, k, target)
+    return out
+
+# count triplets sum < target
+def three_sum_smaller(nums, target):
+    nums = sorted(nums)
+    count = 0
+    for i in range(len(nums) - 2):
+        left = i + 1
+        right = len(nums) - 1
+        while left < right:
+            if nums[i] + nums[left] + nums[right] < target:
+                count += right - left  # (left, right] is small
+                left += 1
+            else:
+                right -= 1
+    return count

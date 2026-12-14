@@ -18,7 +18,6 @@ def is_palindrome(s):
         if not s[right].isalnum():
             right -= 1
             continue
-
         if s[left].lower() != s[right].lower():
             return False
         left += 1
@@ -42,4 +41,51 @@ def main():
 
 main()
 
-# at most one del -> first mis-match skip left or right
+
+def is_palin_range(s, left, right):
+    while left < right:
+        if s[left] != s[right]:
+            return False
+        left += 1
+        right -= 1
+    return True
+
+# at most one del -> first mismatch skip 
+def valid_palindrome_one_delete(s):
+    left = 0
+    right = len(s) - 1
+    while left < right:
+        if s[left] != s[right]:
+            return is_palin_range(s, left + 1, right) or is_palin_range(s, left, right - 1)
+        left += 1
+        right -= 1
+    return True
+
+# longest palindromic substr -> expand from each center, T: O(n^2), S: O(1)
+def longest_palindrome(s):
+    start = 0
+    size = 0
+    for center in range(len(s)):
+        for lo, hi in ((center, center),
+                       (center, center + 1)):
+            while lo >= 0 and hi < len(s) and s[lo] == s[hi]:
+                lo -= 1
+                hi += 1
+            if hi - lo - 1 > size:  # (lo, hi) is palin
+                size = hi - lo - 1
+                start = lo + 1
+    return s[start : start + size]
+
+# count palindromic substr
+def count_palindromes(s):
+    n = len(s)
+    count = 0
+    for center in range(len(s)):
+        for lo, hi in ((center, center),
+                       (center, center + 1)):
+            while lo >= 0 and hi < n and s[lo] == s[hi]:
+                count += 1
+                lo -= 1
+                hi += 1
+    return count
+

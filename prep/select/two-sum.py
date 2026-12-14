@@ -4,6 +4,7 @@ return the idx [i, j] (i < j) of nums add up to target
 clarify:
     exact one answer, return [] if none
     same elem -> i != j
+    neg val -> allowed
 """
 
 # core idea: for each num look up need=target-num in visited
@@ -35,3 +36,11 @@ main()
 # sorted-input -> two pointer from both side, one direction step
 # all pairs without dup -> sort + two-pointers skip dup vals
 # count pairs -> visited[val] = cnt
+
+def count_pairs(nums, target):
+    freq = {}  # freq[val] = cnt
+    total = 0
+    for num in nums:
+        total += freq.get(target - val, 0)
+        freq[val] = freq.get(val, 0) + 1
+    return total
