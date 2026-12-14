@@ -60,6 +60,48 @@ don't add others (no per-problem notes).
   (plain-C linked lists) and `ref/must/04` (register bits) with C semantics.
   `ref/must/05` has Python and C++17 versions.
 
+## Round 2 — 2026-12-15 (Tue) 12:00–1:00 PT, Avani, HackerRank over Webex
+
+What to expect (revised 2026-12-14 after his note):
+- The team is **networking software, not MCU firmware**: round 1 was the SD-WAN device
+  team (controller pushes config, the device's control plane decides, then writes the
+  data plane), and the interviewer named routing vs switching, why a switch floods,
+  packet encryption, WAN. Round 2's interviewer (if the CSR 1000v LinkedIn is Avani)
+  works on a cloud router: Linux networking stack, kernel modules, AWS network
+  troubleshooting. Closer to Cloudflare than to RTOS / serial-driver interviews.
+- His round 1 coding was a practical, LeetCode-easy task in Python (parse device
+  lines, look up by id) plus a merge in pseudo-code; she said later rounds should
+  expect C. Public Cisco guides: one medium coding problem per technical round; the
+  embedded-only guide topics (serial ring buffer, RTOS, priority inversion) are lower
+  priority for this team.
+- So: one practical or LeetCode easy / medium problem (ask Python or C at the start),
+  likely networking-flavored; then networking and Linux questions from the
+  interviewer's background (`~/Code/interview/jd/cisco.md`).
+
+`ref/onsite/` — round-2 set, compiled / run (all PASS, C also clean under ASan /
+UBSan). Networking-flavored first:
+
+| # | File | Why |
+|---|---|---|
+| 01 | `01-device-lookup.c` | his round-1 problem in C: char-loop parse, skip malformed, keep first |
+| 05 | `05-longest-prefix-match.c` | routing table lookup: parse a.b.c.d/len, mask, longest match; `<< 32` trap |
+| 06 | `06-mac-learning-switch.py` | learning switch: learn src port, forward / filter / flood, aging ("why a switch floods") |
+| 07 | `07-ipv4-checksum.c` | IPv4 header checksum: 16-bit one's-complement sum, verify gives 0 |
+| 03 | `03-longest-unique-substring.c` | LC 3 returning the substring (Cisco 2026-07) |
+| 04 | `04-easy-set.c` | phone-screen warm-ups in C: reverse, palindrome, first repeated, parens |
+| 02 | `02-ring-buffer.c` | ring buffer (packet / serial queue); lower priority for this team |
+
+Doing order, Mon 12-14 afternoon → Tue morning:
+1. ✍ `onsite/01` from a blank file (20 min). Python fallback: the two round-1 problems
+   again, 10 minutes each.
+2. ✍ `onsite/05` (20 min), ✍ `onsite/06` (15 min); read `onsite/07`.
+3. ✍ `must/02` linked list with `malloc` / `free`; read `must/04`, `extend/18`, `20`.
+4. `onsite/03`, `04`, `02` once each.
+5. Concepts out loud: `~/Code/interview/bagu/CISCO_BASICS.md` ★; `WALK_NET` 2
+   (switching, flooding), 3 (hop by hop), 4 (NAT), 14 (IPsec), 23 (troubleshooting),
+   24 (Linux as a router, virtual NICs); TCP 7–10; `bagu/PAGE_CHAIN.md` and the locks
+   only if time is left.
+
 ## Folders
 
 - `prep/` — his own hand-written solutions. Never create, edit or reformat files here.
