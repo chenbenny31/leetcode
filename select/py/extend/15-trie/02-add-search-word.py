@@ -47,6 +47,23 @@ class WordDictionary:
         return dfs(self.root, 0)
 
 
+# ==================== tests ====================
+
+
+def main():
+    words = WordDictionary()
+    words.addWord("cat")
+    words.addWord("car")
+    words.addWord("dog")
+    print("middle-dot-True", words.search("c.r"))
+    print("all-dots-True", words.search("..."))
+    print("dot-miss-False", words.search("d.t"))
+    print("prefix-only-False", words.search("ca"))
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # '*' = any sequence -> skip '*', or let a child eat a letter; memo on (node, i)
 
@@ -119,25 +136,3 @@ class RemovableDictionary(WordDictionary):
                 break
             del path[i].children[word[i]]
         return True
-
-
-# ==================== tests ====================
-
-
-def main():
-    words = WordDictionary()
-    words.addWord("cat")
-    words.addWord("car")
-    words.addWord("dog")
-    print("middle-dot-True", words.search("c.r"))
-    print("all-dots-True", words.search("..."))
-    print("dot-miss-False", words.search("d.t"))
-    print("prefix-only-False", words.search("ca"))
-
-
-main()
-
-# follow-up:
-# 1. '*' = any sequence -> skip '*', or let a child eat a letter; memo on (node, i)
-# 2. many searches of one len -> remember the word lens, skip the trie when none fits
-# 3. remove a word -> clear end, drop childless non-end nodes on the way back up

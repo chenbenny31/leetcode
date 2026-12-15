@@ -37,22 +37,39 @@ def compare_version(version1, version2):
     return 0
 
 
+# ==================== tests ====================
+
+
+def test(label, version1, version2, want):
+    ok = compare_version(version1, version2) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("numeric-not-text", "1.2.10", "1.2.9", 1)
+    test("missing-is-zero", "3.0.0", "3", 0)
+    test("leading-zeros", "2.05", "2.5", 0)
+    test("shorter-smaller", "1.2", "1.2.1", -1)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # sort a list of versions -> sort by key: revisions as ints, trailing 0s dropped
 
 # C++: sort with a comparator returning compare_version(a, b) < 0
-def version_key(version):
-    revisions = []
-    for part in version.split("."):
-        revisions.append(int(part))
-    # "3.0.0" and "3" must give the same key
-    while revisions and revisions[-1] == 0:
-        revisions.pop()
-    return revisions
-
-
 # T: O(k log k * L), S: O(k * L)
 def sort_versions(versions):
+    def version_key(version):
+        revisions = []
+        for part in version.split("."):
+            revisions.append(int(part))
+        # "3.0.0" and "3" must give the same key
+        while revisions and revisions[-1] == 0:
+            revisions.pop()
+        return revisions
+
     return sorted(versions, key=version_key)
 
 
@@ -81,25 +98,3 @@ def compare_version_huge(version1, version2):
                 return -1
             return 1
     return 0
-
-
-# ==================== tests ====================
-
-
-def test(label, version1, version2, want):
-    ok = compare_version(version1, version2) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("numeric-not-text", "1.2.10", "1.2.9", 1)
-    test("missing-is-zero", "3.0.0", "3", 0)
-    test("leading-zeros", "2.05", "2.5", 0)
-    test("shorter-smaller", "1.2", "1.2.1", -1)
-
-
-main()
-
-# follow-up:
-# 1. sort a list of versions -> sort by key: revisions as ints, trailing 0s dropped
-# 2. huge revisions -> drop leading zeros, compare by len, then as strings

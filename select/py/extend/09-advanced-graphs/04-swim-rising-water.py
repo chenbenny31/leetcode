@@ -64,6 +64,24 @@ def reachable(grid, h):
     return False
 
 
+# ==================== tests ====================
+
+
+def test(label, grid, want):
+    ok = swim_in_water(grid) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("single", [[0]], 0)
+    test("down-then-right", [[0, 3], [1, 2]], 2)
+    test("must-climb", [[0, 5, 1], [6, 7, 2], [8, 4, 3]], 5)
+    test("height-gaps", [[10, 50], [20, 30]], 30)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # binary search the answer -> reachable at h stays so at h + 1; BFS over cells <= h
 
@@ -185,27 +203,3 @@ def maximum_minimum_path(grid):
             seen.add((nr, nc))
             heapq.heappush(heap, (-min(-neg, grid[nr][nc]), nr, nc))
     return -1
-
-
-# ==================== tests ====================
-
-
-def test(label, grid, want):
-    ok = swim_in_water(grid) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("single", [[0]], 0)
-    test("down-then-right", [[0, 3], [1, 2]], 2)
-    test("must-climb", [[0, 5, 1], [6, 7, 2], [8, 4, 3]], 5)
-    test("height-gaps", [[10, 50], [20, 30]], 30)
-
-
-main()
-
-# follow-up:
-# 1. binary search the answer -> reachable at h stays so at h + 1; BFS over cells <= h
-# 2. union-find by time -> open cells in elevation order, union; stop at corner connect
-# 3. min effort path (LC 1631) -> cost on edges |diff|: effort[r][c], relax, skip stale
-# 4. max-min path (LC 1102) -> mirror: max-heap on the path min

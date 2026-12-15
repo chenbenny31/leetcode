@@ -63,6 +63,24 @@ def least_interval_formula(tasks, n):
     return max(len(tasks), frame_slots)
 
 
+# ==================== tests ====================
+
+
+def test(label, tasks, n, want):
+    ok = least_interval(tasks, n) == want and least_interval_formula(tasks, n) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("idle-needed", ["A", "A", "A", "B"], 2, 7)
+    test("no-cooldown", ["A", "B", "A"], 0, 3)
+    test("tie-at-max", ["A", "A", "B", "B"], 2, 5)
+    test("no-idle", ["A", "A", "B", "B", "C", "C", "D"], 1, 7)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # return the schedule -> keep the letter in the heap; '_' for each idle of a full cycle
 
@@ -110,26 +128,6 @@ def task_scheduler_fixed_order(tasks, space):
         next_day[task] = day + space + 1
     return day
 
-
-# ==================== tests ====================
-
-
-def test(label, tasks, n, want):
-    ok = least_interval(tasks, n) == want and least_interval_formula(tasks, n) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("idle-needed", ["A", "A", "A", "B"], 2, 7)
-    test("no-cooldown", ["A", "B", "A"], 0, 3)
-    test("tie-at-max", ["A", "A", "B", "B"], 2, 5)
-    test("no-idle", ["A", "A", "B", "B", "C", "C", "D"], 1, 7)
-
-
-main()
-
 # follow-up:
-# 1. return the schedule -> keep the letter in the heap; '_' for each idle of a full cycle
-# 2. fixed task order (LC 2365) -> map task -> next allowed day, O(total)
 # 3. same letters at least k apart, build the str (LC 358) -> 10-heap/07 follow-up 3
 # 4. tick one unit at a time -> heap of cnts + deque of (ready time, cnt)

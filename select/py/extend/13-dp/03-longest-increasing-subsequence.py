@@ -54,6 +54,24 @@ def length_of_lis_tails(nums):
     return len(tails)
 
 
+# ==================== tests ====================
+
+
+def test(label, nums, want):
+    ok = length_of_lis(nums) == want and length_of_lis_tails(nums) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("replace-tail", [3, 1, 2, 4], 3)
+    test("zigzag", [1, 5, 2, 6, 3, 7], 4)
+    test("dups-strict", [2, 2, 3, 3], 2)
+    test("decreasing", [3, 2, 1], 1)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # print one LIS -> parent[i] = the j that set dp[i]; walk back from the best, reverse
 
@@ -112,10 +130,21 @@ def length_of_non_decreasing(nums):
 def max_envelopes(envelopes):
     # equal widths come tallest first, so they never chain
     order = sorted(envelopes, key=lambda e: (e[0], -e[1]))
-    heights = []
+    tails = []
     for _, height in order:
-        heights.append(height)
-    return length_of_lis_tails(heights)
+        lo = 0
+        hi = len(tails)
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if tails[mid] < height:
+                lo = mid + 1
+            else:
+                hi = mid
+        if lo == len(tails):
+            tails.append(height)
+        else:
+            tails[lo] = height
+    return len(tails)
 
 
 # ==================== follow-up 4 ====================
@@ -164,28 +193,5 @@ def find_number_of_lis(nums):
             total += ways[i]
     return total
 
-
-# ==================== tests ====================
-
-
-def test(label, nums, want):
-    ok = length_of_lis(nums) == want and length_of_lis_tails(nums) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("replace-tail", [3, 1, 2, 4], 3)
-    test("zigzag", [1, 5, 2, 6, 3, 7], 4)
-    test("dups-strict", [2, 2, 3, 3], 2)
-    test("decreasing", [3, 2, 1], 1)
-
-
-main()
-
 # follow-up:
-# 1. print one LIS -> parent[i] = the j that set dp[i]; walk back from the best, reverse
-# 2. non-decreasing -> replace the first tail > num (upper bound)
-# 3. Russian doll (LC 354) -> sort width asc, height DESC on ties; LIS on the heights
-# 4. longest str chain (LC 1048) -> sort by len; dp[word] = 1 + best dp, 1 char deleted
-# 5. cnt of LIS (LC 673) -> a second dp: num of ways to reach len dp[i]
 # 6. watch time -> dp[i] = time[i] + best dp[j] with j < i, time[j] + time[i] <= cap

@@ -26,6 +26,24 @@ def can_partition(nums):
     return dp[half]
 
 
+# ==================== tests ====================
+
+
+def test(label, nums, want):
+    ok = can_partition(nums) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("split", [3, 1, 1, 3], True)
+    test("odd-total", [1, 2, 4], False)
+    test("unreachable", [1, 1, 6], False)
+    test("single", [2], False)
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # target sum with +/- signs (LC 494) -> cnt subsets summing to (total + target) / 2
 
@@ -122,28 +140,5 @@ def find_half_subset(nums):
         s -= nums[first[s]]
     return result
 
-
-# ==================== tests ====================
-
-
-def test(label, nums, want):
-    ok = can_partition(nums) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("split", [3, 1, 1, 3], True)
-    test("odd-total", [1, 2, 4], False)
-    test("unreachable", [1, 1, 6], False)
-    test("single", [2], False)
-
-
-main()
-
 # follow-up:
 # 1. why loop the sum downward -> upward reuses num in one pass = unbounded knapsack
-# 2. target sum with +/- signs (LC 494) -> cnt subsets summing to (total + target) / 2
-# 3. coin change II (LC 518) -> unbounded: coins outside, sum upward; cnts combos
-# 4. last stone weight II (LC 1049) -> max reachable s <= total / 2; total - 2 * s
-# 5. max profit with a budget (LC 2291) -> knapsack: weight = price, value = gain
-# 6. return the subset -> first[s] = pos of the num that first reached s; walk back

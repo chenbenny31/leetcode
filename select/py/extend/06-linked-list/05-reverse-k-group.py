@@ -41,6 +41,39 @@ def reverse_k_group(head, k):
     return dummy.next
 
 
+# ==================== tests ====================
+
+
+def build(vals):
+    head = None
+    for val in reversed(vals):
+        head = ListNode(val, head)
+    return head
+
+
+def to_list(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+
+def test(label, vals, k, want):
+    ok = to_list(reverse_k_group(build(vals), k)) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("k-one", [1, 2, 3], 1, [1, 2, 3])
+    test("whole-list", [1, 2, 3], 3, [3, 2, 1])
+    test("even-groups", [1, 2, 3, 4, 5, 6], 3, [3, 2, 1, 6, 5, 4])
+    test("short-tail", [1, 2, 3, 4, 5, 6], 4, [4, 3, 2, 1, 5, 6])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # reverse the short tail too -> one more reversal of the last n % k nodes
 
@@ -86,40 +119,5 @@ def reverse_k_group_rec(head, k):
     head.next = reverse_k_group_rec(cur, k)
     return prev
 
-
-# ==================== tests ====================
-
-
-def build(vals):
-    head = None
-    for val in reversed(vals):
-        head = ListNode(val, head)
-    return head
-
-
-def to_list(head):
-    out = []
-    while head:
-        out.append(head.val)
-        head = head.next
-    return out
-
-
-def test(label, vals, k, want):
-    ok = to_list(reverse_k_group(build(vals), k)) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("k-one", [1, 2, 3], 1, [1, 2, 3])
-    test("whole-list", [1, 2, 3], 3, [3, 2, 1])
-    test("even-groups", [1, 2, 3, 4, 5, 6], 3, [3, 2, 1, 6, 5, 4])
-    test("short-tail", [1, 2, 3, 4, 5, 6], 4, [4, 3, 2, 1, 5, 6])
-
-
-main()
-
 # follow-up:
-# 1. reverse the short tail too -> one more reversal of the last n % k nodes
-# 2. recursive -> reverse the first k, group_head.next = recurse on the rest
 # 3. swap nodes in pairs (LC 24) -> the k = 2 case

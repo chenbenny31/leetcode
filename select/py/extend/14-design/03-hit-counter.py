@@ -34,6 +34,27 @@ class HitCounter:
         return len(self.q)
 
 
+# ==================== tests ====================
+
+
+def test(label, hits, now, want):
+    counter = HitCounter()
+    for time in hits:
+        counter.hit(time)
+    ok = counter.getHits(now) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("same-second", [5, 5, 5], 5, 3)
+    test("edge-300", [1, 2, 3, 300], 300, 4)
+    test("first-expires", [1, 2, 3, 300], 301, 3)
+    test("all-expired", [1, 2], 1000, 0)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # many hits per second -> 300 circular buckets (second, cnt) at timestamp % 300
 
@@ -100,29 +121,5 @@ class RateLimiter:
         q.append(timestamp)
         return True
 
-
-# ==================== tests ====================
-
-
-def test(label, hits, now, want):
-    counter = HitCounter()
-    for time in hits:
-        counter.hit(time)
-    ok = counter.getHits(now) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("same-second", [5, 5, 5], 5, 3)
-    test("edge-300", [1, 2, 3, 300], 300, 4)
-    test("first-expires", [1, 2, 3, 300], 301, 3)
-    test("all-expired", [1, 2], 1000, 0)
-
-
-main()
-
 # follow-up:
-# 1. many hits per second -> 300 circular buckets (second, cnt) at timestamp % 300
-# 2. concurrent hits -> one lock per counter; getHits takes it too (it evicts)
 # 3. out-of-order timestamps -> buckets still work while the delay < window
-# 4. rate limit of cap hits per window per user -> a queue per user, reject when full

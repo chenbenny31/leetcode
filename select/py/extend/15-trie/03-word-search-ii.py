@@ -62,6 +62,22 @@ def find_words(board, words):
     return found
 
 
+# ==================== tests ====================
+
+
+def main():
+    # c a
+    # s t
+    board = [["c", "a"], ["s", "t"]]
+    words = ["cat", "cats", "tac", "cac"]
+    print("prefix-words-cat-cats-tac", sorted(find_words(board, words)))
+    print("cell-reuse-none", find_words([["a", "b"]], ["aba"]))
+    print("report-once-aaa", find_words([["a", "a"], ["a", "a"]], ["aaa"]))
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # prune finished branches -> after the DFS, delete a child with no word, no children
 
@@ -95,23 +111,6 @@ def find_words_pruned(board, words):
             dfs(r, c, root)
     return found
 
-
-# ==================== tests ====================
-
-
-def main():
-    # c a
-    # s t
-    board = [["c", "a"], ["s", "t"]]
-    words = ["cat", "cats", "tac", "cac"]
-    print("prefix-words-cat-cats-tac", sorted(find_words(board, words)))
-    print("cell-reuse-none", find_words([["a", "b"]], ["aba"]))
-    print("report-once-aaa", find_words([["a", "a"], ["a", "a"]], ["aaa"]))
-
-
-main()
-
 # follow-up:
-# 1. prune finished branches -> after the DFS, delete a child with no word, no children
 # 2. single word (LC 79) -> same DFS with a position in the word, no trie: 04-word-search
 # 3. 8 neighbors (Boggle) -> add the 4 diagonals to DIRS

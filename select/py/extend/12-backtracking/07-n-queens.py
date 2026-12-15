@@ -51,6 +51,24 @@ def solve_n_queens(n):
     return result
 
 
+# ==================== tests ====================
+
+
+def test(label, n, want_count, want_first):
+    got = solve_n_queens(n)
+    ok = len(got) == want_count and (not got or got[0] == want_first)
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("none", 3, 0, [])
+    test("five", 5, 10, ["Q....", "..Q..", "....Q", ".Q...", "...Q."])
+    test("six", 6, 4, [".Q....", "...Q..", ".....Q", "Q.....", "..Q...", "....Q."])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # count only (LC 52) -> same dfs without the board, return the sum
 
@@ -102,26 +120,6 @@ def total_n_queens_bits(n):
 
     return dfs(0, 0, 0)
 
-
-# ==================== tests ====================
-
-
-def test(label, n, want_count, want_first):
-    got = solve_n_queens(n)
-    ok = len(got) == want_count and (not got or got[0] == want_first)
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("none", 3, 0, [])
-    test("five", 5, 10, ["Q....", "..Q..", "....Q", ".Q...", "...Q."])
-    test("six", 6, 4, [".Q....", "...Q..", ".....Q", "Q.....", "..Q...", "....Q."])
-
-
-main()
-
 # follow-up:
-# 1. count only (LC 52) -> same dfs without the board, return the sum
-# 2. bitmask flags -> avail = free columns of the row, take the lowest bit p each time
 # 3. one solution only -> dfs returns True at the first full board
 # 4. sudoku solver (LC 37) -> same flags per row, column and box

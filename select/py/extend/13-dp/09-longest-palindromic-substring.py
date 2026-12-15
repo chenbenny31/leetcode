@@ -33,6 +33,24 @@ def longest_palindrome(s):
     return s[start:start + best]
 
 
+# ==================== tests ====================
+
+
+def test(label, s, want):
+    ok = longest_palindrome(s) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("odd", "cabad", "aba")
+    test("even", "xabbay", "abba")
+    test("all-same", "aaaa", "aaaa")
+    test("single", "z", "z")
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # count palindromic substrings (LC 647) -> same centers, +1 per successful expand step
 
@@ -51,26 +69,7 @@ def count_substrings(s):
             right += 1
     return total
 
-
-# ==================== tests ====================
-
-
-def test(label, s, want):
-    ok = longest_palindrome(s) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("odd", "cabad", "aba")
-    test("even", "xabbay", "abba")
-    test("all-same", "aaaa", "aaaa")
-    test("single", "z", "z")
-
-
-main()
-
 # follow-up:
-# 1. count palindromic substrings (LC 647) -> same centers, +1 per successful expand step
 # 2. O(n) -> Manacher: reuse the mirror's radius inside the rightmost palindrome
 # 3. a later step reads many ranges -> pal[i][j] table (12-backtracking/06)
 # 4. palindromic subsequence, not substring (LC 516) -> LCS of s and reversed s

@@ -25,6 +25,24 @@ def longest_consecutive(nums):
     return best
 
 
+# ==================== tests ====================
+
+
+def test(label, nums, want):
+    ok = longest_consecutive(nums) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("two-runs", [10, 3, 11, 1, 2, 12, 13], 4)
+    test("dups", [2, 1, 2, 3], 3)
+    test("negatives", [-1, 1, 0], 3)
+    test("empty", [], 0)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # O(1) extra space, input may change -> sort, scan, skip equal neighbors; O(n log n)
 
@@ -93,26 +111,3 @@ class ConsecutiveStream:
         self.run_len[val + right] = total
         self.best = max(self.best, total)
         return self.best
-
-
-# ==================== tests ====================
-
-
-def test(label, nums, want):
-    ok = longest_consecutive(nums) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("two-runs", [10, 3, 11, 1, 2, 12, 13], 4)
-    test("dups", [2, 1, 2, 3], 3)
-    test("negatives", [-1, 1, 0], 3)
-    test("empty", [], 0)
-
-
-main()
-
-# follow-up:
-# 1. O(1) extra space, input may change -> sort, scan, skip equal neighbors; O(n log n)
-# 2. return the run itself -> keep the head of the best run, output head .. head+best-1
-# 3. nums arrive one at a time -> dict run end -> run len; join the runs on both sides

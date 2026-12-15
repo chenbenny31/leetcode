@@ -43,7 +43,37 @@ def main():
 
 main()
 
-# float: target + 1 needs int, write upper_bound
-# count of target -> last - first + 1
-# first bad version -> true/false predicate
-# lib: bisect_left(nums, t), bisect_right(nums, t) - 1
+def upper_bound(nums, target):
+    lo = 0
+    hi = len(nums)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if nums[mid] <= target:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+# first good version
+def first_true(lo, hi, is_good):
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if not is_good(mid):
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+# search 2d-matrix sorted list of r * c
+def search_matrix(matrix, target):
+    m = len(matrix)
+    n = len(matrix[0])
+    lo = 0
+    hi = m * n
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if matrix[mid // n][mix % n] < target:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo < m * n and matrix[lo // n][lo % n] == target

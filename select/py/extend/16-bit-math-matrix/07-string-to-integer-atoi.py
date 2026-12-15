@@ -38,6 +38,24 @@ def my_atoi(s):
     return sign * result
 
 
+# ==================== tests ====================
+
+
+def test(label, s, want):
+    ok = my_atoi(s) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("spaces-sign-junk", "  -12ab", -12)
+    test("no-digits", "a5", 0)
+    test("overflow", "2147483648", INT_MAX)
+    test("int-min", "-2147483648", INT_MIN)
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # strict parse -> need a digit, no junk after, out of range is an error, not a clamp
 
@@ -65,24 +83,5 @@ def parse_int(s):
         i += 1
     return sign * result
 
-
-# ==================== tests ====================
-
-
-def test(label, s, want):
-    ok = my_atoi(s) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("spaces-sign-junk", "  -12ab", -12)
-    test("no-digits", "a5", 0)
-    test("overflow", "2147483648", INT_MAX)
-    test("int-min", "-2147483648", INT_MIN)
-
-
-main()
-
 # follow-up:
 # 1. why does INT_MIN work -> 2147483648 overflows the check, which returns INT_MIN
-# 2. strict parse -> need a digit, no junk after, out of range is an error, not a clamp

@@ -37,6 +37,26 @@ def diameter_of_binary_tree(root):
     return diameter
 
 
+# ==================== tests ====================
+
+
+def test(label, root, want):
+    ok = diameter_of_binary_tree(root) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("through-root", TreeNode(1, TreeNode(2, TreeNode(4), TreeNode(5)),
+                                  TreeNode(3)), 3)
+    fork = TreeNode(2, TreeNode(3, TreeNode(5)), TreeNode(4, None, TreeNode(6)))
+    test("not-through-root", TreeNode(1, fork), 4)
+    test("single-node", TreeNode(1), 0)
+    test("empty", None, 0)
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # longest same-val path (LC 687) -> arm = child arm + 1 if child val == val, else 0
 
@@ -232,32 +252,5 @@ def is_subtree(root, sub_root):
         return False
     return is_subtree(root.left, sub_root) or is_subtree(root.right, sub_root)
 
-
-# ==================== tests ====================
-
-
-def test(label, root, want):
-    ok = diameter_of_binary_tree(root) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("through-root", TreeNode(1, TreeNode(2, TreeNode(4), TreeNode(5)),
-                                  TreeNode(3)), 3)
-    fork = TreeNode(2, TreeNode(3, TreeNode(5)), TreeNode(4, None, TreeNode(6)))
-    test("not-through-root", TreeNode(1, fork), 4)
-    test("single-node", TreeNode(1), 0)
-    test("empty", None, 0)
-
-
-main()
-
 # follow-up:
 # 1. max path sum (LC 124) -> dfs returns max(0, val + better child); ans = val + L + R
-# 2. longest same-val path (LC 687) -> arm = child arm + 1 if child val == val, else 0
-# 3. longest consecutive path (LC 298) -> run = parent run + 1 if val = parent + 1, else 1
-# 4. balanced tree (LC 110) -> dfs returns height, or -1 = unbalanced, passed straight up
-# 5. n-ary tree diameter -> keep the top two child heights per node; ans = max sum of two
-# 6. general tree as graph -> BFS from any node to the farthest a, then BFS from a
-# 7. sum of distances (LC 834) -> reroot: ans[child] = ans[parent] - size + (n - size)
-# 8. subtree of another tree (LC 572) -> same-tree check at every node, O(m * n)

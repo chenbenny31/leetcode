@@ -47,6 +47,24 @@ def longest_increasing_path(matrix):
     return longest
 
 
+# ==================== tests ====================
+
+
+def test(label, matrix, want):
+    ok = longest_increasing_path(matrix) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("snake", [[1, 2, 3], [6, 5, 4]], 6)
+    test("peak-in-center", [[1, 2, 1], [2, 3, 2], [1, 2, 1]], 3)
+    test("all-equal", [[7, 7], [7, 7]], 1)
+    test("single-cell", [[5]], 1)
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # topological -> Kahn by out-degree, peel layer by layer; num of layers = answer
 
@@ -274,30 +292,5 @@ def longest_path_cells(matrix):
         cur = step[r][c]
     return path
 
-
-# ==================== tests ====================
-
-
-def test(label, matrix, want):
-    ok = longest_increasing_path(matrix) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("snake", [[1, 2, 3], [6, 5, 4]], 6)
-    test("peak-in-center", [[1, 2, 1], [2, 3, 2], [1, 2, 1]], 3)
-    test("all-equal", [[7, 7], [7, 7]], 1)
-    test("single-cell", [[5]], 1)
-
-
-main()
-
 # follow-up:
 # 1. why no visited set -> every move goes strictly larger, a path cannot return
-# 2. topological -> Kahn by out-degree, peel layer by layer; num of layers = answer
-# 3. water drop to the lowest neighbor (Google) -> same memo dfs, returns the stop cell
-# 4. uphill allowed if the cell before is higher still (Google) -> memo on (cell, entry)
-# 5. longest path in a general DAG -> same dfs + memo over an adjacency list, O(V + E)
-# 6. cnt increasing paths (LC 2328) -> memo holds cnts: 1 + cnts of the larger neighbors
-# 7. paths out of the boundary (LC 576) -> cells repeat, memo on (r, c, moves left)
-# 8. return the path itself -> keep the best next cell per cell, walk from the best start

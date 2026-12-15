@@ -32,6 +32,24 @@ def remove_k_digits(num, k):
     return result
 
 
+# ==================== tests ====================
+
+
+def test(label, num, k, want):
+    ok = remove_k_digits(num, k) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("drop-peaks", "1532", 2, "12")
+    test("leading-zeros", "3045", 1, "45")
+    test("increasing", "1234", 2, "12")
+    test("remove-all", "52", 2, "0")
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # largest number instead -> mirror: pop while top < digit, then cut leftover k
 
@@ -73,26 +91,6 @@ def remove_duplicate_letters(s):
         in_stack.add(c)
     return "".join(stk)
 
-
-# ==================== tests ====================
-
-
-def test(label, num, k, want):
-    ok = remove_k_digits(num, k) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("drop-peaks", "1532", 2, "12")
-    test("leading-zeros", "3045", 1, "45")
-    test("increasing", "1234", 2, "12")
-    test("remove-all", "52", 2, "0")
-
-
-main()
-
 # follow-up:
-# 1. largest number instead -> mirror: pop while top < digit, then cut leftover k
-# 2. remove dup letters, smallest result (LC 316) -> same stack + last pos + in_stack
 # 3. smallest subsequence of len m (LC 1673) -> same stack with k = n - m removals
 # 4. largest number from two arrays (LC 321) -> per split: best i + m - i digits, merge

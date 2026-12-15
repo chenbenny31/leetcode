@@ -41,6 +41,24 @@ def restore_ip_addresses(s):
     return result
 
 
+# ==================== tests ====================
+
+
+def test(label, s, want):
+    ok = restore_ip_addresses(s) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("ones", "1111", ["1.1.1.1"])
+    test("leading-zero", "010010", ["0.10.0.10", "0.100.1.0"])
+    test("over-255", "256256256256", [])
+    test("too-short", "123", [])
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # validate one address (LC 468) -> split on '.' or ':', check every part
 
@@ -84,24 +102,5 @@ def valid_ip_address(address):
         return "IPv6"
     return "Neither"
 
-
-# ==================== tests ====================
-
-
-def test(label, s, want):
-    ok = restore_ip_addresses(s) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("ones", "1111", ["1.1.1.1"])
-    test("leading-zero", "010010", ["0.10.0.10", "0.100.1.0"])
-    test("over-255", "256256256256", [])
-    test("too-short", "123", [])
-
-
-main()
-
 # follow-up:
 # 1. prune early -> return if digits left < 4 - len(parts) or > 3 * (4 - len(parts))
-# 2. validate one address (LC 468) -> split on '.' or ':', check every part

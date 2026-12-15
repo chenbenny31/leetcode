@@ -46,59 +46,6 @@ def reorder_list(head):
         second = second_next
 
 
-# ==================== follow-up 1 ====================
-# O(n) space -> nodes into a list, link i and j inward, the last node's next = None
-
-# T: O(n), S: O(n)
-def reorder_list_array(head):
-    if not head:
-        return
-    nodes = []
-    cur = head
-    while cur:
-        nodes.append(cur)
-        cur = cur.next
-    i = 0
-    j = len(nodes) - 1
-    while i < j:
-        nodes[i].next = nodes[j]
-        i += 1
-        if i == j:
-            break
-        nodes[j].next = nodes[i]
-        j -= 1
-    nodes[i].next = None
-
-
-# ==================== follow-up 2 ====================
-# palindrome list (LC 234) -> same middle + reverse, then compare the halves
-
-# leaves the second half reversed; reverse it again to restore. T: O(n), S: O(1)
-def is_palindrome_list(head):
-    if not head:
-        return True
-    slow = head
-    fast = head
-    while fast.next and fast.next.next:
-        slow = slow.next
-        fast = fast.next.next
-    prev = None
-    cur = slow.next
-    while cur:
-        nxt = cur.next
-        cur.next = prev
-        prev = cur
-        cur = nxt
-    first = head
-    second = prev
-    while second:
-        if first.val != second.val:
-            return False
-        first = first.next
-        second = second.next
-    return True
-
-
 # ==================== tests ====================
 
 
@@ -133,6 +80,55 @@ def main():
 
 main()
 
-# follow-up:
-# 1. O(n) space -> nodes into a list, link i and j inward, the last node's next = None
-# 2. palindrome list (LC 234) -> same middle + reverse, then compare the halves
+
+# ==================== follow-up 1 ====================
+# O(n) space -> nodes into a list, link left and right inward, the last node's next = None
+
+# T: O(n), S: O(n)
+def reorder_list_array(head):
+    if not head:
+        return
+    nodes = []
+    cur = head
+    while cur:
+        nodes.append(cur)
+        cur = cur.next
+    left = 0
+    right = len(nodes) - 1
+    while left < right:
+        nodes[left].next = nodes[right]
+        left += 1
+        if left == right:
+            break
+        nodes[right].next = nodes[left]
+        right -= 1
+    nodes[left].next = None
+
+
+# ==================== follow-up 2 ====================
+# palindrome list (LC 234) -> same middle + reverse, then compare the halves
+
+# leaves the second half reversed; reverse it again to restore. T: O(n), S: O(1)
+def is_palindrome_list(head):
+    if not head:
+        return True
+    slow = head
+    fast = head
+    while fast.next and fast.next.next:
+        slow = slow.next
+        fast = fast.next.next
+    prev = None
+    cur = slow.next
+    while cur:
+        nxt = cur.next
+        cur.next = prev
+        prev = cur
+        cur = nxt
+    first = head
+    second = prev
+    while second:
+        if first.val != second.val:
+            return False
+        first = first.next
+        second = second.next
+    return True

@@ -33,6 +33,25 @@ def find_cheapest_price(n, flights, src, dst, k):
     return dist[dst]
 
 
+# ==================== tests ====================
+
+
+def test(label, n, flights, src, dst, k, want):
+    ok = find_cheapest_price(n, flights, src, dst, k) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    triangle = [[0, 1, 100], [1, 2, 100], [0, 2, 500]]
+    test("one-stop", 3, triangle, 0, 2, 1, 200)
+    test("zero-stops", 3, triangle, 0, 2, 0, 500)
+    test("copy-matters", 4, [[0, 1, 1], [1, 2, 1], [2, 3, 1], [0, 3, 10]], 0, 3, 1, 10)
+    test("unreachable", 2, [], 0, 1, 1, -1)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # Dijkstra variant -> heap of (cost, city, used); skip a city seen with fewer flights
 
@@ -113,27 +132,5 @@ def find_cheapest_route(n, flights, src, dst, k):
     route.reverse()
     return route
 
-
-# ==================== tests ====================
-
-
-def test(label, n, flights, src, dst, k, want):
-    ok = find_cheapest_price(n, flights, src, dst, k) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    triangle = [[0, 1, 100], [1, 2, 100], [0, 2, 500]]
-    test("one-stop", 3, triangle, 0, 2, 1, 200)
-    test("zero-stops", 3, triangle, 0, 2, 0, 500)
-    test("copy-matters", 4, [[0, 1, 1], [1, 2, 1], [2, 3, 1], [0, 3, 10]], 0, 3, 1, 10)
-    test("unreachable", 2, [], 0, 1, 1, -1)
-
-
-main()
-
 # follow-up:
-# 1. Dijkstra variant -> heap of (cost, city, used); skip a city seen with fewer flights
-# 2. BFS by levels -> k + 1 levels from src, best price per city, push only on improvement
-# 3. return the route -> parent[round][city] when a relax wins, walk back from dst
 # 4. no stop limit (LC 743) -> 01-network-delay (plain Dijkstra)

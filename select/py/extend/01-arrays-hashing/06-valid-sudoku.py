@@ -35,6 +35,30 @@ def is_valid_sudoku(board):
     return True
 
 
+# ==================== tests ====================
+
+
+# cells = (r, c, digit) placed on an otherwise empty board
+def test(label, cells, want):
+    board = []
+    for _ in range(9):
+        board.append(["."] * 9)
+    for r, c, digit in cells:
+        board[r][c] = str(digit)
+    ok = is_valid_sudoku(board) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("ok", [(0, 0, 5), (4, 4, 5)], True)
+    test("row", [(0, 0, 5), (0, 8, 5)], False)
+    test("col", [(0, 0, 5), (8, 0, 5)], False)
+    test("box", [(0, 0, 5), (1, 1, 5)], False)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # less memory -> one int bitmask per row / column / box, bit d = digit seen
 
@@ -105,32 +129,6 @@ def solve_sudoku(board):
 
     return backtrack(0)
 
-
-# ==================== tests ====================
-
-
-# cells = (r, c, digit) placed on an otherwise empty board
-def test(label, cells, want):
-    board = []
-    for _ in range(9):
-        board.append(["."] * 9)
-    for r, c, digit in cells:
-        board[r][c] = str(digit)
-    ok = is_valid_sudoku(board) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("ok", [(0, 0, 5), (4, 4, 5)], True)
-    test("row", [(0, 0, 5), (0, 8, 5)], False)
-    test("col", [(0, 0, 5), (8, 0, 5)], False)
-    test("box", [(0, 0, 5), (1, 1, 5)], False)
-
-
-main()
-
 # follow-up:
-# 1. less memory -> one int bitmask per row / column / box, bit d = digit seen
-# 2. solve it (LC 37) -> backtrack the empty cells with the same three tables
 # 3. faster solver -> pick the empty cell with the fewest free digits first
 # 4. n^2 x n^2 board -> box = (r // n) * n + c // n, tables of size n^2

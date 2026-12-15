@@ -29,6 +29,24 @@ def can_complete_circuit(gas, cost):
     return start
 
 
+# ==================== tests ====================
+
+
+def test(label, gas, cost, want):
+    ok = can_complete_circuit(gas, cost) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("start-last", [1, 1, 5], [2, 2, 1], 2)
+    test("start-middle", [1, 4, 2], [3, 1, 2], 1)
+    test("not-enough", [1, 2], [2, 2], -1)
+    test("single", [5], [4], 0)
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # all valid starts (not unique) -> prefix sums + min after start and min before it
 
@@ -53,25 +71,6 @@ def all_starts(gas, cost):
         before = min(before, pre[i + 1])
     return result
 
-
-# ==================== tests ====================
-
-
-def test(label, gas, cost, want):
-    ok = can_complete_circuit(gas, cost) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("start-last", [1, 1, 5], [2, 2, 1], 2)
-    test("start-middle", [1, 4, 2], [3, 1, 2], 1)
-    test("not-enough", [1, 2], [2, 2], -1)
-    test("single", [5], [4], 0)
-
-
-main()
-
 # follow-up:
 # 1. why total >= 0 suffices -> the part before start is < 0, so the rest covers it
-# 2. all valid starts (not unique) -> prefix sums + min after start and min before it
 # 3. prefix view -> start = the station after the min prefix sum of gas - cost

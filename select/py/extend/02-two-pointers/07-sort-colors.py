@@ -8,27 +8,45 @@
 # values -> only 0, 1, 2
 
 
-# core idea: [0, zero_end) = 0s, [zero_end, cur) = 1s, [cur, two_start] unseen, rest = 2s;
+# core idea: [0, left) = 0s, [left, cur) = 1s, [cur, right] unseen, rest = 2s;
 # swap nums[cur] into its region
 # T: O(n), S: O(1)
 def sort_colors(nums):
-    zero_end = 0
+    left = 0
     cur = 0
-    two_start = len(nums) - 1
-    while cur <= two_start:
+    right = len(nums) - 1
+    while cur <= right:
         if nums[cur] == 0:
-            # nums[zero_end] is a known 1 (or cur itself) -> cur can advance
-            nums[zero_end], nums[cur] = nums[cur], nums[zero_end]
-            zero_end += 1
+            # nums[left] is a known 1 (or cur itself) -> cur can advance
+            nums[left], nums[cur] = nums[cur], nums[left]
+            left += 1
             cur += 1
 
         elif nums[cur] == 2:
-            # value from two_start is unseen -> cur stays
-            nums[cur], nums[two_start] = nums[two_start], nums[cur]
-            two_start -= 1
+            # value from right is unseen -> cur stays
+            nums[cur], nums[right] = nums[right], nums[cur]
+            right -= 1
 
         else:
             cur += 1
+
+
+# ==================== tests ====================
+
+
+def test(label, nums, want):
+    sort_colors(nums)
+    print(label, "PASS" if nums == want else "FAIL")
+
+
+def main():
+    test("reversed", [2, 1, 0], [0, 1, 2])
+    test("mixed", [1, 2, 0, 2, 1, 0], [0, 0, 1, 1, 2, 2])
+    test("swap-in-two", [2, 2, 0], [0, 2, 2])
+    test("single", [1], [1])
+
+
+main()
 
 
 # ==================== follow-up 1 ====================
@@ -53,14 +71,14 @@ def sort_colors_counting(nums):
 # T: O(n log k), S: O(log k)
 def sort_k_colors(nums, k):
 
-    def split(lo, hi, color_lo, color_hi):
+    def split(left, right, color_lo, color_hi):
         # one color, or at most one slot: already sorted
-        if color_lo >= color_hi or lo >= hi:
+        if color_lo >= color_hi or left >= right:
             return
         mid = (color_lo + color_hi) // 2
-        small = lo
-        cur = lo
-        large = hi
+        small = left
+        cur = left
+        large = right
         while cur <= large:
             if nums[cur] < mid:
                 nums[small], nums[cur] = nums[cur], nums[small]
@@ -71,29 +89,7 @@ def sort_k_colors(nums, k):
                 large -= 1
             else:
                 cur += 1
-        split(lo, small - 1, color_lo, mid - 1)
-        split(large + 1, hi, mid + 1, color_hi)
+        split(left, small - 1, color_lo, mid - 1)
+        split(large + 1, right, mid + 1, color_hi)
 
     split(0, len(nums) - 1, 1, k)
-
-
-# ==================== tests ====================
-
-
-def test(label, nums, want):
-    sort_colors(nums)
-    print(label, "PASS" if nums == want else "FAIL")
-
-
-def main():
-    test("reversed", [2, 1, 0], [0, 1, 2])
-    test("mixed", [1, 2, 0, 2, 1, 0], [0, 0, 1, 1, 2, 2])
-    test("swap-in-two", [2, 2, 0], [0, 2, 2])
-    test("single", [1], [1])
-
-
-main()
-
-# follow-up:
-# 1. two passes allowed -> count 0s, 1s, 2s, then overwrite; O(n)
-# 2. k colors 1..k (LintCode 143) -> counting sort O(n + k), or 3-way split on a mid color

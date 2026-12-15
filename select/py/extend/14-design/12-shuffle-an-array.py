@@ -30,6 +30,26 @@ class Shuffler:
         return shuffled
 
 
+# ==================== tests ====================
+
+
+def check(label, ok):
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    cards = [1, 2, 3, 4, 5]
+    shuffler = Shuffler(cards)
+    shuffled = shuffler.shuffle()
+    check("shuffle-is-permutation", sorted(shuffled) == cards)
+    check("reset-returns-original", shuffler.reset() == cards)
+    single = Shuffler([7])
+    check("single", single.shuffle() == [7])
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # random node of a stream (LC 382) -> reservoir: keep the i-th item with prob 1 / i
 
@@ -124,31 +144,6 @@ def reservoir_sample(stream, k):
                 picked[slot] = val
     return picked
 
-
-# ==================== tests ====================
-
-
-def check(label, ok):
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    cards = [1, 2, 3, 4, 5]
-    shuffler = Shuffler(cards)
-    shuffled = shuffler.shuffle()
-    check("shuffle-is-permutation", sorted(shuffled) == cards)
-    check("reset-returns-original", shuffler.reset() == cards)
-    single = Shuffler([7])
-    check("single", single.shuffle() == [7])
-
-
-main()
-
 # follow-up:
 # 1. why is swapping i with any of 0..n-1 biased -> n^n paths, not a multiple of n!
-# 2. random node of a stream (LC 382) -> reservoir: keep the i-th item with prob 1 / i
-# 3. random position of a target (LC 398) -> reservoir over the matches
-# 4. weighted pick (LC 528) -> prefix sums of weights, upper_bound of a random point
 # 5. O(1) insert / delete / getRandom (LC 380) -> 05-insert-delete-getrandom
-# 6. rand10 from rand7 (LC 470) -> (rand7() - 1) * 7 + rand7() is 1..49, retry past 40
-# 7. k items of a stream -> reservoir of size k: item i takes a random slot, prob k/i

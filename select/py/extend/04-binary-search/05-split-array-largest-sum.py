@@ -41,6 +41,24 @@ def split_array(nums, k):
     return lo
 
 
+# ==================== tests ====================
+
+
+def test(label, nums, k, want):
+    ok = split_array(nums, k) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("two-parts", [1, 2, 3, 4], 2, 6)
+    test("one-part", [1, 2, 3, 4], 1, 10)
+    test("each-alone", [1, 2, 3, 4], 4, 4)
+    test("big-first", [9, 1, 1, 1], 2, 9)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # DP instead -> dp[j][i] = min over split p of max(dp[j-1][p], sum(p..i-1))
 
@@ -62,26 +80,7 @@ def split_array_dp(nums, k):
                 dp[j][i] = min(dp[j][i], largest)
     return dp[k][n]
 
-
-# ==================== tests ====================
-
-
-def test(label, nums, k, want):
-    ok = split_array(nums, k) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("two-parts", [1, 2, 3, 4], 2, 6)
-    test("one-part", [1, 2, 3, 4], 1, 10)
-    test("each-alone", [1, 2, 3, 4], 4, 4)
-    test("big-first", [9, 1, 1, 1], 2, 9)
-
-
-main()
-
 # follow-up:
-# 1. DP instead -> dp[j][i] = min over split p of max(dp[j-1][p], sum(p..i-1))
 # 2. ship packages within D days (LC 1011) -> same code: cap = ship size, k = D
 # 3. min speed within h hours (LC 875) -> same search; 04-koko-bananas
 # 4. return the split itself -> run the greedy once more at the answer, record the cuts

@@ -52,6 +52,24 @@ def max_points(points):
     return best
 
 
+# ==================== tests ====================
+
+
+def test(label, points, want):
+    ok = max_points(points) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("axis-lines", [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0], [2, 0]], 4)
+    test("opposite-sides", [[1, 1], [0, 0], [2, 2], [3, 1]], 3)
+    test("reduced-slope", [[0, 0], [2, 4], [3, 6], [1, 3]], 3)
+    test("single-point", [[5, 5]], 1)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # all points collinear? (Google) -> first two distinct a, b; all (b-a) x (p-a) == 0
 
@@ -198,29 +216,5 @@ def majority_line(points, tries=60):
             return on_line
     return 0
 
-
-# ==================== tests ====================
-
-
-def test(label, points, want):
-    ok = max_points(points) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("axis-lines", [[0, 0], [0, 1], [0, 2], [0, 3], [1, 0], [2, 0]], 4)
-    test("opposite-sides", [[1, 1], [0, 0], [2, 2], [3, 1]], 3)
-    test("reduced-slope", [[0, 0], [2, 4], [3, 6], [1, 3]], 3)
-    test("single-point", [[5, 5]], 1)
-
-
-main()
-
 # follow-up:
-# 1. all points collinear? (Google) -> first two distinct a, b; all (b-a) x (p-a) == 0
-# 2. dup points -> cnt the copies of the anchor, add them to every slope's cnt
 # 3. why not float slopes -> dy / dx rounds; the reduced int pair is exact, has vertical
-# 4. detect squares (LC 2013) -> cnt map; each point on query's x fixes the other corners
-# 5. max-area rectangle, any angle (Google) -> pairs grouped by (midpoint, len)
-# 6. min area rectangle, axis-aligned (LC 939) -> set; diagonal pairs, check 2 corners
-# 7. a line holds over half the points -> try random pairs, verify each in O(n)

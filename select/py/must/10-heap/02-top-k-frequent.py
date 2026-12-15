@@ -25,6 +25,20 @@ def top_k_frequent(nums, k):
     return [value for c, value in heap]
 
 
+# ==================== tests ====================
+
+
+def main():
+    print("one", top_k_frequent([1], 1))
+    print("clear-top", top_k_frequent([1, 1, 2], 1))
+    print("k-is-all", top_k_frequent([1, 2], 2))
+    print("top-two", top_k_frequent([1, 1, 1, 2, 2, 3], 2))
+    print("negative", top_k_frequent([-1, -1, 2], 1))
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # buckets -> bucket[c] = values seen c times; scan c from n down, O(n)
 
@@ -68,14 +82,14 @@ def top_k_frequent_select(nums, k):
     vals = list(counts.keys())
     # the k most frequent start at target once vals[target] is in its sorted place
     target = len(vals) - k
-    lo = 0
-    hi = len(vals) - 1
-    while lo < hi:
-        pivot = counts[vals[random.randint(lo, hi)]]
-        # vals[lo..lt-1] < pivot, vals[lt..i-1] == pivot, vals[gt+1..hi] > pivot
-        lt = lo
-        i = lo
-        gt = hi
+    left = 0
+    right = len(vals) - 1
+    while left < right:
+        pivot = counts[vals[random.randint(left, right)]]
+        # vals[left..lt-1] < pivot, vals[lt..i-1] == pivot, vals[gt+1..right] > pivot
+        lt = left
+        i = left
+        gt = right
         while i <= gt:
             cnt = counts[vals[i]]
             if cnt < pivot:
@@ -88,9 +102,9 @@ def top_k_frequent_select(nums, k):
             else:
                 i += 1
         if target < lt:
-            hi = lt - 1
+            right = lt - 1
         elif target > gt:
-            lo = gt + 1
+            left = gt + 1
         else:
             break
     return vals[target:]
@@ -125,25 +139,7 @@ def top_k_words_heap(words, k):
         out[pos] = heapq.heappop(heap).word
     return out
 
-
-# ==================== tests ====================
-
-
-def main():
-    print("one", top_k_frequent([1], 1))
-    print("clear-top", top_k_frequent([1, 1, 2], 1))
-    print("k-is-all", top_k_frequent([1, 2], 2))
-    print("top-two", top_k_frequent([1, 1, 1, 2, 2, 3], 2))
-    print("negative", top_k_frequent([-1, -1, 2], 1))
-
-
-main()
-
 # follow-up:
-# 1. buckets -> bucket[c] = values seen c times; scan c from n down, O(n)
 # 2. ordered by frequency -> sort count items by (-c, value)
-# 3. words, ties by word (LC 692) -> sort by (-c, word), take the first k
-# 4. quickselect the distinct values by count -> O(n) average
-# 5. words in O(n log k) -> size-k heap, __lt__ puts the worse word on top
 # 6. query the top k at any time -> sorted set of (-cnt, val); erase the old key
 # 7. file too big for memory -> hash-partition into shards, top k of each, merge

@@ -29,6 +29,24 @@ def max_profit(prices):
     return max(sold, rest)
 
 
+# ==================== tests ====================
+
+
+def test(label, prices, want):
+    ok = max_profit(prices) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("cooldown-bites", [2, 5, 0, 3], 3)
+    test("rise", [1, 2, 3], 2)
+    test("fall", [3, 2, 1], 0)
+    test("empty", [], 0)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # transaction fee (LC 714) -> two states: hold, free; subtract fee on the sell
 
@@ -78,26 +96,3 @@ def max_profit_cooldown(prices, days):
         if i > 0:
             best[i] = max(best[i - 1], hold + prices[i])
     return best[n - 1]
-
-
-# ==================== tests ====================
-
-
-def test(label, prices, want):
-    ok = max_profit(prices) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("cooldown-bites", [2, 5, 0, 3], 3)
-    test("rise", [1, 2, 3], 2)
-    test("fall", [3, 2, 1], 0)
-    test("empty", [], 0)
-
-
-main()
-
-# follow-up:
-# 1. transaction fee (LC 714) -> two states: hold, free; subtract fee on the sell
-# 2. at most k transactions (LC 188) -> hold[j] / free[j] per j <= k, O(n * k)
-# 3. cooldown of d days -> buy from the best free profit of day i - d - 1

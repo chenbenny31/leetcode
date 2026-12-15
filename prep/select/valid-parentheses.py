@@ -42,6 +42,33 @@ def main():
 
 main()
 
-# one bracket type -> counter instead of stack
-# min removals make valid -> stk of open, drop the unmatched
-# min addtions -> unmatched closes + leftover opens
+# min removals to make valid -> stack of open idx, drop unmatched
+def min_remove_valid(s):
+    chars = list(s)
+    opens = []  # idx of "(" not matched yet
+    for i in range(len(chars)):
+        if chars[i] == "(":
+            opens.append(i)
+        elif chars[i] == ")":
+            if opens:
+                opens.pop()
+            else:
+                chars[i] = ""  # del extra ")"
+    for i in opens:
+        chars[i] = ""  # del extra "("
+    return "".joins(chars)
+
+# longest valid substr -> stack of idx, len = i - top
+def longest_valid(s):
+    stk = [-1]  # stk[0] = last idx no valid substr
+    best = 0
+    for i in range(len(s)):
+        if s[i] == "(":
+            stk.append(i)
+            continue
+        stk.pop()
+        if stk:
+            best = max(best, i - stk[-1])
+        else:
+            stk.append(i)
+    return best

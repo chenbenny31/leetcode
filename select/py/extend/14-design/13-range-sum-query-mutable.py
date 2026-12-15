@@ -42,6 +42,22 @@ class NumArray:
         return self.prefix(right + 1) - self.prefix(left)
 
 
+# ==================== tests ====================
+
+
+def main():
+    sums = NumArray([1, 3, 5, 7])
+    print("whole-array-16", sums.sumRange(0, 3))
+    print("inner-range-8", sums.sumRange(1, 2))
+    sums.update(1, -2)
+    print("after-update-minus-1-10", sums.sumRange(0, 1), sums.sumRange(1, 3))
+    sums.update(3, 0)
+    print("last-index-0-4", sums.sumRange(3, 3), sums.sumRange(0, 3))
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # min / max queries -> segment tree (min has no inverse, prefix subtraction fails)
 
@@ -63,18 +79,18 @@ class MinSegmentTree:
 
     def min_range(self, left, right):
         best = float("inf")
-        lo = left + self.n
-        hi = right + self.n + 1
-        while lo < hi:
-            # lo is a right child: take it and move past its parent
-            if lo % 2 == 1:
-                best = min(best, self.tree[lo])
-                lo += 1
-            if hi % 2 == 1:
-                hi -= 1
-                best = min(best, self.tree[hi])
-            lo //= 2
-            hi //= 2
+        l = left + self.n
+        r = right + self.n + 1
+        while l < r:
+            # l is a right child: take it and move past its parent
+            if l % 2 == 1:
+                best = min(best, self.tree[l])
+                l += 1
+            if r % 2 == 1:
+                r -= 1
+                best = min(best, self.tree[r])
+            l //= 2
+            r //= 2
         return best
 
 
@@ -106,15 +122,15 @@ def count_inversions(nums):
     vals = nums[:]
     buf = [0] * len(vals)
 
-    def sort(lo, hi):
-        if hi - lo < 2:
+    def sort(l, r):
+        if r - l < 2:
             return 0
-        mid = (lo + hi) // 2
-        total = sort(lo, mid) + sort(mid, hi)
-        i = lo
+        mid = (l + r) // 2
+        total = sort(l, mid) + sort(mid, r)
+        i = l
         j = mid
-        for k in range(lo, hi):
-            if i < mid and (j == hi or vals[i] <= vals[j]):
+        for k in range(l, r):
+            if i < mid and (j == r or vals[i] <= vals[j]):
                 buf[k] = vals[i]
                 i += 1
             else:
@@ -122,7 +138,7 @@ def count_inversions(nums):
                 j += 1
                 # every value still in the left half is bigger than this one
                 total += mid - i
-        for k in range(lo, hi):
+        for k in range(l, r):
             vals[k] = buf[k]
         return total
 
@@ -163,12 +179,12 @@ class RangeAddArray:
 # T: O(log m * log n) update / sumRegion, S: O(m * n)
 class NumMatrix:
     def __init__(self, matrix):
-        rows = len(matrix)
-        cols = len(matrix[0])
-        self.vals = [[0] * cols for _ in range(rows)]
-        self.tree = [[0] * (cols + 1) for _ in range(rows + 1)]
-        for r in range(rows):
-            for c in range(cols):
+        m = len(matrix)
+        n = len(matrix[0])
+        self.vals = [[0] * n for _ in range(m)]
+        self.tree = [[0] * (n + 1) for _ in range(m + 1)]
+        for r in range(m):
+            for c in range(n):
                 self.update(r, c, matrix[r][c])
 
     def update(self, row, col, val):
@@ -182,12 +198,12 @@ class NumMatrix:
                 j += j & -j
             i += i & -i
 
-    # sum of the first rows x cols block
-    def prefix(self, rows, cols):
+    # sum of the first m x n block
+    def prefix(self, m, n):
         total = 0
-        i = rows
+        i = m
         while i > 0:
-            j = cols
+            j = n
             while j > 0:
                 total += self.tree[i][j]
                 j -= j & -j
@@ -226,28 +242,5 @@ class FastBuildNumArray(NumArray):
             if parent < len(self.tree):
                 self.tree[parent] += self.tree[i]
 
-
-# ==================== tests ====================
-
-
-def main():
-    sums = NumArray([1, 3, 5, 7])
-    print("whole-array-16", sums.sumRange(0, 3))
-    print("inner-range-8", sums.sumRange(1, 2))
-    sums.update(1, -2)
-    print("after-update-minus-1-10", sums.sumRange(0, 1), sums.sumRange(1, 3))
-    sums.update(3, 0)
-    print("last-index-0-4", sums.sumRange(3, 3), sums.sumRange(0, 3))
-
-
-main()
-
 # follow-up:
-# 1. min / max queries -> segment tree (min has no inverse, prefix subtraction fails)
 # 2. range add + range sum -> segment tree with lazy tags
-# 3. cnt smaller after self (LC 315) -> BIT over value ranks; scan from right, query, add
-# 4. cnt inversions -> the same scan, or merge sort counting the cross pairs
-# 5. range add + point query -> BIT over the diff array: add at left, take at right + 1
-# 6. 2D version (LC 308) -> BIT of BITs: two nested loops, 4-corner inclusion-exclusion
-# 7. immutable version (LC 303) -> plain prefix sums, O(1) per query
-# 8. O(n) build -> add each node once into its parent i + (i & -i)

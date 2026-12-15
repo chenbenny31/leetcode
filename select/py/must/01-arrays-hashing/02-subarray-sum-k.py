@@ -25,6 +25,27 @@ def subarray_sum(nums, k):
     return count
 
 
+# ==================== tests ====================
+
+
+def test(label, nums, k, want):
+    ok = subarray_sum(nums, k) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("empty", [], 0, 0)
+    test("single-hit", [3], 3, 1)
+    test("single-miss", [1], 3, 0)
+    test("from-start", [1, 2], 3, 1)
+    test("overlapping", [1, 1, 1], 2, 2)
+    test("negative", [1, -1, 1], 1, 3)
+    test("zero-k", [0, 0], 0, 3)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # all nums positive -> sliding window, O(1) space
 
@@ -33,12 +54,12 @@ def subarray_sum_positive(nums, k):
     total = 0
     left = 0
     count = 0
-    for r in range(len(nums)):
-        total += nums[r]
-        while total > k and left <= r:
+    for right in range(len(nums)):
+        total += nums[right]
+        while total > k and left <= right:
             total -= nums[left]
             left += 1
-        if total == k and left <= r:
+        if total == k and left <= right:
             count += 1
     return count
 
@@ -67,7 +88,7 @@ def max_len_sum_k(nums, k):
 
 # LC 974: two prefixes with the same remainder bound a subarray divisible by k
 def subarrays_div_by_k(nums, k):
-    # seen[r] = num of prefixes so far with prefix % k == r
+    # seen[right] = num of prefixes so far with prefix % k == right
     seen = defaultdict(int, {0: 1})
     prefix = 0
     count = 0
@@ -78,30 +99,6 @@ def subarrays_div_by_k(nums, k):
         seen[prefix] += 1
     return count
 
-
-# ==================== tests ====================
-
-
-def test(label, nums, k, want):
-    ok = subarray_sum(nums, k) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("empty", [], 0, 0)
-    test("single-hit", [3], 3, 1)
-    test("single-miss", [1], 3, 0)
-    test("from-start", [1, 2], 3, 1)
-    test("overlapping", [1, 1, 1], 2, 2)
-    test("negative", [1, -1, 1], 1, 3)
-    test("zero-k", [0, 0], 0, 3)
-
-
-main()
-
 # follow-up:
-# 1. all nums positive -> sliding window, O(1) space
-# 2. longest subarray with sum k -> first[p] = first idx of prefix p; j - first[p - k]
-# 3. sum divisible by k (LC 974) -> key = prefix % k
 # 4. equal 0s and 1s (LC 525) -> 0 counts as -1, longest subarray with sum 0
 # 5. submatrices with sum k (LC 1074) -> fix top and bottom rows, this on col sums

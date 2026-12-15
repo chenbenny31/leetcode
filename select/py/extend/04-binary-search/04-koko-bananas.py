@@ -34,8 +34,26 @@ def min_eating_speed(piles, h):
     return lo
 
 
+# ==================== tests ====================
+
+
+def test(label, piles, h, want):
+    ok = min_eating_speed(piles, h) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("tight", [4, 9], 3, 5)
+    test("one-hour-per-pile", [4, 9], 2, 9)
+    test("plenty-of-time", [4, 9], 100, 1)
+    test("single-pile", [7], 3, 3)
+
+
+main()
+
+
 # ==================== follow-up 3 ====================
-# max the min gap (LC 1552) -> LAST feasible: lo = mid (mid rounded up) / hi = mid - 1
+# max the min gap (LC 1552) -> last feasible, round mid up and keep it if feasible
 
 # place m balls at sorted positions so the closest pair is as far apart as possible
 # T: O(n log n + n log R), S: O(1) besides the sort
@@ -100,29 +118,8 @@ def min_max_station_gap(stations, k):
             hi = mid
     return hi
 
-
-# ==================== tests ====================
-
-
-def test(label, piles, h, want):
-    ok = min_eating_speed(piles, h) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("tight", [4, 9], 3, 5)
-    test("one-hour-per-pile", [4, 9], 2, 9)
-    test("plenty-of-time", [4, 9], 100, 1)
-    test("single-pile", [7], 3, 3)
-
-
-main()
-
 # follow-up:
 # 1. how to recognize -> "min val such that check(val) passes", check monotonic in val
 # 2. ship in D days (LC 1011), split array (LC 410) -> 05-split-array-largest-sum
-# 3. max the min gap (LC 1552) -> LAST feasible: lo = mid (mid rounded up) / hi = mid - 1
-# 4. cutting ribbons (LC 1891) -> last feasible len in [0, max]; lo = 0 means "none"
 # 5. h < num of piles -> return -1 before the search
-# 6. real-valued answer -> no + 1 / - 1; halve ~100 times with lo = mid / hi = mid
 # 7. minimax path -> binary search the limit, BFS check; 09-advanced-graphs/04

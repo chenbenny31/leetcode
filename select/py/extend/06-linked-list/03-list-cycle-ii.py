@@ -34,6 +34,37 @@ def detect_cycle(head):
     return None
 
 
+# ==================== tests ====================
+
+
+# vals linked in order, the tail pointing at node pos (-1 = no cycle)
+def test(label, vals, pos):
+    nodes = []
+    for val in vals:
+        nodes.append(ListNode(val))
+    for i in range(len(nodes) - 1):
+        nodes[i].next = nodes[i + 1]
+    head = None
+    if nodes:
+        head = nodes[0]
+    want = None
+    if pos >= 0:
+        nodes[-1].next = nodes[pos]
+        want = nodes[pos]
+    ok = detect_cycle(head) is want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("entry-middle", [1, 2, 3, 4, 5], 2)
+    test("entry-head", [1, 2, 3], 0)
+    test("self-loop", [1, 2, 3], 2)
+    test("no-cycle", [1, 2, 3], -1)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # only detect a cycle (LC 141) -> return True at the first meeting
 
@@ -155,43 +186,5 @@ def remove_nth_from_end(head, n):
     trail.next = trail.next.next
     return dummy.next
 
-
-# ==================== tests ====================
-
-
-# vals linked in order, the tail pointing at node pos (-1 = no cycle)
-def test(label, vals, pos):
-    nodes = []
-    for val in vals:
-        nodes.append(ListNode(val))
-    for i in range(len(nodes) - 1):
-        nodes[i].next = nodes[i + 1]
-    head = None
-    if nodes:
-        head = nodes[0]
-    want = None
-    if pos >= 0:
-        nodes[-1].next = nodes[pos]
-        want = nodes[pos]
-    ok = detect_cycle(head) is want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("entry-middle", [1, 2, 3, 4, 5], 2)
-    test("entry-head", [1, 2, 3], 0)
-    test("self-loop", [1, 2, 3], 2)
-    test("no-cycle", [1, 2, 3], -1)
-
-
-main()
-
 # follow-up:
-# 1. only detect a cycle (LC 141) -> return True at the first meeting
-# 2. cycle len -> after meeting, step slow around until back at fast
-# 3. O(n) space ok -> set of visited nodes; the first repeat is the entry
-# 4. find the duplicate (LC 287) -> pos i is a node, nums[i] its next; dup = cycle entry
-# 5. happy number (LC 202) -> slow / fast on digit-square-sum; meet at != 1 -> False
-# 6. middle of list (LC 876) -> slow is at mid when fast hits the end
-# 7. remove n-th from end (LC 19) -> two pointers n apart, start from a dummy
 # 8. palindrome (LC 234) / reorder (LC 143) -> mid, reverse 2nd half, compare / interleave

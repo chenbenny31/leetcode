@@ -37,6 +37,27 @@ def can_finish(n, prereqs):
     return taken == n
 
 
+# ==================== tests ====================
+
+
+def test(label, n, prereqs, want):
+    ok = can_finish(n, prereqs) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("no-prereqs", 1, [], True)
+    test("chain", 2, [[1, 0]], True)
+    test("two-cycle", 2, [[1, 0], [0, 1]], False)
+    test("self-loop", 1, [[0, 0]], False)
+    test("diamond", 4, [[1, 0], [2, 0], [3, 1], [3, 2]], True)
+    test("duplicate-pair", 2, [[1, 0], [1, 0]], True)
+    test("cycle-after-start", 3, [[1, 0], [2, 1], [1, 2]], False)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # return an order (LC 210) -> append cur when popped; [] if fewer than n taken
 
@@ -196,31 +217,5 @@ def find_cycle(n, prereqs):
                 return cycle
     return []
 
-
-# ==================== tests ====================
-
-
-def test(label, n, prereqs, want):
-    ok = can_finish(n, prereqs) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("no-prereqs", 1, [], True)
-    test("chain", 2, [[1, 0]], True)
-    test("two-cycle", 2, [[1, 0], [0, 1]], False)
-    test("self-loop", 1, [[0, 0]], False)
-    test("diamond", 4, [[1, 0], [2, 0], [3, 1], [3, 2]], True)
-    test("duplicate-pair", 2, [[1, 0], [1, 0]], True)
-    test("cycle-after-start", 3, [[1, 0], [2, 1], [1, 2]], False)
-
-
-main()
-
 # follow-up:
-# 1. return an order (LC 210) -> append cur when popped; [] if fewer than n taken
-# 2. DFS instead -> three colors; reaching a gray node means a cycle
-# 3. min semesters (LC 1136) -> BFS by layers, count the layers
-# 4. min total time (LC 2050) -> along the topological order, finish = max of prereqs
-# 5. name one cycle -> three-color DFS keeps the path; cut at the repeated course
 # 6. smallest order first -> a min-heap instead of the queue

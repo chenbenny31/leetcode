@@ -57,6 +57,24 @@ def word_break(s, word_dict):
     return dp[n]
 
 
+# ==================== tests ====================
+
+
+def test(label, s, word_dict, want):
+    ok = word_break(s, word_dict) == want and word_break_memo(s, word_dict) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("two-words", "applepen", ["apple", "pen"], True)
+    test("greedy-trap", "abcd", ["a", "abc", "bcd"], True)
+    test("reuse", "aaaaa", ["aa", "aaa"], True)
+    test("no-split", "aaaa", ["aaa"], False)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # all sentences (LC 140) -> backtracking; memo start -> the sentences of s[start:]
 
@@ -140,27 +158,3 @@ def num_decodings(s):
         if i >= 2 and 10 <= int(s[i - 2:i]) <= 26:
             dp[i] += dp[i - 2]
     return dp[n]
-
-
-# ==================== tests ====================
-
-
-def test(label, s, word_dict, want):
-    ok = word_break(s, word_dict) == want and word_break_memo(s, word_dict) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("two-words", "applepen", ["apple", "pen"], True)
-    test("greedy-trap", "abcd", ["a", "abc", "bcd"], True)
-    test("reuse", "aaaaa", ["aa", "aaa"], True)
-    test("no-split", "aaaa", ["aaa"], False)
-
-
-main()
-
-# follow-up:
-# 1. all sentences (LC 140) -> backtracking; memo start -> the sentences of s[start:]
-# 2. huge dict -> hash set; try only s[j:i] for j in [i - max_len, i)
-# 3. cnt the spellings (element symbols, Morse) -> dp[i] += dp[i - len] per match
-# 4. decode ways (LC 91) -> dp[i] from one digit (not '0') and two digits (10..26)

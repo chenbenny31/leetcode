@@ -28,6 +28,24 @@ def max_product(nums):
     return best
 
 
+# ==================== tests ====================
+
+
+def test(label, nums, want):
+    ok = max_product(nums) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("two-negatives", [-2, 3, -4], 24)
+    test("zero-split", [2, 0, 3, 4], 12)
+    test("zero-beats-neg", [-1, 0, -2], 0)
+    test("single-negative", [-3], -3)
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # return the subarray -> keep where max_here and min_here started, swap them together
 
@@ -89,26 +107,6 @@ def get_max_len(nums):
         best = max(best, pos)
     return best
 
-
-# ==================== tests ====================
-
-
-def test(label, nums, want):
-    ok = max_product(nums) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("two-negatives", [-2, 3, -4], 24)
-    test("zero-split", [2, 0, 3, 4], 12)
-    test("zero-beats-neg", [-1, 0, -2], 0)
-    test("single-negative", [-3], -3)
-
-
-main()
-
 # follow-up:
 # 1. max sum subarray (LC 53) -> only max_here: max(num, max_here + num)
-# 2. return the subarray -> keep where max_here and min_here started, swap them together
-# 3. longest subarray with a positive product (LC 1567) -> lengths pos / neg ending here
 # 4. other method -> prefix and suffix products, reset to 1 after a zero

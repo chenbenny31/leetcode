@@ -37,6 +37,24 @@ def min_cost_to_hire_workers(quality, wage, k):
     return best
 
 
+# ==================== tests ====================
+
+
+def test(label, quality, wage, k, want):
+    ok = abs(min_cost_to_hire_workers(quality, wage, k) - want) < 1e-9
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("k-one", [2, 5], [8, 10], 1, 8.0)
+    test("hire-all", [1, 2, 3], [3, 2, 3], 3, 18.0)
+    test("drop-big-quality", [1, 10, 1], [1, 10, 3], 2, 6.0)
+    test("fraction", [3, 2], [4, 1], 2, 20.0 / 3)
+
+
+main()
+
+
 # ==================== follow-up 3 ====================
 # team of at most k, max sum(speed) * min(efficiency) (LC 1383) -> same shape
 
@@ -60,25 +78,6 @@ def max_performance(n, speed, efficiency, k):
         best = max(best, sum_speed * eff)
     return best % 1000000007
 
-
-# ==================== tests ====================
-
-
-def test(label, quality, wage, k, want):
-    ok = abs(min_cost_to_hire_workers(quality, wage, k) - want) < 1e-9
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("k-one", [2, 5], [8, 10], 1, 8.0)
-    test("hire-all", [1, 2, 3], [3, 2, 3], 3, 18.0)
-    test("drop-big-quality", [1, 10, 1], [1, 10, 3], 2, 6.0)
-    test("fraction", [3, 2], [4, 1], 2, 20.0 / 3)
-
-
-main()
-
 # follow-up:
 # 1. why pop the largest quality -> rate is fixed, so keep the k smallest qualities
 # 2. no float in the sort -> C++ comparator w1 * q2 < w2 * q1; here key Fraction(w, q)
-# 3. team of at most k, max sum(speed) * min(efficiency) (LC 1383) -> same shape

@@ -101,6 +101,25 @@ class LFUCache:
         self.min_freq = 1
 
 
+# ==================== tests ====================
+
+
+def main():
+    cache = LFUCache(2)
+    cache.put(1, 1)
+    cache.put(2, 2)
+    cache.put(3, 3)
+    print("tie-evicts-lru-minus-1", cache.get(1))
+    print("hit-2", cache.get(2))
+    cache.put(4, 4)
+    print("evict-least-freq-minus-1", cache.get(3))
+    cache.put(2, 20)
+    print("update-20", cache.get(2))
+
+
+main()
+
+
 # ==================== follow-up 3 ====================
 # OrderedDict allowed -> lists[f] = OrderedDict of keys; popitem(last=False) evicts
 
@@ -148,26 +167,6 @@ class OrderedLFU:
         self.add_to(1, key)
         self.min_freq = 1
 
-
-# ==================== tests ====================
-
-
-def main():
-    cache = LFUCache(2)
-    cache.put(1, 1)
-    cache.put(2, 2)
-    cache.put(3, 3)
-    print("tie-evicts-lru-minus-1", cache.get(1))
-    print("hit-2", cache.get(2))
-    cache.put(4, 4)
-    print("evict-least-freq-minus-1", cache.get(3))
-    cache.put(2, 20)
-    print("update-20", cache.get(2))
-
-
-main()
-
 # follow-up:
 # 1. why not a heap of (freq, time) -> O(log n) per op plus stale entries
 # 2. LRU (LC 146) -> the same thing with a single list: 01-lru-cache
-# 3. OrderedDict allowed -> lists[f] = OrderedDict of keys; popitem(last=False) evicts

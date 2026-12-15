@@ -63,6 +63,24 @@ def one_letter_neighbors(word, words):
     return out
 
 
+# ==================== tests ====================
+
+
+def test(label, begin_word, end_word, word_list, want):
+    ok = ladder_length(begin_word, end_word, word_list) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("cat-to-dog", "cat", "dog", ["cot", "cog", "dog"], 4)
+    test("one-step", "cat", "cot", ["cot"], 2)
+    test("end-missing", "cat", "dog", ["cot", "cog"], 0)
+    test("unreachable", "cat", "dog", ["cot", "dog"], 0)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # faster in practice -> bidirectional BFS: expand the smaller frontier until they touch
 
@@ -203,28 +221,6 @@ def sliding_puzzle(board):
         moves += 1
     return -1
 
-
-# ==================== tests ====================
-
-
-def test(label, begin_word, end_word, word_list, want):
-    ok = ladder_length(begin_word, end_word, word_list) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("cat-to-dog", "cat", "dog", ["cot", "cog", "dog"], 4)
-    test("one-step", "cat", "cot", ["cot"], 2)
-    test("end-missing", "cat", "dog", ["cot", "cog"], 0)
-    test("unreachable", "cat", "dog", ["cot", "dog"], 0)
-
-
-main()
-
 # follow-up:
-# 1. faster in practice -> bidirectional BFS: expand the smaller frontier until they touch
-# 2. all shortest ladders (LC 126) -> parents[nxt] per layer (erase per layer), backtrack
-# 3. open the lock (LC 752) / genetic mutation (LC 433) -> same BFS on implicit states
-# 4. sliding puzzle (LC 773) -> state = board as str; swap 0 with adjacent; visited set
 # 5. why BFS not DFS -> unweighted edges: BFS reaches a word first by a shortest path
 # 6. big alphabet -> bucket words by wildcard pattern ("h*t") instead of trying letters

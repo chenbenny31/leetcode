@@ -29,6 +29,19 @@ def k_closest(points, k):
     return result
 
 
+# ==================== tests ====================
+
+
+def main():
+    result = k_closest([[3, 3], [1, 0], [-2, 2], [5, 5]], 2)
+    print("two-nearest-expect-[1,0]-[-2,2]", result)
+    print("all-expect-[1,1]-[0,2]", k_closest([[1, 1], [0, 2]], 2))
+    print("origin-expect-[0,0]", k_closest([[0, 0], [-1, -1]], 1))
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # O(n) average -> quickselect on squared dist, return the first k
 
@@ -42,14 +55,14 @@ def squared_dist(point):
 def k_closest_select(points, k):
     points = points[:]
     target = k - 1
-    lo = 0
-    hi = len(points) - 1
-    while lo < hi:
-        pivot = squared_dist(points[random.randint(lo, hi)])
-        # [lo, lt) < pivot, [lt, i) == pivot, (gt, hi] > pivot
-        lt = lo
-        i = lo
-        gt = hi
+    left = 0
+    right = len(points) - 1
+    while left < right:
+        pivot = squared_dist(points[random.randint(left, right)])
+        # [left, lt) < pivot, [lt, i) == pivot, (gt, right] > pivot
+        lt = left
+        i = left
+        gt = right
         while i <= gt:
             dist = squared_dist(points[i])
             if dist < pivot:
@@ -62,9 +75,9 @@ def k_closest_select(points, k):
             else:
                 i += 1
         if target < lt:
-            hi = lt - 1
+            right = lt - 1
         elif target > gt:
-            lo = gt + 1
+            left = gt + 1
         else:
             break
     return points[:k]
@@ -93,23 +106,8 @@ class KClosest:
             result.append([x, y])
         return result
 
-
-# ==================== tests ====================
-
-
-def main():
-    result = k_closest([[3, 3], [1, 0], [-2, 2], [5, 5]], 2)
-    print("two-nearest-expect-[1,0]-[-2,2]", result)
-    print("all-expect-[1,1]-[0,2]", k_closest([[1, 1], [0, 2]], 2))
-    print("origin-expect-[0,0]", k_closest([[0, 0], [-1, -1]], 1))
-
-
-main()
-
 # follow-up:
-# 1. O(n) average -> quickselect on squared dist (as in 01-kth-largest), return first k
 # 2. closest to (px, py) -> same heap with dx = x - px, dy = y - py
 # 3. large coordinates -> squared dist in C++ long long
-# 4. stream, query the k closest any time -> keep the size-k max-heap alive between adds
 # 5. many queries with different centers -> k-d tree or grid of buckets
 # 6. all in memory -> heapify (dist, slot), pop k times: O(n + k log n)

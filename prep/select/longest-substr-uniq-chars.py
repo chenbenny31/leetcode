@@ -35,6 +35,32 @@ def main():
 
 main()
 
-# return substr -> keep start, len of best
-# at most k distinct chars -> count dict, thrink while len(count) > k
-# at most k replacement -> win-len - max-freq <= k
+# at most k distinct char, count dict, shrink while len(count) > k
+def longest_k_distinct(s, k):
+    freq = {}  # count of c inside win
+    left = 0
+    best = 0
+    for right in range(len(s)):
+        freq[s[right]] = freq.get(s[right], 0) + 1
+        while len(freq) > k:
+            freq[s[left]] -= 1
+            if freq[s[left]] == 0:
+                del freq[s[left]]
+            left += 1
+        best = max(best, right - left + 1)
+    return best
+
+# at most k replace to make identical, win-len - max-freq <= k
+def character_replacement(s, k):
+    freq = {}  # compose of win, ch:cnt
+    left = 0
+    max_freq = 0  # stale increasing
+    for right in range(len(s)):
+        freq[s[right]] = freq.get(s[right], 0) + 1
+        max_freq = max(max_freq, count[s[right]])
+        if right - left + 1 - max_freq > k:
+            freq[s[left]] -= 1
+            left += 1
+        best = max(best, right - left + 1)
+    return best
+

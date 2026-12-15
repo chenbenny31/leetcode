@@ -38,6 +38,24 @@ def multiply(a, b):
     return to_str(digits)
 
 
+# ==================== tests ====================
+
+
+def test(label, a, b, want):
+    ok = multiply(a, b) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("carries", "99", "99", "9801")
+    test("different-lengths", "12", "345", "4140")
+    test("zero-operand", "0", "345", "0")
+    test("beyond-64-bit", "10000000000", "10000000000", "100000000000000000000")
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # add strs (LC 415) / add binary (LC 67) -> two ptrs from the right with carry
 
@@ -187,30 +205,5 @@ def divide_small(a, d):
         rest %= d
     return to_str(digits), rest
 
-
-# ==================== tests ====================
-
-
-def test(label, a, b, want):
-    ok = multiply(a, b) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("carries", "99", "99", "9801")
-    test("different-lengths", "12", "345", "4140")
-    test("zero-operand", "0", "345", "0")
-    test("beyond-64-bit", "10000000000", "10000000000", "100000000000000000000")
-
-
-main()
-
 # follow-up:
-# 1. add strs (LC 415) / add binary (LC 67) -> two ptrs from the right with carry
-# 2. subtract strs (Google) -> swap so the larger is on top; borrow, strip zeros
-# 3. plus one (LC 66) -> from the right: 9 -> 0 and carry on; else digit + 1 and stop
 # 4. add two nums as linked lists (LC 2) -> dummy head + carry: 02-merge-two-lists
-# 5. lists in forward order (LC 445) -> two stacks, build the result from the back
-# 6. negative inputs -> strip the signs, multiply, add '-' if exactly one is negative
-# 7. factorial of a large n -> digit list, least significant first, multiply by 2..n
-# 8. big num / small int -> left to right: rest = rest * 10 + digit, emit rest // d

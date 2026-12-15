@@ -20,10 +20,9 @@ def rotate_copy(nums, k):
         nums[i] = result[i]
 
 
-# reverses nums[lo..hi) in place (C++: std::reverse)
-def reverse_range(nums, lo, hi):
-    left = lo
-    right = hi - 1
+# reverses nums[left..right) in place (C++: std::reverse)
+def reverse_range(nums, left, right):
+    right -= 1
     while left < right:
         nums[left], nums[right] = nums[right], nums[left]
         left += 1
@@ -40,6 +39,27 @@ def rotate(nums, k):
     reverse_range(nums, 0, n)
     reverse_range(nums, 0, k)
     reverse_range(nums, k, n)
+
+
+# ==================== tests ====================
+
+
+def test(label, nums, k, want):
+    copied = nums[:]
+    reversed_nums = nums[:]
+    rotate_copy(copied, k)
+    rotate(reversed_nums, k)
+    ok = copied == want and reversed_nums == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("basic", [1, 2, 3, 4], 1, [4, 1, 2, 3])
+    test("big-k", [1, 2, 3], 4, [3, 1, 2])
+    test("zero", [1, 2], 0, [1, 2])
+
+
+main()
 
 
 # ==================== follow-up 1 ====================
@@ -77,28 +97,3 @@ def rotate_cycles(nums, k):
             if cur == start:
                 break
         start += 1
-
-
-# ==================== tests ====================
-
-
-def test(label, nums, k, want):
-    copied = nums[:]
-    reversed_nums = nums[:]
-    rotate_copy(copied, k)
-    rotate(reversed_nums, k)
-    ok = copied == want and reversed_nums == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("basic", [1, 2, 3, 4], 1, [4, 1, 2, 3])
-    test("big-k", [1, 2, 3], 4, [3, 1, 2])
-    test("zero", [1, 2], 0, [1, 2])
-
-
-main()
-
-# follow-up:
-# 1. rotate left by k -> reverse the first k, then the rest, then all
-# 2. one write per value -> follow the cycles i -> (i + k) % n until n values are placed

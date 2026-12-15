@@ -47,6 +47,24 @@ def can_partition_k_subsets(nums, k):
     return dfs(0)
 
 
+# ==================== tests ====================
+
+
+def test(label, nums, k, want):
+    ok = can_partition_k_subsets(nums, k) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("three-buckets", [1, 3, 2, 2, 3, 1], 3, True)
+    test("sum-not-divisible", [1, 2, 4], 2, False)
+    test("number-over-target", [5, 1, 1, 1], 2, False)
+    test("divisible-but-stuck", [3, 3, 3, 3], 3, False)
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # fair cookies (LC 2305) -> same buckets; track the max bucket, keep the min
 
@@ -100,26 +118,6 @@ def can_partition_bitmask(nums, k):
             dp[mask | (1 << i)] = (dp[mask] + nums[i]) % target
     return dp[(1 << n) - 1] == 0
 
-
-# ==================== tests ====================
-
-
-def test(label, nums, k, want):
-    ok = can_partition_k_subsets(nums, k) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("three-buckets", [1, 3, 2, 2, 3, 1], 3, True)
-    test("sum-not-divisible", [1, 2, 4], 2, False)
-    test("number-over-target", [5, 1, 1, 1], 2, False)
-    test("divisible-but-stuck", [3, 3, 3, 3], 3, False)
-
-
-main()
-
 # follow-up:
 # 1. matchsticks to square (LC 473) -> same function with k = 4
-# 2. fair cookies (LC 2305) -> same buckets; track the max bucket, keep the min
-# 3. bitmask DP -> dp[mask] = sum in the open bucket once mask is placed, O(n * 2^n)
 # 4. two subsets only (LC 416) -> 0/1 knapsack to total / 2 (13-dp/07)

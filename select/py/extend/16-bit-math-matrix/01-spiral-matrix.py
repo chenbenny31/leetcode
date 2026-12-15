@@ -11,10 +11,12 @@
 # bound after each side
 # T: O(m * n), S: O(1) + output
 def spiral_order(matrix):
+    m = len(matrix)
+    n = len(matrix[0])
     top = 0
-    bottom = len(matrix) - 1
+    bottom = m - 1
     left = 0
-    right = len(matrix[0]) - 1
+    right = n - 1
     result = []
     while top <= bottom and left <= right:
         for c in range(left, right + 1):
@@ -37,6 +39,25 @@ def spiral_order(matrix):
                 result.append(matrix[r][left])
             left += 1
     return result
+
+
+# ==================== tests ====================
+
+
+def test(label, matrix, want):
+    ok = spiral_order(matrix) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("one-row", [[1, 2, 3]], [1, 2, 3])
+    test("one-col", [[1], [2], [3]], [1, 2, 3])
+    test("tall", [[1, 2], [3, 4], [5, 6], [7, 8]], [1, 2, 4, 6, 8, 7, 5, 3])
+    test("wide-center-row", [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]],
+         [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7])
+
+
+main()
 
 
 # ==================== follow-up 1 ====================
@@ -159,46 +180,20 @@ def game_of_life(board):
 # spiral outward from a cell (LC 885) -> arm lens 1,1,2,2,...; keep in-bounds cells
 
 # T: O(max(m, n)^2), S: O(1) + output
-def spiral_from(rows, cols, start_row, start_col):
+def spiral_from(m, n, start_row, start_col):
     result = [[start_row, start_col]]
     r = start_row
     c = start_col
     d = 0
     length = 1
-    while len(result) < rows * cols:
+    while len(result) < m * n:
         # two arms share one len
         for _ in range(2):
             for _ in range(length):
                 r += TURNS[d][0]
                 c += TURNS[d][1]
-                if 0 <= r < rows and 0 <= c < cols:
+                if 0 <= r < m and 0 <= c < n:
                     result.append([r, c])
             d = (d + 1) % 4
         length += 1
     return result
-
-
-# ==================== tests ====================
-
-
-def test(label, matrix, want):
-    ok = spiral_order(matrix) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("one-row", [[1, 2, 3]], [1, 2, 3])
-    test("one-col", [[1], [2], [3]], [1, 2, 3])
-    test("tall", [[1, 2], [3, 4], [5, 6], [7, 8]], [1, 2, 4, 6, 8, 7, 5, 3])
-    test("wide-center-row", [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]],
-         [1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7])
-
-
-main()
-
-# follow-up:
-# 1. spiral matrix II (LC 59) -> same four bounds, write an increasing value
-# 2. direction-array version -> deltas + visited grid, turn right when blocked
-# 3. set matrix zeroes (LC 73) -> first row / column as marks + two flags for themselves
-# 4. game of life (LC 289) -> old state in bit 0, new in bit 1, then shift right
-# 5. spiral outward from a cell (LC 885) -> arm lens 1,1,2,2,...; keep in-bounds cells

@@ -35,6 +35,24 @@ def is_bipartite(graph):
     return True
 
 
+# ==================== tests ====================
+
+
+def test(label, graph, want):
+    ok = is_bipartite(graph) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("square", [[1, 3], [0, 2], [1, 3], [0, 2]], True)
+    test("triangle", [[1, 2], [0, 2], [0, 1]], False)
+    test("odd-far", [[1], [0], [3, 4], [2, 4], [2, 3]], False)
+    test("isolated", [[]], True)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # edge list / dislike pairs (LC 886) -> build the graph both ways, same BFS
 
@@ -47,7 +65,24 @@ def possible_bipartition(n, dislikes):
     for a, b in dislikes:
         graph[a - 1].append(b - 1)
         graph[b - 1].append(a - 1)
-    return is_bipartite(graph)
+
+    # color[u] = 0 / 1, -1 = not visited yet
+    color = [-1] * n
+    for start in range(n):
+        if color[start] != -1:
+            continue
+        color[start] = 0
+        # colored nodes whose neighbors are unchecked
+        q = deque([start])
+        while q:
+            cur = q.popleft()
+            for nxt in graph[cur]:
+                if color[nxt] == -1:
+                    color[nxt] = 1 - color[cur]
+                    q.append(nxt)
+                elif color[nxt] == color[cur]:
+                    return False
+    return True
 
 
 # ==================== follow-up 2 ====================
@@ -86,25 +121,3 @@ def is_bipartite_union_find(graph):
             # all neighbors of u belong to the other side
             unite(parent, size, graph[u][0], v)
     return True
-
-
-# ==================== tests ====================
-
-
-def test(label, graph, want):
-    ok = is_bipartite(graph) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("square", [[1, 3], [0, 2], [1, 3], [0, 2]], True)
-    test("triangle", [[1, 2], [0, 2], [0, 1]], False)
-    test("odd-far", [[1], [0], [3, 4], [2, 4], [2, 3]], False)
-    test("isolated", [[]], True)
-
-
-main()
-
-# follow-up:
-# 1. edge list / dislike pairs (LC 886) -> build the graph both ways, same BFS
-# 2. union-find -> union all neighbors of u; u in the same set as a neighbor = False

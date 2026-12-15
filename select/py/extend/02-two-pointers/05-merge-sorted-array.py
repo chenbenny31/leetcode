@@ -26,6 +26,24 @@ def merge(nums1, m, nums2, n):
         write -= 1
 
 
+# ==================== tests ====================
+
+
+def test(label, nums1, m, nums2, want):
+    merge(nums1, m, nums2, len(nums2))
+    print(label, "PASS" if nums1 == want else "FAIL")
+
+
+def main():
+    test("interleave", [1, 4, 0, 0], 2, [2, 3], [1, 2, 3, 4])
+    test("all-smaller", [5, 6, 0], 2, [1], [1, 5, 6])
+    test("empty-first", [0, 0], 0, [1, 2], [1, 2])
+    test("empty-second", [3], 1, [], [3])
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # descending inputs -> place the smaller tail value at the back instead
 
@@ -62,26 +80,6 @@ def sorted_squares(nums):
             right -= 1
     return out
 
-
-# ==================== tests ====================
-
-
-def test(label, nums1, m, nums2, want):
-    merge(nums1, m, nums2, len(nums2))
-    print(label, "PASS" if nums1 == want else "FAIL")
-
-
-def main():
-    test("interleave", [1, 4, 0, 0], 2, [2, 3], [1, 2, 3, 4])
-    test("all-smaller", [5, 6, 0], 2, [1], [1, 5, 6])
-    test("empty-first", [0, 0], 0, [1, 2], [1, 2])
-    test("empty-second", [3], 1, [], [3])
-
-
-main()
-
 # follow-up:
 # 1. why from the back -> free slots are at the back; front fill overwrites unread nums1
-# 2. descending inputs -> place the smaller tail value at the back instead
 # 3. merge two sorted linked lists (LC 21) -> 06-linked-list/02-merge-two-lists
-# 4. squares of a sorted array (LC 977) -> ptrs at both ends, larger square to the back

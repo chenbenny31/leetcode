@@ -24,6 +24,24 @@ def product_except_self(nums):
     return answer
 
 
+# ==================== tests ====================
+
+
+def test(label, nums, want):
+    ok = product_except_self(nums) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("basic", [2, 3, 4], [12, 8, 6])
+    test("one-zero", [2, 0, 3], [0, 6, 0])
+    test("two-zeros", [0, 2, 0], [0, 0, 0])
+    test("negative", [-1, 2], [2, -1])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # division allowed -> total / nums[i]; by zero cnt: 0, 1 (only that slot != 0), 2+
 
@@ -66,25 +84,5 @@ def product_except_self_arrays(nums):
         answer[i] = prefix[i] * suffix[i]
     return answer
 
-
-# ==================== tests ====================
-
-
-def test(label, nums, want):
-    ok = product_except_self(nums) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("basic", [2, 3, 4], [12, 8, 6])
-    test("one-zero", [2, 0, 3], [0, 6, 0])
-    test("two-zeros", [0, 2, 0], [0, 0, 0])
-    test("negative", [-1, 2], [2, -1])
-
-
-main()
-
 # follow-up:
-# 1. division allowed -> total / nums[i]; by zero cnt: 0, 1 (only that slot != 0), 2+
-# 2. clearer O(n) space -> prefix[i] and suffix[i] arrays, answer[i] = their product
 # 3. products too big for int -> long long, or take % mod in both passes (no division)

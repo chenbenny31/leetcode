@@ -36,6 +36,23 @@ def combination_sum(candidates, target):
     return result
 
 
+# ==================== tests ====================
+
+
+def test(label, candidates, target, want):
+    ok = combination_sum(candidates, target) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("reuse", [3, 2], 6, [[2, 2, 2], [3, 3]])
+    test("ones-or-five", [5, 1], 5, [[1, 1, 1, 1, 1], [5]])
+    test("none", [4], 3, [])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # each used once, input has dups (LC 40) -> recurse on i + 1; skip dup if i > start
 
@@ -118,26 +135,3 @@ def count_orderings(nums, target):
             if num <= total:
                 dp[total] += dp[total - num]
     return dp[target]
-
-
-# ==================== tests ====================
-
-
-def test(label, candidates, target, want):
-    ok = combination_sum(candidates, target) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("reuse", [3, 2], 6, [[2, 2, 2], [3, 3]])
-    test("ones-or-five", [5, 1], 5, [[1, 1, 1, 1, 1], [5]])
-    test("none", [4], 3, [])
-
-
-main()
-
-# follow-up:
-# 1. each used once, input has dups (LC 40) -> recurse on i + 1; skip dup if i > start
-# 2. strs over {'1', '2'} with digit sum n -> dfs(remain): '1', then '2' if remain >= 2
-# 3. cnt combos only (LC 518) -> dp[total] += dp[total - coin], coins in the outer loop
-# 4. order counts (LC 377) -> swap the loops: totals outside, nums inside

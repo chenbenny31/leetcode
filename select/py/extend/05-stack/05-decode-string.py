@@ -41,6 +41,24 @@ def decode_string(s):
     return cur
 
 
+# ==================== tests ====================
+
+
+def test(label, s, want):
+    ok = decode_string(s) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("flat", "2[ab]c", "ababc")
+    test("nested", "2[a2[b]]", "abbabb")
+    test("multi-digit", "10[a]", "aaaaaaaaaa")
+    test("text-around", "x2[y]z", "xyyz")
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # recursive -> decode from a shared pos until ']' or end; on k[ recurse, repeat k
 
@@ -219,29 +237,3 @@ def decode(data):
         strs.append(data[pos:pos + size])
         pos += size
     return strs
-
-
-# ==================== tests ====================
-
-
-def test(label, s, want):
-    ok = decode_string(s) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("flat", "2[ab]c", "ababc")
-    test("nested", "2[a2[b]]", "abbabb")
-    test("multi-digit", "10[a]", "aaaaaaaaaa")
-    test("text-around", "x2[y]z", "xyyz")
-
-
-main()
-
-# follow-up:
-# 1. recursive -> decode from a shared pos until ']' or end; on k[ recurse, repeat k
-# 2. k-th char without expanding (LC 880) -> decoded size, then scan back with k %= size
-# 3. (ab){3} format -> same two stacks; '(' pushes, on ')' read the {k} that follows
-# 4. nested list weight sum "[[2],-3]" (LC 339) -> char loop: track depth, add num * depth
-# 5. LC 339 on the NestedInteger API -> DFS(list, depth), or BFS with depth += 1 per level
-# 6. encode / decode list of strings (LC 271) -> "len#text": read len up to '#', take len

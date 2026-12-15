@@ -31,6 +31,18 @@ def permute(nums):
     return out
 
 
+# ==================== tests ====================
+
+
+def main():
+    print("empty", permute([]))
+    print("one", permute([1]))
+    print("three", permute([1, 2, 3]))
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # duplicates (LC 47) -> sort; skip i if nums[i] == nums[i - 1] and not used[i - 1]
 
@@ -78,12 +90,12 @@ def next_permutation(nums):
             j -= 1
         nums[i], nums[j] = nums[j], nums[i]
     # the tail is in decreasing order; reversing it makes it the smallest
-    lo = i + 1
-    hi = len(nums) - 1
-    while lo < hi:
-        nums[lo], nums[hi] = nums[hi], nums[lo]
-        lo += 1
-        hi -= 1
+    left = i + 1
+    right = len(nums) - 1
+    while left < right:
+        nums[left], nums[right] = nums[right], nums[left]
+        left += 1
+        right -= 1
 
 
 # ==================== follow-up 3 ====================
@@ -129,21 +141,3 @@ def permute_swap(nums):
 
     dfs(0)
     return out
-
-
-# ==================== tests ====================
-
-
-def main():
-    print("empty", permute([]))
-    print("one", permute([1]))
-    print("three", permute([1, 2, 3]))
-
-
-main()
-
-# follow-up:
-# 1. duplicates (LC 47) -> sort; skip i if nums[i] == nums[i - 1] and not used[i - 1]
-# 2. next permutation (LC 31) -> find the drop from the right, swap, reverse the tail
-# 3. k-th permutation (LC 60) -> pick each digit by k // (n - 1)!
-# 4. no used list -> swap each later num into position start, recurse, swap back

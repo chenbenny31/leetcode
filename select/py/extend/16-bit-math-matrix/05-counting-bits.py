@@ -17,6 +17,23 @@ def count_bits(n):
     return bits
 
 
+# ==================== tests ====================
+
+
+def test(label, n, want):
+    ok = count_bits(n) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("zero", 0, [0])
+    test("five", 5, [0, 1, 1, 2, 1, 2])
+    test("eight", 8, [0, 1, 1, 2, 1, 2, 2, 3, 1])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # other recurrence -> bits[i] = bits[i & (i - 1)] + 1 (drops the lowest 1)
 
@@ -39,24 +56,5 @@ def sort_by_bits(nums):
     bits = count_bits(largest)
     return sorted(nums, key=lambda val: (bits[val], val))
 
-
-# ==================== tests ====================
-
-
-def test(label, n, want):
-    ok = count_bits(n) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("zero", 0, [0])
-    test("five", 5, [0, 1, 1, 2, 1, 2])
-    test("eight", 8, [0, 1, 1, 2, 1, 2, 2, 3, 1])
-
-
-main()
-
 # follow-up:
-# 1. other recurrence -> bits[i] = bits[i & (i - 1)] + 1 (drops the lowest 1)
 # 2. one num only (LC 191) -> val &= val - 1 once per set bit: 04-bit-ops
-# 3. sort by num of set bits (LC 1356) -> key (bits, val)

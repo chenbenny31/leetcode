@@ -36,6 +36,24 @@ def is_match(s, p):
     return dp[m][n]
 
 
+# ==================== tests ====================
+
+
+def test(label, s, p, want):
+    ok = is_match(s, p) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("star-zero", "b", "a*b", True)
+    test("star-many", "aaab", "a*b", True)
+    test("dot-star", "abc", "a.*", True)
+    test("tail-mismatch", "ab", ".*c", False)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # wildcard (LC 44) -> '*': dp[i][j - 1] or dp[i - 1][j]; '?' like '.'
 
@@ -103,26 +121,3 @@ def is_match_memo(s, p):
         return res
 
     return dfs(0, 0)
-
-
-# ==================== tests ====================
-
-
-def test(label, s, p, want):
-    ok = is_match(s, p) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("star-zero", "b", "a*b", True)
-    test("star-many", "aaab", "a*b", True)
-    test("dot-star", "abc", "a.*", True)
-    test("tail-mismatch", "ab", ".*c", False)
-
-
-main()
-
-# follow-up:
-# 1. wildcard (LC 44) -> '*': dp[i][j - 1] or dp[i - 1][j]; '?' like '.'
-# 2. O(n) space -> row i reads only rows i and i - 1: keep prev / cur
-# 3. top-down -> dfs(i, j) on the two suffixes + memo; "x*" skips or eats one char

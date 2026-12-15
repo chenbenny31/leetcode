@@ -20,6 +20,24 @@ def rotate(matrix):
         row.reverse()
 
 
+# ==================== tests ====================
+
+
+def test(label, matrix, want):
+    rotate(matrix)
+    ok = matrix == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("one", [[7]], [[7]])
+    test("two", [[1, 2], [3, 4]], [[3, 1], [4, 2]])
+    test("three", [[1, 2, 3], [4, 5, 6], [7, 8, 9]], [[7, 4, 1], [8, 5, 2], [9, 6, 3]])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # m x n, not square -> new n x m matrix: row r becomes column m - 1 - r
 
@@ -39,8 +57,9 @@ def rotate_copy(matrix):
 
 # T: O(n^2), S: O(1)
 def is_symmetric(matrix):
-    n = len(matrix)
-    if len(matrix[0]) != n:
+    m = len(matrix)
+    n = len(matrix[0])
+    if m != n:
         return False
     for r in range(n):
         for c in range(r + 1, n):
@@ -81,28 +100,3 @@ def rotate_180(matrix):
     matrix.reverse()
     for row in matrix:
         row.reverse()
-
-
-# ==================== tests ====================
-
-
-def test(label, matrix, want):
-    rotate(matrix)
-    ok = matrix == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("one", [[7]], [[7]])
-    test("two", [[1, 2], [3, 4]], [[3, 1], [4, 2]])
-    test("three", [[1, 2, 3], [4, 5, 6], [7, 8, 9]], [[7, 4, 1], [8, 5, 2], [9, 6, 3]])
-
-
-main()
-
-# follow-up:
-# 1. m x n, not square -> new n x m matrix: row r becomes column m - 1 - r
-# 2. is the matrix symmetric -> must be square; compare cells above the diagonal
-# 3. counterclockwise -> transpose, then reverse the row order
-# 4. one pass -> ring by ring, cycle 4 cells with a temp; (r, c) takes (n - 1 - c, r)
-# 5. 180 degrees -> reverse the row order, then every row

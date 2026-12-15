@@ -8,7 +8,7 @@
 # single element -> pos 0
 
 
-# core idea: compare mid with mid + 1, move to the higher side; a peak stays in [lo, hi]
+# core idea: move uphill from mid toward a peak in [lo, hi]
 # T: O(log n), S: O(1)
 def find_peak_element(nums):
     lo = 0
@@ -23,31 +23,6 @@ def find_peak_element(nums):
             # falling: mid or something left of it is a peak
             hi = mid
     return lo
-
-
-# ==================== follow-up 1 ====================
-# 2D peak (LC 1901) -> binary search on cols: max of col mid, move to larger neighbor
-
-# returns [r, c] of a peak; neighbors differ, outside = -1. T: O(m log n), S: O(1)
-def find_peak_grid(grid):
-    rows = len(grid)
-    lo = 0
-    hi = len(grid[0]) - 1
-    while lo < hi:
-        mid = (lo + hi) // 2
-        best = 0
-        for r in range(1, rows):
-            if grid[r][mid] > grid[best][mid]:
-                best = r
-        if grid[best][mid] < grid[best][mid + 1]:
-            lo = mid + 1
-        else:
-            hi = mid
-    best = 0
-    for r in range(1, rows):
-        if grid[r][lo] > grid[best][lo]:
-            best = r
-    return [best, lo]
 
 
 # ==================== tests ====================
@@ -67,7 +42,32 @@ def main():
 
 main()
 
+
+# ==================== follow-up 1 ====================
+# 2D peak (LC 1901) -> binary search on cols: max of col mid, move to larger neighbor
+
+# returns [r, c] of a peak; neighbors differ, outside = -1. T: O(m log n), S: O(1)
+def find_peak_grid(grid):
+    m = len(grid)
+    n = len(grid[0])
+    lo = 0
+    hi = n - 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        best = 0
+        for r in range(1, m):
+            if grid[r][mid] > grid[best][mid]:
+                best = r
+        if grid[best][mid] < grid[best][mid + 1]:
+            lo = mid + 1
+        else:
+            hi = mid
+    best = 0
+    for r in range(1, m):
+        if grid[r][lo] > grid[best][lo]:
+            best = r
+    return [best, lo]
+
 # follow-up:
-# 1. 2D peak (LC 1901) -> binary search on cols: max of col mid, move to larger neighbor
 # 2. peak of a mountain array (LC 852) -> same loop, the single peak is the answer
 # 3. find in mountain array (LC 1095) -> peak first, then binary search each side

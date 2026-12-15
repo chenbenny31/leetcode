@@ -22,24 +22,44 @@ def find_kth_largest(nums, k):
     return heap[0]
 
 
+# ==================== tests ====================
+
+
+def test(label, nums, k, want):
+    ok = find_kth_largest(nums, k) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("one", [5], 1, 5)
+    test("largest", [1, 3, 2], 1, 3)
+    test("smallest", [1, 3, 2], 3, 1)
+    test("middle", [3, 2, 1, 5, 6, 4], 2, 5)
+    test("duplicates", [2, 2, 1], 2, 2)
+    test("negatives", [-1, -2], 1, -1)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # quickselect -> partition around a random pivot, recurse on one side, O(n) average
 
-# the k-th largest is the (n - k)-th smallest, 0-indexed. Partition nums[lo..hi] in
+# the k-th largest is the (n - k)-th smallest, 0-indexed. Partition nums[left..right] in
 # place around a random pivot into < / == / > (Dutch flag), then keep only the part
 # that holds the target idx. T: O(n) average, O(n^2) worst; S: O(1)
 def find_kth_largest_select(nums, k):
     # work on a copy, so the caller's list keeps its order
     nums = nums[:]
     target = len(nums) - k
-    lo = 0
-    hi = len(nums) - 1
+    left = 0
+    right = len(nums) - 1
     while True:
-        pivot = nums[random.randint(lo, hi)]
-        # nums[lo..lt-1] < pivot, nums[lt..i-1] == pivot, nums[gt+1..hi] > pivot
-        lt = lo
-        i = lo
-        gt = hi
+        pivot = nums[random.randint(left, right)]
+        # nums[left..lt-1] < pivot, nums[lt..i-1] == pivot, nums[gt+1..right] > pivot
+        lt = left
+        i = left
+        gt = right
         while i <= gt:
             if nums[i] < pivot:
                 nums[lt], nums[i] = nums[i], nums[lt]
@@ -52,9 +72,9 @@ def find_kth_largest_select(nums, k):
             else:
                 i += 1
         if target < lt:
-            hi = lt - 1
+            right = lt - 1
         elif target > gt:
-            lo = gt + 1
+            left = gt + 1
         else:
             return pivot
 
@@ -96,47 +116,23 @@ def k_closest(points, k):
 
 
 # ==================== follow-up 4 ====================
-# values in a small range -> counting sort: counts[val - lo], walk down from hi
+# values in a small range -> counting sort: counts[val - left], walk down from right
 
 # T: O(n + R), S: O(R), R = max - min + 1
 def find_kth_largest_counting(nums, k):
-    lo = min(nums)
-    hi = max(nums)
-    # counts[val - lo] = num of times val appears
-    counts = [0] * (hi - lo + 1)
+    left = min(nums)
+    right = max(nums)
+    # counts[val - left] = num of times val appears
+    counts = [0] * (right - left + 1)
     for val in nums:
-        counts[val - lo] += 1
+        counts[val - left] += 1
     # walk from the largest value until k nums are covered
-    for val in range(hi, lo - 1, -1):
-        k -= counts[val - lo]
+    for val in range(right, left - 1, -1):
+        k -= counts[val - left]
         if k <= 0:
             return val
     return None
 
-
-# ==================== tests ====================
-
-
-def test(label, nums, k, want):
-    ok = find_kth_largest(nums, k) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("one", [5], 1, 5)
-    test("largest", [1, 3, 2], 1, 3)
-    test("smallest", [1, 3, 2], 3, 1)
-    test("middle", [3, 2, 1, 5, 6, 4], 2, 5)
-    test("duplicates", [2, 2, 1], 2, 2)
-    test("negatives", [-1, -2], 1, -1)
-
-
-main()
-
 # follow-up:
-# 1. quickselect -> partition around a random pivot, recurse on one side, O(n) average
-# 2. stream (LC 703) -> keep the size-k heap between calls
-# 3. k closest points (LC 973) -> max-heap of (-dist, x, y) of size k
-# 4. values in a small range -> counting sort: counts[val - lo], walk down from hi
 # 5. all in memory -> heapify the negated values, pop k times: O(n + k log n)
 # 6. the top k, not only the k-th -> after quickselect they are nums[n - k:]

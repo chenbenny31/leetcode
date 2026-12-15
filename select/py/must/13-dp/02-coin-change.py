@@ -25,6 +25,26 @@ def coin_change(coins, amount):
     return dp[amount]
 
 
+# ==================== tests ====================
+
+
+def test(label, coins, amount, want):
+    ok = coin_change(coins, amount) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("zero", [1], 0, 0)
+    test("one-coin", [2], 2, 1)
+    test("repeat", [1], 3, 3)
+    test("impossible", [2], 3, -1)
+    test("too-big", [5], 3, -1)
+    test("greedy-trap", [1, 3, 4], 6, 2)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # count the ways (LC 518) -> dp[a] += dp[a - coin], coins in the outer loop
 
@@ -79,29 +99,6 @@ def count_sequences(coins, amount):
                 ways[a] += ways[a - coin]
     return ways[amount]
 
-
-# ==================== tests ====================
-
-
-def test(label, coins, amount, want):
-    ok = coin_change(coins, amount) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("zero", [1], 0, 0)
-    test("one-coin", [2], 2, 1)
-    test("repeat", [1], 3, 3)
-    test("impossible", [2], 3, -1)
-    test("too-big", [5], 3, -1)
-    test("greedy-trap", [1, 3, 4], 6, 2)
-
-
-main()
-
 # follow-up:
-# 1. count the ways (LC 518) -> dp[a] += dp[a - coin], coins in the outer loop
-# 2. which coins -> keep last[a] = the coin that set dp[a], walk back from amount
 # 3. BFS view -> amounts are nodes, a coin is an edge; BFS layers = num of coins
-# 4. ordered sequences (LC 377) -> swap the loops: amounts outside, coins inside
 # 5. why not greedy -> coins {1, 3, 4}, amount 6: greedy 4+1+1, best 3+3

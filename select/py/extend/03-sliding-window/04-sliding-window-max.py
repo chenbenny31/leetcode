@@ -31,6 +31,24 @@ def max_sliding_window(nums, k):
     return result
 
 
+# ==================== tests ====================
+
+
+def test(label, nums, k, want):
+    ok = max_sliding_window(nums, k) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("max-expires", [4, 2, 12, 3], 2, [4, 12, 12])
+    test("decreasing", [5, 3, 1], 2, [5, 3])
+    test("dups", [2, 2, 1], 2, [2, 2])
+    test("k-equals-n", [1, 3, 2], 3, [3])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # simpler first answer -> max-heap of (value, pos), pop top while stale
 
@@ -75,26 +93,6 @@ def longest_within_limit(nums, limit):
         best = max(best, right - left + 1)
     return best
 
-
-# ==================== tests ====================
-
-
-def test(label, nums, k, want):
-    ok = max_sliding_window(nums, k) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("max-expires", [4, 2, 12, 3], 2, [4, 12, 12])
-    test("decreasing", [5, 3, 1], 2, [5, 3])
-    test("dups", [2, 2, 1], 2, [2, 2])
-    test("k-equals-n", [1, 3, 2], 3, [3])
-
-
-main()
-
 # follow-up:
-# 1. simpler first answer -> max-heap of (value, pos), pop top while stale
-# 2. longest subarray, max - min <= limit (LC 1438) -> max and min deques, shrink left
 # 3. O(n) without a deque -> blocks of k: max from block start and to block end per pos
 # 4. peak temperature over span -> expire timestamps <= now - span instead of indices

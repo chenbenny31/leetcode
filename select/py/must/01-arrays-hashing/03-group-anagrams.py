@@ -24,6 +24,22 @@ def group_anagrams(strs):
     return list(groups.values())
 
 
+# ==================== tests ====================
+
+
+# groups and words come out in any order: print them and read
+def main():
+    print("empty-list", group_anagrams([]))
+    print("same-letters", group_anagrams(["ab", "ba"]))
+    print("different", group_anagrams(["a", "b"]))
+    print("counts-matter", group_anagrams(["aab", "abb"]))
+    print("duplicates", group_anagrams(["a", "a"]))
+    print("empty-strs", group_anagrams(["", ""]))
+
+
+main()
+
+
 # ==================== follow-up 3 ====================
 # anagrams of p inside s (LC 438) -> fixed window of letter counts
 
@@ -47,24 +63,7 @@ def find_anagrams(s, p):
             out.append(i - len(p) + 1)
     return out
 
-
-# ==================== tests ====================
-
-
-# groups and words come out in any order: print them and read
-def main():
-    print("empty-list", group_anagrams([]))
-    print("same-letters", group_anagrams(["ab", "ba"]))
-    print("different", group_anagrams(["a", "b"]))
-    print("counts-matter", group_anagrams(["aab", "abb"]))
-    print("duplicates", group_anagrams(["a", "a"]))
-    print("empty-strs", group_anagrams(["", ""]))
-
-
-main()
-
 # follow-up:
 # 1. arbitrary charset -> use the sorted chars as the key
 # 2. one pair only (LC 242) -> Counter(a) == Counter(b)
-# 3. anagrams of p inside s (LC 438) -> fixed window of letter counts
 # 4. group shifted strs (LC 249) -> key = (s[i] - s[i - 1]) % 26; C++ adds 26

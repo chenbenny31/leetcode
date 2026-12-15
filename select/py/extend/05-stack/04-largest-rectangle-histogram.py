@@ -30,6 +30,24 @@ def largest_rectangle_area(heights):
     return best
 
 
+# ==================== tests ====================
+
+
+def test(label, heights, want):
+    ok = largest_rectangle_area(heights) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("plateau", [1, 3, 3, 1], 6)
+    test("increasing", [1, 2, 3], 4)
+    test("low-and-wide", [2, 1, 2, 1, 2], 5)
+    test("single", [5], 5)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # maximal rectangle in 0/1 matrix (LC 85) -> heights per row, run this on each row
 
@@ -37,13 +55,14 @@ def largest_rectangle_area(heights):
 def maximal_rectangle(matrix):
     if not matrix:
         return 0
-    cols = len(matrix[0])
+    m = len(matrix)
+    n = len(matrix[0])
     # heights[c] = run of '1' in column c ending at the cur row
-    heights = [0] * cols
+    heights = [0] * n
     best = 0
-    for row in matrix:
-        for c in range(cols):
-            if row[c] == "1":
+    for r in range(m):
+        for c in range(n):
+            if matrix[r][c] == "1":
                 heights[c] += 1
             else:
                 heights[c] = 0
@@ -79,25 +98,3 @@ def largest_rectangle_two_pass(heights):
     for i in range(n):
         best = max(best, heights[i] * (right[i] - left[i] - 1))
     return best
-
-
-# ==================== tests ====================
-
-
-def test(label, heights, want):
-    ok = largest_rectangle_area(heights) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("plateau", [1, 3, 3, 1], 6)
-    test("increasing", [1, 2, 3], 4)
-    test("low-and-wide", [2, 1, 2, 1, 2], 5)
-    test("single", [5], 5)
-
-
-main()
-
-# follow-up:
-# 1. maximal rectangle in 0/1 matrix (LC 85) -> heights per row, run this on each row
-# 2. easier to explain -> first lower bar on each side by two stack passes, then per bar

@@ -36,6 +36,28 @@ def find_itinerary(tickets):
     return route
 
 
+# ==================== tests ====================
+
+
+def test(label, tickets, want):
+    ok = find_itinerary(tickets) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("dead-end-last", [["JFK", "BOS"], ["JFK", "SEA"], ["SEA", "JFK"]],
+         ["JFK", "SEA", "JFK", "BOS"])
+    test("smallest-first",
+         [["JFK", "SEA"], ["JFK", "BOS"], ["BOS", "JFK"], ["SEA", "JFK"]],
+         ["JFK", "BOS", "JFK", "SEA", "JFK"])
+    test("duplicate-tickets", [["JFK", "BOS"], ["BOS", "JFK"], ["JFK", "BOS"]],
+         ["JFK", "BOS", "JFK", "BOS"])
+    test("single-ticket", [["JFK", "SEA"]], ["JFK", "SEA"])
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # Eulerian path exists? -> in == out, or one out - in == 1 and one in - out == 1
 # (with follow-up 3: all edges in one connected component)
@@ -158,32 +180,6 @@ def find_itinerary_iterative(tickets):
     route.reverse()
     return route
 
-
-# ==================== tests ====================
-
-
-def test(label, tickets, want):
-    ok = find_itinerary(tickets) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("dead-end-last", [["JFK", "BOS"], ["JFK", "SEA"], ["SEA", "JFK"]],
-         ["JFK", "SEA", "JFK", "BOS"])
-    test("smallest-first",
-         [["JFK", "SEA"], ["JFK", "BOS"], ["BOS", "JFK"], ["SEA", "JFK"]],
-         ["JFK", "BOS", "JFK", "SEA", "JFK"])
-    test("duplicate-tickets", [["JFK", "BOS"], ["BOS", "JFK"], ["JFK", "BOS"]],
-         ["JFK", "BOS", "JFK", "BOS"])
-    test("single-ticket", [["JFK", "SEA"]], ["JFK", "SEA"])
-
-
-main()
-
 # follow-up:
 # 1. why post-order -> a greedy walk can enter a dead end early; post-order puts it last
-# 2. Eulerian path exists? -> in == out, or one out - in == 1 and one in - out == 1
 # 3. also needed for existence -> all edges in one connected component
-# 4. valid arrangement of pairs (LC 2097) -> same walk on ints; start at out - in == 1
-# 5. cracking the safe (LC 753) -> nodes = k^(n-1) prefixes, edges = codes; Euler circuit
-# 6. iterative -> stack: top has an unused ticket ? push dest : pop top into route

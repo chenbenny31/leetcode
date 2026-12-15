@@ -37,6 +37,24 @@ def trap(height):
     return water
 
 
+# ==================== tests ====================
+
+
+def test(label, height, want):
+    ok = trap(height) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("one-basin", [2, 0, 2], 2)
+    test("uneven-walls", [3, 0, 1, 0, 2], 5)
+    test("no-basin", [1, 2, 3], 0)
+    test("empty", [], 0)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # easiest to derive -> left_max[i], right_max[i] arrays; add min of the two - height[i]
 
@@ -87,16 +105,16 @@ def trap_stack(height):
 # the lowest wall on the frontier fixes the water level of its neighbors
 # T: O(mn log mn), S: O(mn)
 def trap_2d(grid):
-    rows = len(grid)
-    cols = len(grid[0])
+    m = len(grid)
+    n = len(grid[0])
     visited = []
-    for _ in range(rows):
-        visited.append([False] * cols)
+    for _ in range(m):
+        visited.append([False] * n)
     # (wall level, r, c)
     heap = []
-    for r in range(rows):
-        for c in range(cols):
-            if r == 0 or r == rows - 1 or c == 0 or c == cols - 1:
+    for r in range(m):
+        for c in range(n):
+            if r == 0 or r == m - 1 or c == 0 or c == n - 1:
                 heapq.heappush(heap, (grid[r][c], r, c))
                 visited[r][c] = True
 
@@ -106,33 +124,12 @@ def trap_2d(grid):
         for dr, dc in DIRS:
             nr = r + dr
             nc = c + dc
-            if not (0 <= nr < rows and 0 <= nc < cols) or visited[nr][nc]:
+            if not (0 <= nr < m and 0 <= nc < n) or visited[nr][nc]:
                 continue
             visited[nr][nc] = True
             water += max(0, level - grid[nr][nc])
             heapq.heappush(heap, (max(level, grid[nr][nc]), nr, nc))
     return water
 
-
-# ==================== tests ====================
-
-
-def test(label, height, want):
-    ok = trap(height) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("one-basin", [2, 0, 2], 2)
-    test("uneven-walls", [3, 0, 1, 0, 2], 5)
-    test("no-basin", [1, 2, 3], 0)
-    test("empty", [], 0)
-
-
-main()
-
 # follow-up:
-# 1. easiest to derive -> left_max[i], right_max[i] arrays; add min of the two - height[i]
-# 2. monotonic stack -> decreasing stack of positions; a taller bar pops and fills a layer
-# 3. 2D (LC 407) -> min-heap of boundary cells, flood inward
 # 4. largest rectangle between two lines, not water -> 04-container-most-water

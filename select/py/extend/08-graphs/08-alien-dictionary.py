@@ -101,6 +101,24 @@ def indegrees(graph):
     return indeg
 
 
+# ==================== tests ====================
+
+
+def test(label, words, want):
+    ok = alien_order(words) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("chain", ["ba", "bc", "ac", "cab"], "bac")
+    test("dup-edge", ["aa", "ab", "ba"], "ab")
+    test("cycle", ["a", "b", "a"], "")
+    test("bad-prefix", ["abc", "ab"], "")
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # lexicographically smallest order -> min-heap instead of the queue, O(C + 26 log 26)
 
@@ -174,26 +192,3 @@ def is_alien_sorted(words, order):
         elif rank[first[pos]] > rank[second[pos]]:
             return False
     return True
-
-
-# ==================== tests ====================
-
-
-def test(label, words, want):
-    ok = alien_order(words) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("chain", ["ba", "bc", "ac", "cab"], "bac")
-    test("dup-edge", ["aa", "ab", "ba"], "ab")
-    test("cycle", ["a", "b", "a"], "")
-    test("bad-prefix", ["abc", "ab"], "")
-
-
-main()
-
-# follow-up:
-# 1. lexicographically smallest order -> min-heap instead of the queue, O(C + 26 log 26)
-# 2. is the order unique? -> queue size > 1 at any pop means not unique
-# 3. verify a given order (LC 953) -> letter -> rank, compare each adjacent pair

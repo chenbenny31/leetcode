@@ -16,11 +16,12 @@ something else, this file wins; fix an old file when you touch it. C++ / C code 
 - **Above each solution:** `# core idea:` in one or two lines, then `# T: O(..), S: O(..)`
   (explain only an unusual bound). A file has a second solution only when the mother
   problem has several standard named techniques (`# solution k: <name>; <when to use>`).
-- **Follow-ups.** A closing `# follow-up:` block of numbered one-liners
-  `# N. <variant> -> <what changes>`. In `select/py/` (2026-12-09) a follow-up worth typing
-  also gets a section `# ==================== follow-up N ====================` with the
-  follow-up line repeated under it, placed between the solution and the tests; code
-  only, no tests. A follow-up that is only an answer to say has no section.
+- **Follow-ups.** Put all variants after the bare `main()` call. In `select/py/`,
+  give each implemented variant a `follow-up N` section with its one-line idea and
+  complete code. Write the algorithm in the entry function instead of forwarding the
+  whole problem to another solution. No separate tests for follow-ups. Reserve the
+  closing `# follow-up:` list for remaining ideas, keeping their original numbers.
+  Omit the list when all variants have code.
 - **Multi-part files:** one section per part, `# ==================== (k) ====================`,
   a 1-2 line recap, helpers, then the core solution; tests in their own
   `# ==================== tests ====================` section.
@@ -33,12 +34,14 @@ something else, this file wins; fix an old file when you touch it. C++ / C code 
 - **Union-find:** always two free functions over `parent` and `size`: `find(parent, x)`
   with path halving, and `unite(parent, size, a, b)` (union by size, returns False when
   already one set). Never inline the union, never `parent` alone.
-- **Binary search:** the `[lo, hi)` template, `hi = len(nums)`, first branch
-  `lo = mid + 1` (the `if` holds "mid is not good enough"); the result is in
-  `[0, len(nums)]`, so check `< len(nums)` before reading `nums[result]`.
+- **Binary search:** use `lo`, `hi` and `mid` for every binary search, including
+  helpers and follow-ups. For the `[lo, hi)` lower bound template, start with
+  `hi = len(nums)`. Set `lo = mid + 1` when mid is too small. Check the result
+  against `len(nums)` before reading it.
 - **Names:** adjacency list `graph` with a comment on what an edge means; `cur` / `nxt`
   in BFS / DFS; short names (`n`, `res`, `count`, `heap`, `order`); grid moves in a module
-  constant `DIRS`.
+  constant `DIRS`. Use `left` and `right` for two pointers and sliding windows. Shorten
+  to `l`, `r`, `cl`, `cr` when that improves readability.
 - **Lines <= 90 columns.** A trailing comment that does not fit goes on its own line
   above the code.
 - **Check** = `python3 -B file.py` and report only failures.
@@ -76,8 +79,8 @@ solution can be retyped in C++ when a round asks for it (quant, systems).
 ### File layout
 
 - One runnable file: header comment, imports, constants, record classes, helpers, the
-  entry function, `test(...)` when used, `main()`, then a bare `main()` call at the
-  bottom. `def main()` and the `main()` call are always there.
+  entry function, `test(...)` when used, `main()`, then a bare `main()` call before
+  any follow-ups. `def main()` and the `main()` call are always there.
 - Header comment = the full problem recap (input / output formats and every rule), so the
   original statement is never needed. Say explicitly when a rule is an assumption.
 - Entry point = the platform's exact name and signature, in the platform's own shape:
@@ -136,8 +139,9 @@ def subsets(nums):
   `random`. `defaultdict(list)` for adjacency lists and grouping, `Counter` for counts.
   Everything else under "C++ parity" is written by hand.
 - Grids: a module constant `DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]`, bounds as
-  `0 <= nr < rows and 0 <= nc < cols`; say whether the input grid is changed (visited
-  marked in place) or copied.
+  `0 <= nr < m and 0 <= nc < n`. Use `m = len(matrix)` and `n = len(matrix[0])`,
+  one assignment per line. For a square matrix a single `n` suffices. Say whether the
+  input grid is changed (visited marked in place) or copied.
 - No template given (practice files, CoderPad): a plain snake_case function. A platform
   template (`class Solution`, type hints) is kept as given; otherwise no type hints.
 

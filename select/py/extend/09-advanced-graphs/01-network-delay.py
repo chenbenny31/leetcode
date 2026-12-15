@@ -64,6 +64,24 @@ def dijkstra(graph, src):
     return dist
 
 
+# ==================== tests ====================
+
+
+def test(label, times, n, k, want):
+    ok = network_delay_time(times, n, k) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("diamond", [[1, 2, 1], [1, 3, 4], [2, 4, 2], [3, 4, 1]], 4, 1, 4)
+    test("shortcut", [[1, 2, 5], [1, 3, 1], [3, 2, 1]], 3, 1, 2)
+    test("unreachable", [[1, 2, 1]], 3, 1, -1)
+    test("single", [], 1, 1, 0)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # return the path -> prev[nxt] = cur when dist[nxt] improves; walk back, reverse
 
@@ -265,31 +283,6 @@ def via_waypoint(times, n, s, t, waypoints):
         return -1
     return best
 
-
-# ==================== tests ====================
-
-
-def test(label, times, n, k, want):
-    ok = network_delay_time(times, n, k) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("diamond", [[1, 2, 1], [1, 3, 4], [2, 4, 2], [3, 4, 1]], 4, 1, 4)
-    test("shortcut", [[1, 2, 5], [1, 3, 1], [3, 2, 1]], 3, 1, 2)
-    test("unreachable", [[1, 2, 1]], 3, 1, -1)
-    test("single", [], 1, 1, 0)
-
-
-main()
-
 # follow-up:
-# 1. return the path -> prev[nxt] = cur when dist[nxt] improves; walk back, reverse
 # 2. at most k stops (LC 787) -> 02-cheapest-flights-k-stops (Bellman-Ford, k + 1 rounds)
-# 3. negative weights -> Bellman-Ford, n - 1 rounds; the n-th round improves = cycle
-# 4. max probability (LC 1514) -> max-heap + products; source = 1.0
-# 5. flights with times, least total layover -> Dijkstra over flights; edge cost = wait
 # 6. constraint on arrival (LC 3970 run of equal labels) -> state: dist[node][run]
-# 7. weights 0 / 1 (min edge reversals) -> 0-1 BFS with a deque, O(V + E)
-# 8. dense graph -> array Dijkstra: pick the closest unsettled node each round, O(V^2)
-# 9. mandatory waypoint w -> dist(s, w) + dist(w, t); Dijkstra from s, from t on reversed

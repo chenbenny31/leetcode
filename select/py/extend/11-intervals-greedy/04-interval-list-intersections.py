@@ -33,6 +33,24 @@ def interval_intersection(first, second):
     return result
 
 
+# ==================== tests ====================
+
+
+def test(label, first, second, want):
+    ok = interval_intersection(first, second) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("contained", [[0, 10]], [[2, 3], [5, 6]], [[2, 3], [5, 6]])
+    test("touching", [[1, 4]], [[4, 8]], [[4, 4]])
+    test("one-empty", [], [[1, 5]], [])
+    test("negative", [[-5, -1], [2, 3]], [[-3, 2]], [[-3, -1], [2, 2]])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # union of the two lists -> take the smaller start; extend last output if start <= end
 
@@ -90,28 +108,7 @@ def union_of_lists(lists):
             heapq.heappush(heap, (lists[list_id][pos + 1][0], list_id, pos + 1))
     return result
 
-
-# ==================== tests ====================
-
-
-def test(label, first, second, want):
-    ok = interval_intersection(first, second) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("contained", [[0, 10]], [[2, 3], [5, 6]], [[2, 3], [5, 6]])
-    test("touching", [[1, 4]], [[4, 8]], [[4, 4]])
-    test("one-empty", [], [[1, 5]], [])
-    test("negative", [[-5, -1], [2, 3]], [[-3, 2]], [[-3, -1], [2, 2]])
-
-
-main()
-
 # follow-up:
-# 1. union of the two lists -> take the smaller start; extend last output if start <= end
 # 2. unsorted / overlapping lists -> merge each (LC 56) first, then the same two pointers
-# 3. intersection of k lists -> fold: result = intersection(result, lists[i])
-# 4. union of k lists -> min-heap of (start, list id, pos); pop, extend or append
 # 5. union too big for memory -> stream both files, flush the last interval once passed
 # 6. free time of all employees (LC 759) -> the gaps of the union from follow-up 4

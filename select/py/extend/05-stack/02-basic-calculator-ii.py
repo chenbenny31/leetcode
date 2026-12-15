@@ -52,6 +52,24 @@ def calculate(s):
     return result
 
 
+# ==================== tests ====================
+
+
+def test(label, s, want):
+    ok = calculate(s) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("precedence", "2+3*4", 14)
+    test("spaces", " 6 / 3 * 2 ", 4)
+    test("minus-divide", "1-7/2", -2)
+    test("multi-digit", "12-10/3+40", 49)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # O(1) extra space -> keep result + last; + / - folds last into result
 
@@ -198,30 +216,8 @@ def calculate_power(s):
         apply_top(nums, ops)
     return nums[-1]
 
-
-# ==================== tests ====================
-
-
-def test(label, s, want):
-    ok = calculate(s) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("precedence", "2+3*4", 14)
-    test("spaces", " 6 / 3 * 2 ", 4)
-    test("minus-divide", "1-7/2", -2)
-    test("multi-digit", "12-10/3+40", 49)
-
-
-main()
-
 # follow-up:
-# 1. O(1) extra space -> keep result + last; + / - folds last into result
 # 2. parens and unary signs (LC 224 / 772) -> 06-basic-calculator
-# 3. simplify "a-(b-(c+a))" to "2a-b+c" -> stack of signs per open paren; coef per letter
-# 4. evaluate RPN (LC 150) -> operand stack; operator pops right, then left, pushes result
-# 5. more precedence levels (^) -> shunting-yard: num stack + op stack
 # 6. add(1, mul(2, 3)) calls -> company/archive/google/plan/029-nested-function-eval
 # 7. RPN to infix -> company/archive/google/plan/068-rpn-to-infix
 # 8. trailing operator, division by 0 -> settle the rule first, reject at the parse step

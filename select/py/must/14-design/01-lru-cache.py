@@ -74,6 +74,30 @@ class LRUCache:
             del self.nodes[lru.key]
 
 
+# ==================== tests ====================
+
+
+def main():
+    cache = LRUCache(2)
+    print("miss", cache.get(1))
+    cache.put(1, 1)
+    cache.put(2, 2)
+    print("hit-1", cache.get(1))
+    cache.put(3, 3)
+    print("evicted-2", cache.get(2))
+    cache.put(1, 10)
+    cache.put(4, 4)
+    print("updated-1-kept", cache.get(1))
+    print("evicted-3", cache.get(3))
+
+    zero = LRUCache(0)
+    zero.put(1, 1)
+    print("zero-cap-miss", zero.get(1))
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # OrderedDict -> move_to_end(key) on a use, popitem(last=False) to evict
 
@@ -246,34 +270,5 @@ class TTLCache(LRUCache):
         if key in self.nodes:
             self.nodes[key].expire = now + self.ttl
 
-
-# ==================== tests ====================
-
-
-def main():
-    cache = LRUCache(2)
-    print("miss", cache.get(1))
-    cache.put(1, 1)
-    cache.put(2, 2)
-    print("hit-1", cache.get(1))
-    cache.put(3, 3)
-    print("evicted-2", cache.get(2))
-    cache.put(1, 10)
-    cache.put(4, 4)
-    print("updated-1-kept", cache.get(1))
-    print("evicted-3", cache.get(3))
-
-    zero = LRUCache(0)
-    zero.put(1, 1)
-    print("zero-cap-miss", zero.get(1))
-
-
-main()
-
 # follow-up:
-# 1. OrderedDict -> move_to_end(key) on a use, popitem(last=False) to evict
-# 2. set_capacity(new_cap) -> store it, evict from the tail while size > cap
-# 3. thread-safe -> one lock around get and put (get reorders the list too)
 # 4. scale out -> N shards by hash(key) % N, each its own LRU + lock
-# 5. least frequently used (LC 460) -> freq -> its own recency list, plus min_freq
-# 6. entries expire after ttl -> expire time in the node; an expired get drops it

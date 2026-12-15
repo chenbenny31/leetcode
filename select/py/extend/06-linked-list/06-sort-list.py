@@ -89,28 +89,6 @@ def sort_list_bottom_up(head):
     return dummy.next
 
 
-# ==================== follow-up 2 ====================
-# insertion sort list (LC 147) -> walk from a dummy to the spot; O(n) if sorted
-
-# T: O(n^2) worst, O(n) on a sorted list; S: O(1)
-def insertion_sort_list(head):
-    # dummy.next .. last is the sorted part
-    dummy = ListNode(0, head)
-    last = head
-    while last and last.next:
-        node = last.next
-        if node.val >= last.val:
-            last = node
-            continue
-        last.next = node.next
-        prev = dummy
-        while prev.next.val <= node.val:
-            prev = prev.next
-        node.next = prev.next
-        prev.next = node
-    return dummy.next
-
-
 # ==================== tests ====================
 
 
@@ -145,6 +123,27 @@ def main():
 
 main()
 
+
+# ==================== follow-up 2 ====================
+# insertion sort list (LC 147) -> walk from a dummy to the spot; O(n) if sorted
+
+# T: O(n^2) worst, O(n) on a sorted list; S: O(1)
+def insertion_sort_list(head):
+    # dummy.next .. last is the sorted part
+    dummy = ListNode(0, head)
+    last = head
+    while last and last.next:
+        node = last.next
+        if node.val >= last.val:
+            last = node
+            continue
+        last.next = node.next
+        prev = dummy
+        while prev.next.val <= node.val:
+            prev = prev.next
+        node.next = prev.next
+        prev.next = node
+    return dummy.next
+
 # follow-up:
 # 1. why merge sort for lists -> merge relinks in O(1) space; quicksort is O(n^2) worst
-# 2. insertion sort list (LC 147) -> walk from a dummy to the spot; O(n) if sorted

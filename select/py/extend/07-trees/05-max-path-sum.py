@@ -38,6 +38,27 @@ def max_path_sum(root):
     return best
 
 
+# ==================== tests ====================
+
+
+def test(label, root, want):
+    ok = max_path_sum(root) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    # -3(4(6, 7), 5)
+    below = TreeNode(-3, TreeNode(4, TreeNode(6), TreeNode(7)), TreeNode(5))
+    test("bend-below-root", below, 17)
+    # 2(-1(4), 3)
+    through = TreeNode(2, TreeNode(-1, TreeNode(4)), TreeNode(3))
+    test("through-negative", through, 8)
+    test("all-negative", TreeNode(-3, TreeNode(-1), TreeNode(-2)), -1)
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # return the path -> record the best bend node, then follow the larger gains down
 
@@ -81,27 +102,5 @@ def max_path(root):
         path.append(val)
     return path
 
-
-# ==================== tests ====================
-
-
-def test(label, root, want):
-    ok = max_path_sum(root) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    # -3(4(6, 7), 5)
-    below = TreeNode(-3, TreeNode(4, TreeNode(6), TreeNode(7)), TreeNode(5))
-    test("bend-below-root", below, 17)
-    # 2(-1(4), 3)
-    through = TreeNode(2, TreeNode(-1, TreeNode(4)), TreeNode(3))
-    test("through-negative", through, 8)
-    test("all-negative", TreeNode(-3, TreeNode(-1), TreeNode(-2)), -1)
-
-
-main()
-
 # follow-up:
 # 1. diameter (LC 543) -> same skeleton on edge counts: best l + r, return 1 + max(l, r)
-# 2. return the path -> record the best bend node, then follow the larger gains down

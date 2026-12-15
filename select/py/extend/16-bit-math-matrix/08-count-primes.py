@@ -45,6 +45,37 @@ def count_primes(n):
     return cnt
 
 
+# ==================== tests ====================
+
+
+def test_prime(label, n, want):
+    ok = is_prime(n) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def test(label, n, want):
+    by_division = 0
+    for i in range(n):
+        if is_prime(i):
+            by_division += 1
+    ok = count_primes(n) == want and by_division == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test_prime("zero", 0, False)
+    test_prime("one", 1, False)
+    test_prime("two", 2, True)
+    test_prime("odd-square", 9, False)
+    test_prime("large-prime", 97, True)
+    test("below-two", 2, 0)
+    test("below-three", 3, 1)
+    test("below-twelve", 12, 5)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # right-truncatable primes <= n -> sieve, good[i] = prime[i] and good[i // 10]
 
@@ -168,42 +199,5 @@ class Factorizer:
             val //= p
         return factors
 
-
-# ==================== tests ====================
-
-
-def test_prime(label, n, want):
-    ok = is_prime(n) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def test(label, n, want):
-    by_division = 0
-    for i in range(n):
-        if is_prime(i):
-            by_division += 1
-    ok = count_primes(n) == want and by_division == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test_prime("zero", 0, False)
-    test_prime("one", 1, False)
-    test_prime("two", 2, True)
-    test_prime("odd-square", 9, False)
-    test_prime("large-prime", 97, True)
-    test("below-two", 2, 0)
-    test("below-three", 3, 1)
-    test("below-twelve", 12, 5)
-
-
-main()
-
 # follow-up:
-# 1. right-truncatable primes <= n -> sieve, good[i] = prime[i] and good[i // 10]
-# 2. the same for a huge n -> grow from 2, 3, 5, 7 by appending 1 / 3 / 7 / 9
-# 3. prime factorization -> divide out i from 2 while i * i <= n; leftover > 1: prime
-# 4. gcd / lcm -> Euclid: gcd(a, b) = gcd(b, a % b), gcd(a, 0) = a; lcm = a // gcd * b
 # 5. one query with n up to 1e12 -> trial division up to 1e6 is enough
-# 6. many queries below a limit -> sieve once; prefix cnt for "primes in [lo, hi]"
-# 7. factorize many nums -> sieve the smallest prime factor, divide it out: O(log v)

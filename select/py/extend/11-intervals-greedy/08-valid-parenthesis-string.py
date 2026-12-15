@@ -35,6 +35,24 @@ def check_valid_string(s):
     return min_open == 0
 
 
+# ==================== tests ====================
+
+
+def test(label, s, want):
+    ok = check_valid_string(s) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("star-close", "((*)", True)
+    test("star-empty", "(*)", True)
+    test("close-first", "*)(", False)
+    test("unclosed", "((*", False)
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # pos stacks -> ')' pops '(' first, else '*'; each leftover '(' needs a later '*'
 
@@ -110,26 +128,5 @@ def min_swaps(s):
     # one swap fixes two of them
     return (unmatched + 1) // 2
 
-
-# ==================== tests ====================
-
-
-def test(label, s, want):
-    ok = check_valid_string(s) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("star-close", "((*)", True)
-    test("star-empty", "(*)", True)
-    test("close-first", "*)(", False)
-    test("unclosed", "((*", False)
-
-
-main()
-
 # follow-up:
 # 1. why clamp min_open at 0 -> below 0 a '*' closed nothing; treat it as empty
-# 2. pos stacks -> ')' pops '(' first, else '*'; each leftover '(' needs a later '*'
-# 3. some chars locked (LC 2116) -> left pass and right pass, unlocked is a wildcard
-# 4. min swaps to balance '[' / ']' (LC 1963) -> cnt unmatched ']'; (u + 1) // 2

@@ -46,6 +46,26 @@ class Trie:
         return self.walk(prefix) is not None
 
 
+# ==================== tests ====================
+
+
+def main():
+    trie = Trie()
+    print("empty-trie", trie.search("a"), trie.startsWith("a"))
+    trie.insert("apple")
+    print("exact-word", trie.search("apple"))
+    print("prefix-not-a-word", trie.search("app"))
+    print("starts-with-prefix", trie.startsWith("app"))
+    print("starts-with-whole-word", trie.startsWith("apple"))
+    print("longer-than-word", trie.search("apples"), trie.startsWith("apples"))
+    print("other-branch", trie.startsWith("b"))
+    trie.insert("app")
+    print("prefix-added-as-word", trie.search("app"))
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # "." wildcard (LC 211) -> at a ".", DFS into every child
 
@@ -90,8 +110,8 @@ def find_words(board, words):
     trie = Trie()
     for w in words:
         trie.insert(w)
-    rows = len(board)
-    cols = len(board[0])
+    m = len(board)
+    n = len(board[0])
     found = []
 
     def dfs(r, c, node, prefix):
@@ -109,12 +129,12 @@ def find_words(board, words):
         for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
             nr = r + dr
             nc = c + dc
-            if 0 <= nr < rows and 0 <= nc < cols and board[nr][nc] != "#":
+            if 0 <= nr < m and 0 <= nc < n and board[nr][nc] != "#":
                 dfs(nr, nc, node, prefix)
         board[r][c] = ch
 
-    for r in range(rows):
-        for c in range(cols):
+    for r in range(m):
+        for c in range(n):
             dfs(r, c, trie.root, "")
     return found
 
@@ -195,30 +215,5 @@ def words_with_prefix(trie, prefix):
     dfs(start, prefix)
     return out
 
-
-# ==================== tests ====================
-
-
-def main():
-    trie = Trie()
-    print("empty-trie", trie.search("a"), trie.startsWith("a"))
-    trie.insert("apple")
-    print("exact-word", trie.search("apple"))
-    print("prefix-not-a-word", trie.search("app"))
-    print("starts-with-prefix", trie.startsWith("app"))
-    print("starts-with-whole-word", trie.startsWith("apple"))
-    print("longer-than-word", trie.search("apples"), trie.startsWith("apples"))
-    print("other-branch", trie.startsWith("b"))
-    trie.insert("app")
-    print("prefix-added-as-word", trie.search("app"))
-
-
-main()
-
 # follow-up:
-# 1. "." wildcard (LC 211) -> at a ".", DFS into every child
-# 2. find words on a grid (LC 212) -> trie of the words + grid DFS
-# 3. count words with a prefix -> a counter on each node, += 1 on insert
 # 4. fixed alphabet -> children as a list of 26, idx ord(c) - ord("a")
-# 5. delete a word -> unset end, drop the nodes left with no child and no end
-# 6. words with a prefix (autocomplete) -> walk to the prefix node, DFS below it

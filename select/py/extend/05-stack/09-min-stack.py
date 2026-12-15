@@ -33,6 +33,26 @@ class MinStack:
         return self.entries[-1][1]
 
 
+# ==================== tests ====================
+
+
+def main():
+    stack = MinStack()
+    stack.push(5)
+    stack.push(3)
+    stack.push(7)
+    print("min-below-top-7-3", stack.top(), stack.getMin())
+    stack.push(3)
+    stack.pop()
+    print("duplicate-min-survives-pop-3", stack.getMin())
+    stack.pop()
+    stack.pop()
+    print("min-restored-after-pop-5-5", stack.top(), stack.getMin())
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # max stack with popMax (LC 716) -> stack + max-heap, lazy delete by push id
 
@@ -203,30 +223,5 @@ class MyQueue:
     def empty(self):
         return not self.in_stk and not self.out_stk
 
-
-# ==================== tests ====================
-
-
-def main():
-    stack = MinStack()
-    stack.push(5)
-    stack.push(3)
-    stack.push(7)
-    print("min-below-top-7-3", stack.top(), stack.getMin())
-    stack.push(3)
-    stack.pop()
-    print("duplicate-min-survives-pop-3", stack.getMin())
-    stack.pop()
-    stack.pop()
-    print("min-restored-after-pop-5-5", stack.top(), stack.getMin())
-
-
-main()
-
 # follow-up:
-# 1. max stack with popMax (LC 716) -> stack + max-heap, lazy delete by push id
-# 2. O(1) extra space -> store 2 * val - min for a new min; prev min = 2 * min - stored
-# 3. min queue -> monotonic deque: pop larger from back on push, pop front when it leaves
-# 4. increment bottom k (LC 1381) -> lazy add[k - 1] += val; on pop pass to add[top - 1]
-# 5. queue with two stacks (LC 232) -> push to in; out empty -> pour in into out
 # 6. frequency stack (LC 895) -> dict val -> cnt + one stack per cnt; pop from max cnt

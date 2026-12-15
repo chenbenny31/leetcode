@@ -46,6 +46,46 @@ def reorganize_string(s):
     return "".join(result)
 
 
+# ==================== tests ====================
+
+
+# valid = same letters as s and no equal neighbors
+def valid(s, got):
+    if len(got) != len(s):
+        return False
+    count = [0] * 26
+    for ch in s:
+        count[ord(ch) - ord("a")] += 1
+    for ch in got:
+        count[ord(ch) - ord("a")] -= 1
+    for diff in count:
+        if diff != 0:
+            return False
+    for i in range(1, len(got)):
+        if got[i] == got[i - 1]:
+            return False
+    return True
+
+
+def test(label, s, possible):
+    got = reorganize_string(s)
+    if possible:
+        ok = valid(s, got)
+    else:
+        ok = got == ""
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("two-letters", "aab", True)
+    test("impossible", "aaab", False)
+    test("many-letters", "aaabbc", True)
+    test("single", "z", True)
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # no heap, O(n) -> most frequent letter into pos 0, 2, 4.., then the rest
 
@@ -107,48 +147,6 @@ def rearrange_k_apart(s, k):
         return ""
     return "".join(result)
 
-
-# ==================== tests ====================
-
-
-# valid = same letters as s and no equal neighbors
-def valid(s, got):
-    if len(got) != len(s):
-        return False
-    count = [0] * 26
-    for ch in s:
-        count[ord(ch) - ord("a")] += 1
-    for ch in got:
-        count[ord(ch) - ord("a")] -= 1
-    for diff in count:
-        if diff != 0:
-            return False
-    for i in range(1, len(got)):
-        if got[i] == got[i - 1]:
-            return False
-    return True
-
-
-def test(label, s, possible):
-    got = reorganize_string(s)
-    if possible:
-        ok = valid(s, got)
-    else:
-        ok = got == ""
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("two-letters", "aab", True)
-    test("impossible", "aaab", False)
-    test("many-letters", "aaabbc", True)
-    test("single", "z", True)
-
-
-main()
-
 # follow-up:
 # 1. why pop two -> the second pick differs from the first, no need to remember the last
-# 2. no heap, O(n) -> most frequent letter into pos 0, 2, 4.., then the rest
-# 3. same letters at least k apart (LC 358) -> heap + a cooldown queue of k
 # 4. only feasibility -> max count <= (n + 1) // 2

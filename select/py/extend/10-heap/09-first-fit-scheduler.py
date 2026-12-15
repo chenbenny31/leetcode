@@ -73,20 +73,6 @@ def schedule(cap, jobs):
     return start
 
 
-# ==================== follow-up 2 ====================
-# best fit -> the node with the smallest free >= need, in place of first_fit
-
-
-# T: O(N); C++ set<pair<free, node>> with lower_bound({need, -1}) gives O(log N)
-def best_fit(free_cpu, need):
-    best = -1
-    for i in range(len(free_cpu)):
-        if free_cpu[i] >= need:
-            if best == -1 or free_cpu[i] < free_cpu[best]:
-                best = i
-    return best
-
-
 # ==================== tests ====================
 
 
@@ -104,8 +90,21 @@ def main():
 
 main()
 
+
+# ==================== follow-up 2 ====================
+# best fit -> the node with the smallest free >= need, in place of first_fit
+
+
+# T: O(N); C++ set<pair<free, node>> with lower_bound({need, -1}) gives O(log N)
+def best_fit(free_cpu, need):
+    best = -1
+    for i in range(len(free_cpu)):
+        if free_cpu[i] >= need:
+            if best == -1 or free_cpu[i] < free_cpu[best]:
+                best = i
+    return best
+
 # follow-up:
 # 1. backfill -> a later job starts now if it fits and ends before the head could start
-# 2. best fit -> the node with the smallest free >= need, in place of first_fit
 # 3. many nodes -> max segment tree on free CPUs, go left first: first fit in O(log N)
 # 4. FIFO batch in [need, start, dur] order -> sort ids by start, wait on heap per id

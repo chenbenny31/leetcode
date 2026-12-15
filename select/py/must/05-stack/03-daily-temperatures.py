@@ -21,6 +21,26 @@ def daily_temperatures(temps):
     return answer
 
 
+# ==================== tests ====================
+
+
+def test(label, temps, want):
+    ok = daily_temperatures(temps) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("empty", [], [])
+    test("one", [5], [0])
+    test("rising", [1, 2, 3], [1, 1, 0])
+    test("falling", [3, 2, 1], [0, 0, 0])
+    test("equal-not-warmer", [2, 2], [0, 0])
+    test("one-day-pops-many", [3, 1, 2, 4], [3, 1, 1, 0])
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # circular array (LC 503) -> loop i over 2n, idx i % n
 
@@ -57,29 +77,7 @@ class StockSpanner:
         self.stack.append((price, span))
         return span
 
-
-# ==================== tests ====================
-
-
-def test(label, temps, want):
-    ok = daily_temperatures(temps) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("empty", [], [])
-    test("one", [5], [0])
-    test("rising", [1, 2, 3], [1, 1, 0])
-    test("falling", [3, 2, 1], [0, 0, 0])
-    test("equal-not-warmer", [2, 2], [0, 0])
-    test("one-day-pops-many", [3, 1, 2, 4], [3, 1, 1, 0])
-
-
-main()
-
 # follow-up:
 # 1. next greater value (LC 496) -> same stack, store temps[i] instead of i - j
-# 2. circular array (LC 503) -> loop i over 2n, idx i % n
-# 3. stock span (LC 901) -> stack of (price, span), pop while <= price
 # 4. previous / next smaller -> flip the comparison; the stack rises toward the top
 # 5. car fleet (LC 853) -> sort by position desc, stack of arrival times

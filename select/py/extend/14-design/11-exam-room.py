@@ -58,6 +58,23 @@ class ExamRoom:
         self.taken.pop(lower_bound(self.taken, p))
 
 
+# ==================== tests ====================
+
+
+def main():
+    room = ExamRoom(8)
+    print("empty-room-0", room.seat())
+    print("right-end-7", room.seat())
+    print("middle-3", room.seat())
+    print("bigger-gap-5", room.seat())
+    room.leave(0)
+    print("left-end-0", room.seat())
+    print("tie-lowest-1", room.seat())
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # O(log p) seat -> heap of gaps (-dist, seat), neighbor dicts, drop stale gaps lazily
 
@@ -67,46 +84,46 @@ class HeapExamRoom:
         # neighbors of each student; -1 and n are the two walls
         self.left = {n: -1}
         self.right = {-1: n}
-        # (-dist, seat to take, lo, hi) for the gap between lo and hi
+        # (-dist, seat to take, left, right) for the gap between left and right
         self.heap = []
         self.push_gap(-1, n)
 
-    def push_gap(self, lo, hi):
-        if hi - lo < 2:
+    def push_gap(self, left, right):
+        if right - left < 2:
             return
-        if lo == -1:
+        if left == -1:
             seat = 0
-            # empty room: hi = n, any large dist
-            dist = hi
-        elif hi == self.n:
+            # empty room: right = n, any large dist
+            dist = right
+        elif right == self.n:
             seat = self.n - 1
-            dist = seat - lo
+            dist = seat - left
         else:
-            dist = (hi - lo) // 2
-            seat = lo + dist
-        heapq.heappush(self.heap, (-dist, seat, lo, hi))
+            dist = (right - left) // 2
+            seat = left + dist
+        heapq.heappush(self.heap, (-dist, seat, left, right))
 
     def seat(self):
         while True:
-            _, seat, lo, hi = heapq.heappop(self.heap)
-            # stale if lo and hi are no longer neighbors
-            if self.right.get(lo) == hi:
+            _, seat, left, right = heapq.heappop(self.heap)
+            # stale if left and right are no longer neighbors
+            if self.right.get(left) == right:
                 break
-        self.right[lo] = seat
-        self.right[seat] = hi
-        self.left[hi] = seat
-        self.left[seat] = lo
-        self.push_gap(lo, seat)
-        self.push_gap(seat, hi)
+        self.right[left] = seat
+        self.right[seat] = right
+        self.left[right] = seat
+        self.left[seat] = left
+        self.push_gap(left, seat)
+        self.push_gap(seat, right)
         return seat
 
     def leave(self, p):
-        lo = self.left.pop(p)
-        hi = self.right.pop(p)
+        left = self.left.pop(p)
+        right = self.right.pop(p)
         # merge the two gaps around p
-        self.right[lo] = hi
-        self.left[hi] = lo
-        self.push_gap(lo, hi)
+        self.right[left] = right
+        self.left[right] = left
+        self.push_gap(left, right)
 
 
 # ==================== follow-up 2 ====================
@@ -125,24 +142,3 @@ def max_dist_to_closest(seats):
                 best = max(best, (i - prev) // 2)
             prev = i
     return max(best, len(seats) - 1 - prev)
-
-
-# ==================== tests ====================
-
-
-def main():
-    room = ExamRoom(8)
-    print("empty-room-0", room.seat())
-    print("right-end-7", room.seat())
-    print("middle-3", room.seat())
-    print("bigger-gap-5", room.seat())
-    room.leave(0)
-    print("left-end-0", room.seat())
-    print("tie-lowest-1", room.seat())
-
-
-main()
-
-# follow-up:
-# 1. O(log p) seat -> heap of gaps (-dist, seat), neighbor dicts, drop stale gaps lazily
-# 2. one query on a fixed row (LC 849) -> one scan: end gaps whole, inner gaps half

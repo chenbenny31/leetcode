@@ -32,9 +32,10 @@ Rules that hold across the repo:
 - AI-written reference solutions go in a `ref/` folder (company sets) or in `select/`.
   `select/` holds mother problems only: a second solution only when the mother problem
   itself has several standard named techniques (heap / buckets / quickselect, Kahn /
-  three-color DFS); every variant is a one-line idea in the closing follow-up block
-  (2026-12-09: in `select/py/` a follow-up worth typing also gets a `follow-up N` code
-  section between the solution and the tests, no tests of its own). A new
+  three-color DFS). In `select/py/`, place follow-ups after `main()`. Give each
+  implemented variant a one-line idea and full code in its own section without tests.
+  Keep only the remaining ideas in the closing follow-up block. In C++, keep variants
+  as one-line ideas. A new
   reported problem first maps onto a `select/` core file: add a follow-up idea line there
   and raise the weight in `STUDY_ORDER.md`; if the variant needs code, the code goes in the
   lean copy in `company/<company>/ref/`. A reported problem that is a new pattern gets its

@@ -22,6 +22,23 @@ def can_jump(nums):
     return True
 
 
+# ==================== tests ====================
+
+
+def test(label, nums, want):
+    ok = can_jump(nums) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("over-zero", [2, 0, 0], True)
+    test("stuck-on-zero", [1, 0, 1], False)
+    test("single", [0], True)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # min num of jumps (LC 45) -> BFS layers: at i == end do jumps += 1, end = far
 
@@ -86,25 +103,5 @@ def can_reach_zero(nums, start):
                 q.append(nxt)
     return False
 
-
-# ==================== tests ====================
-
-
-def test(label, nums, want):
-    ok = can_jump(nums) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("over-zero", [2, 0, 0], True)
-    test("stuck-on-zero", [1, 0, 1], False)
-    test("single", [0], True)
-
-
-main()
-
 # follow-up:
-# 1. min num of jumps (LC 45) -> BFS layers: at i == end do jumps += 1, end = far
-# 2. return the jump path -> remember the pos that set far in each layer
-# 3. jump exactly +/- nums[i], reach any 0 (LC 1306) -> BFS with visited, O(n)
 # 4. binary str, jump len in [a, b] (LC 1871) -> cnt of reachable pos in the window

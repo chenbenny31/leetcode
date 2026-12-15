@@ -31,6 +31,24 @@ def is_n_straight_hand(hand, group_size):
     return True
 
 
+# ==================== tests ====================
+
+
+def test(label, hand, group_size, want):
+    ok = is_n_straight_hand(hand, group_size) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("overlapping-runs", [3, 2, 4, 1, 2, 3], 3, True)
+    test("gap", [1, 2, 4], 3, False)
+    test("duplicate-start", [1, 1, 2, 3], 2, False)
+    test("size-not-divisible", [1, 2, 3, 4], 3, False)
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # consecutive subsequences of len >= 3 (LC 659) -> extend a run ending at val - 1 first
 
@@ -128,27 +146,5 @@ def is_n_straight_sorted(cards, group_size):
             open_runs -= q.popleft()
     return open_runs == 0
 
-
-# ==================== tests ====================
-
-
-def test(label, hand, group_size, want):
-    ok = is_n_straight_hand(hand, group_size) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("overlapping-runs", [3, 2, 4, 1, 2, 3], 3, True)
-    test("gap", [1, 2, 4], 3, False)
-    test("duplicate-start", [1, 1, 2, 3], 2, False)
-    test("size-not-divisible", [1, 2, 3, 4], 3, False)
-
-
-main()
-
 # follow-up:
 # 1. sets of k consecutive nums (LC 1296) -> same problem
-# 2. consecutive subsequences of len >= 3 (LC 659) -> extend a run ending at val - 1 first
-# 3. mahjong winning hand -> try each pair; peel triples / runs from the smallest tile
-# 4. merge triplets to form target (LC 1899) -> drop triplets above target, max the rest
-# 5. O(n) after sorting -> queue of the runs opened at the last group_size values

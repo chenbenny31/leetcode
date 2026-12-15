@@ -28,6 +28,24 @@ def check_inclusion(s1, s2):
     return False
 
 
+# ==================== tests ====================
+
+
+def test(label, s1, s2, want):
+    ok = check_inclusion(s1, s2) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("middle", "ab", "xbay", True)
+    test("at-end", "abc", "xxcab", True)
+    test("count-differs", "aab", "abba", False)
+    test("too-long", "abc", "ab", False)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # all anagram starts (LC 438) -> same window; record i - m + 1 on every match
 
@@ -84,25 +102,5 @@ def check_inclusion_matches(s1, s2):
             matches += 1
     return matches == 26
 
-
-# ==================== tests ====================
-
-
-def test(label, s1, s2, want):
-    ok = check_inclusion(s1, s2) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("middle", "ab", "xbay", True)
-    test("at-end", "abc", "xxcab", True)
-    test("count-differs", "aab", "abba", False)
-    test("too-long", "abc", "ab", False)
-
-
-main()
-
 # follow-up:
-# 1. all anagram starts (LC 438) -> same window; record i - m + 1 on every match
-# 2. strict O(n) -> matches = letters whose two cnts agree; update only entering / leaving
 # 3. any charset -> need and window become dicts; delete a key when its cnt drops to 0

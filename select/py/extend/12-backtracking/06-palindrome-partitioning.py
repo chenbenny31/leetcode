@@ -41,6 +41,24 @@ def partition(s):
     return result
 
 
+# ==================== tests ====================
+
+
+def test(label, s, want):
+    ok = partition(s) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("middle", "aba", [["a", "b", "a"], ["aba"]])
+    test("pairs", "aabb", [["a", "a", "b", "b"], ["a", "a", "bb"],
+                           ["aa", "b", "b"], ["aa", "bb"]])
+    test("no-long", "ab", [["a", "b"]])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # O(1) checks -> pal[i][j] = s[i] == s[j] and (j - i < 2 or pal[i + 1][j - 1])
 
@@ -76,25 +94,3 @@ def min_cut(s):
             if pal[start][end]:
                 dp[end] = min(dp[end], dp[start - 1] + 1)
     return dp[n - 1]
-
-
-# ==================== tests ====================
-
-
-def test(label, s, want):
-    ok = partition(s) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("middle", "aba", [["a", "b", "a"], ["aba"]])
-    test("pairs", "aabb", [["a", "a", "b", "b"], ["a", "a", "bb"],
-                           ["aa", "b", "b"], ["aa", "bb"]])
-    test("no-long", "ab", [["a", "b"]])
-
-
-main()
-
-# follow-up:
-# 1. O(1) checks -> pal[i][j] = s[i] == s[j] and (j - i < 2 or pal[i + 1][j - 1])
-# 2. min cuts only (LC 132) -> dp over the same pal table, O(n^2)

@@ -42,6 +42,24 @@ def min_window(s, t):
     return s[best_start:best_start + best_len]
 
 
+# ==================== tests ====================
+
+
+def test(label, s, t, want):
+    ok = min_window(s, t) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("multiplicity", "abba", "aa", "abba")
+    test("shorter-later", "xaybxab", "ab", "ab")
+    test("whole", "cab", "abc", "cab")
+    test("missing", "abc", "d", "")
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # t as subsequence (LC 727) -> match t forward, then backward from there for the start
 
@@ -78,26 +96,7 @@ def min_window_subsequence(s, t):
         return ""
     return s[best_start:best_start + best_len]
 
-
-# ==================== tests ====================
-
-
-def test(label, s, t, want):
-    ok = min_window(s, t) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("multiplicity", "abba", "aa", "abba")
-    test("shorter-later", "xaybxab", "ab", "ab")
-    test("whole", "cab", "abc", "cab")
-    test("missing", "abc", "d", "")
-
-
-main()
-
 # follow-up:
 # 1. why O(n) -> right and left each move at most |s| times
-# 2. t as subsequence (LC 727) -> match t forward, then backward from there for the start
 # 3. window must be a permutation of t -> fixed size |t|; 05-permutation-in-string
 # 4. any charset -> need becomes a dict

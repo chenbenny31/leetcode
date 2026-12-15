@@ -22,21 +22,6 @@ def total_hamming_distance(nums):
     return total
 
 
-# ==================== follow-up 2 ====================
-# sum of a ^ b over all pairs -> the same cnt, each pair adds 1 << bit
-
-# C++: long long
-def total_xor_sum(nums):
-    n = len(nums)
-    total = 0
-    for bit in range(31):
-        ones = 0
-        for num in nums:
-            ones += (num >> bit) & 1
-        total += ones * (n - ones) * (1 << bit)
-    return total
-
-
 # ==================== tests ====================
 
 
@@ -54,6 +39,20 @@ def main():
 
 main()
 
+
+# ==================== follow-up 2 ====================
+# sum of a ^ b over all pairs -> the same cnt, each pair adds 1 << bit
+
+# C++: long long
+def total_xor_sum(nums):
+    n = len(nums)
+    total = 0
+    for bit in range(31):
+        ones = 0
+        for num in nums:
+            ones += (num >> bit) & 1
+        total += ones * (n - ones) * (1 << bit)
+    return total
+
 # follow-up:
 # 1. brute force -> popcount(a ^ b) for every pair, O(32 * n^2); per-bit drops the pairs
-# 2. sum of a ^ b over all pairs -> the same cnt, each pair adds 1 << bit

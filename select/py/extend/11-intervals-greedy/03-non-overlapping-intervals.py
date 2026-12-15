@@ -26,6 +26,24 @@ def erase_overlap_intervals(intervals):
     return n - kept
 
 
+# ==================== tests ====================
+
+
+def test(label, intervals, want):
+    ok = erase_overlap_intervals(intervals) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("touching", [[1, 3], [3, 5], [5, 7]], 0)
+    test("nested", [[1, 10], [2, 3], [4, 5]], 1)
+    test("dups", [[0, 2], [0, 2]], 1)
+    test("negative", [[-3, -1], [-2, 0], [-1, 1]], 1)
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # min arrows to burst balloons (LC 452) -> sort by end; new arrow only if start > last
 
@@ -70,25 +88,5 @@ def job_scheduling(start_time, end_time, profit):
         dp[i + 1] = max(dp[i], dp[lo] + gain)
     return dp[n]
 
-
-# ==================== tests ====================
-
-
-def test(label, intervals, want):
-    ok = erase_overlap_intervals(intervals) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("touching", [[1, 3], [3, 5], [5, 7]], 0)
-    test("nested", [[1, 10], [2, 3], [4, 5]], 1)
-    test("dups", [[0, 2], [0, 2]], 1)
-    test("negative", [[-3, -1], [-2, 0], [-1, 1]], 1)
-
-
-main()
-
 # follow-up:
 # 1. why greedy is optimal -> exchange: earliest end can replace first of any optimal set
-# 2. min arrows to burst balloons (LC 452) -> sort by end; new arrow only if start > last
-# 3. weighted, max total profit (LC 1235) -> sort by end, take / skip dp + binary search

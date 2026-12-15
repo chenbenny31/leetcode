@@ -34,6 +34,26 @@ class MedianFinder:
         return (-self.low[0] + self.high[0]) / 2.0
 
 
+# ==================== tests ====================
+
+
+def main():
+    finder = MedianFinder()
+    finder.addNum(5)
+    print("one-5.0", finder.findMedian())
+    finder.addNum(-2)
+    print("even-negative-1.5", finder.findMedian())
+    finder.addNum(9)
+    print("odd-5.0", finder.findMedian())
+    big = MedianFinder()
+    big.addNum(2147483647)
+    big.addNum(2147483646)
+    print("big-values-2147483646.5", big.findMedian())
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # remove a val, keeping the heaps -> lazy deletion: delayed counts + live size per half
 
@@ -190,29 +210,5 @@ class OutlierMedian:
         total = len(self.below) + self.mid_total + len(self.above)
         return (self.at((total - 1) // 2) + self.at(total // 2)) / 2.0
 
-
-# ==================== tests ====================
-
-
-def main():
-    finder = MedianFinder()
-    finder.addNum(5)
-    print("one-5.0", finder.findMedian())
-    finder.addNum(-2)
-    print("even-negative-1.5", finder.findMedian())
-    finder.addNum(9)
-    print("odd-5.0", finder.findMedian())
-    big = MedianFinder()
-    big.addNum(2147483647)
-    big.addNum(2147483646)
-    print("big-values-2147483646.5", big.findMedian())
-
-
-main()
-
 # follow-up:
-# 1. remove a val, keeping the heaps -> lazy deletion: delayed counts + live size per half
-# 2. sliding window median (LC 480) -> follow-up 1: add the new val, remove the old one
-# 3. all vals in [0, 100] -> cnt[val] buckets; findMedian walks to the middle rank, O(100)
-# 4. 99% of vals in [0, 100] -> buckets + sorted lists for the rare outliers below / above
 # 5. arbitrary k-th smallest query -> order-statistic tree, or lower multiset of exactly k

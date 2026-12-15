@@ -34,6 +34,26 @@ def level_order(root):
     return out
 
 
+# ==================== tests ====================
+
+
+def test(label, root, want):
+    ok = level_order(root) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("empty", None, [])
+    test("one", TreeNode(1), [[1]])
+    test("full", TreeNode(1, TreeNode(2), TreeNode(3)), [[1], [2, 3]])
+    test("left-chain", TreeNode(1, TreeNode(2, TreeNode(3))), [[1], [2], [3]])
+    across = TreeNode(1, TreeNode(2, None, TreeNode(4)), TreeNode(3, TreeNode(5)))
+    test("across-parents", across, [[1], [2, 3], [4, 5]])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # zigzag (LC 103) -> reverse every other level before appending it
 
@@ -109,32 +129,9 @@ def vertical_order(root):
         out.append(columns[col])
     return out
 
-
-# ==================== tests ====================
-
-
-def test(label, root, want):
-    ok = level_order(root) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("empty", None, [])
-    test("one", TreeNode(1), [[1]])
-    test("full", TreeNode(1, TreeNode(2), TreeNode(3)), [[1], [2, 3]])
-    test("left-chain", TreeNode(1, TreeNode(2, TreeNode(3))), [[1], [2], [3]])
-    across = TreeNode(1, TreeNode(2, None, TreeNode(4)), TreeNode(3, TreeNode(5)))
-    test("across-parents", across, [[1], [2, 3], [4, 5]])
-
-
-main()
-
 # follow-up:
-# 1. zigzag (LC 103) -> reverse every other level before appending it
-# 2. right side view (LC 199) -> the last value of each level
 # 3. bottom-up (LC 107) -> reverse out at the end
 # 4. level averages (LC 637) -> sum(level) / len(level)
-# 5. vertical order (LC 314) -> BFS with a col per node; group by col
 # 6. no queue -> preorder DFS with depth; a new level when depth == len(out)
 # 7. min depth (LC 111) -> return the level of the first leaf popped
 # 8. max width with gaps (LC 662) -> queue of (node, pos), children 2p and 2p + 1

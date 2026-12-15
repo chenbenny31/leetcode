@@ -8,7 +8,7 @@
 # empty -> -1
 
 
-# core idea: at each mid one of [lo, mid] and [mid, hi] is sorted; if target lies in the
+# core idea: one of [lo, mid] and [mid, hi] is sorted. If target is in the
 # sorted half's range go there, else go to the other half
 # T: O(log n), S: O(1)
 def search(nums, target):
@@ -30,6 +30,28 @@ def search(nums, target):
             else:
                 hi = mid - 1
     return -1
+
+
+# ==================== tests ====================
+
+
+def test(label, nums, target, want):
+    ok = search(nums, target) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("empty", [], 1, -1)
+    test("one-hit", [1], 1, 0)
+    test("one-miss", [1], 2, -1)
+    test("not-rotated", [1, 2, 3], 3, 2)
+    test("in-left-part", [4, 5, 1, 2], 5, 1)
+    test("in-right-part", [4, 5, 1, 2], 2, 3)
+    test("lo-equals-mid", [3, 1], 1, 1)
+    test("missing", [4, 5, 1, 2], 3, -1)
+
+
+main()
 
 
 # ==================== follow-up 1 ====================
@@ -76,29 +98,5 @@ def find_min(nums):
             hi = mid
     return nums[lo]
 
-
-# ==================== tests ====================
-
-
-def test(label, nums, target, want):
-    ok = search(nums, target) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("empty", [], 1, -1)
-    test("one-hit", [1], 1, 0)
-    test("one-miss", [1], 2, -1)
-    test("not-rotated", [1, 2, 3], 3, 2)
-    test("in-left-part", [4, 5, 1, 2], 5, 1)
-    test("in-right-part", [4, 5, 1, 2], 2, 3)
-    test("lo-equals-mid", [3, 1], 1, 1)
-    test("missing", [4, 5, 1, 2], 3, -1)
-
-
-main()
-
 # follow-up:
-# 1. duplicates (LC 81) -> when nums[lo] == nums[mid] == nums[hi], shrink both ends
-# 2. find the min (LC 153) -> compare nums[mid] with nums[hi]
 # 3. pivot first -> find the min idx, then a plain binary search on one side

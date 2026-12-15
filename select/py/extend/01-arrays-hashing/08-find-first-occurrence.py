@@ -75,13 +75,41 @@ def str_str_kmp(haystack, needle):
     return -1
 
 
+# ==================== tests ====================
+
+
+def test(label, haystack, needle, want):
+    ok = (str_str_rabin_karp(haystack, needle) == want
+          and str_str_kmp(haystack, needle) == want)
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("first-of-two", "abab", "ab", 0)
+    test("overlap-fallback", "aaab", "aab", 1)
+    test("match-at-end", "bananas", "nas", 4)
+    test("needle-longer", "ab", "abc", -1)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # repeated substring pattern (LC 459) -> s inside (s + s) without first and last char
 
 # T: O(n), S: O(n)
 def repeated_pattern_doubled(s):
     doubled = s + s
-    return str_str_kmp(doubled[1:len(doubled) - 1], s) != -1
+    fail = build_fail(s)
+    matched = 0
+    for i in range(1, len(doubled) - 1):
+        while matched and s[matched] != doubled[i]:
+            matched = fail[matched - 1]
+        if s[matched] == doubled[i]:
+            matched += 1
+        if matched == len(s):
+            return True
+    return False
 
 
 # ==================== follow-up 2 ====================
@@ -155,29 +183,6 @@ def longest_dup_substring(s):
             hi = mid
     return best
 
-
-# ==================== tests ====================
-
-
-def test(label, haystack, needle, want):
-    ok = (str_str_rabin_karp(haystack, needle) == want
-          and str_str_kmp(haystack, needle) == want)
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("first-of-two", "abab", "ab", 0)
-    test("overlap-fallback", "aaab", "aab", 1)
-    test("match-at-end", "bananas", "nas", 4)
-    test("needle-longer", "ab", "abc", -1)
-
-
-main()
-
 # follow-up:
-# 1. repeated substring pattern (LC 459) -> s inside (s + s) without first and last char
-# 2. same with the KMP table -> len % (len - fail[len - 1]) == 0, and fail[len - 1] > 0
-# 3. shortest palindrome (LC 214) -> fail of s + '#' + rev(s); last = palindrome prefix
-# 4. longest dup substring (LC 1044) -> binary search on len; roll hash, repeats in a dict
 # 5. many patterns at once -> trie of patterns, or Aho-Corasick (trie + failure links)
 # 6. hash collisions -> verify each hit (as here), or double hashing if verify is too slow

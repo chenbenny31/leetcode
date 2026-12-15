@@ -36,6 +36,41 @@ def merge_two_lists(l1, l2):
     return dummy.next
 
 
+# ==================== tests ====================
+
+
+def build(values):
+    head = None
+    for v in reversed(values):
+        head = ListNode(v, head)
+    return head
+
+
+def to_list(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+
+def test(label, a, b, want):
+    ok = to_list(merge_two_lists(build(a), build(b))) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("both-empty", [], [], [])
+    test("first-empty", [], [1], [1])
+    test("second-empty", [1], [], [1])
+    test("interleave", [1, 3], [2], [1, 2, 3])
+    test("equal-values", [1], [1], [1, 1])
+    test("one-runs-out", [1, 2], [3, 4], [1, 2, 3, 4])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # k lists (LC 23) -> min-heap of (val, list idx, node)
 
@@ -114,44 +149,5 @@ def add_two_numbers(l1, l2):
         tail = tail.next
     return dummy.next
 
-
-# ==================== tests ====================
-
-
-def build(values):
-    head = None
-    for v in reversed(values):
-        head = ListNode(v, head)
-    return head
-
-
-def to_list(head):
-    out = []
-    while head:
-        out.append(head.val)
-        head = head.next
-    return out
-
-
-def test(label, a, b, want):
-    ok = to_list(merge_two_lists(build(a), build(b))) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("both-empty", [], [], [])
-    test("first-empty", [], [1], [1])
-    test("second-empty", [1], [], [1])
-    test("interleave", [1, 3], [2], [1, 2, 3])
-    test("equal-values", [1], [1], [1, 1])
-    test("one-runs-out", [1, 2], [3, 4], [1, 2, 3, 4])
-
-
-main()
-
 # follow-up:
-# 1. k lists (LC 23) -> min-heap of (val, list idx, node)
-# 2. recursive -> the smaller head's next = merge(the rest); return the smaller head
-# 3. two sorted arrays in place (LC 88) -> fill from the back
-# 4. add two numbers (LC 2) -> the same dummy + tail walk with a carry
 # 5. sort a list (LC 148) -> split at mid, sort halves, merge; cpp/optional

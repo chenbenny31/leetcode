@@ -20,11 +20,11 @@ DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]
 def num_islands(grid):
     if not grid:
         return 0
-    rows = len(grid)
-    cols = len(grid[0])
+    m = len(grid)
+    n = len(grid[0])
     count = 0
-    for r in range(rows):
-        for c in range(cols):
+    for r in range(m):
+        for c in range(n):
             if grid[r][c] != "1":
                 continue
             count += 1
@@ -36,10 +36,32 @@ def num_islands(grid):
                 for dr, dc in DIRS:
                     nr = cr + dr
                     nc = cc + dc
-                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == "1":
+                    if 0 <= nr < m and 0 <= nc < n and grid[nr][nc] == "1":
                         grid[nr][nc] = "0"
                         q.append((nr, nc))
     return count
+
+
+# ==================== tests ====================
+
+
+def test(label, grid, want):
+    copy = [row[:] for row in grid]
+    ok = num_islands(copy) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("empty", [], 0)
+    test("water", [["0"]], 0)
+    test("one-cell", [["1"]], 1)
+    test("connected", [["1", "1"]], 1)
+    test("two", [["1", "0", "1"]], 2)
+    test("diagonal-not-connected", [["1", "0"], ["0", "1"]], 2)
+    test("u-shape", [["1", "0", "1"], ["1", "1", "1"]], 1)
+
+
+main()
 
 
 # ==================== follow-up 1 ====================
@@ -47,11 +69,11 @@ def num_islands(grid):
 
 # LC 695: the same BFS, counting each island's cells; LC 695 uses ints 1 / 0
 def max_area_of_island(grid):
-    rows = len(grid)
-    cols = len(grid[0])
+    m = len(grid)
+    n = len(grid[0])
     best = 0
-    for r in range(rows):
-        for c in range(cols):
+    for r in range(m):
+        for c in range(n):
             if grid[r][c] != 1:
                 continue
             grid[r][c] = 0
@@ -63,7 +85,7 @@ def max_area_of_island(grid):
                 for dr, dc in DIRS:
                     nr = cr + dr
                     nc = cc + dc
-                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1:
+                    if 0 <= nr < m and 0 <= nc < n and grid[nr][nc] == 1:
                         grid[nr][nc] = 0
                         q.append((nr, nc))
             best = max(best, area)
@@ -94,18 +116,18 @@ def unite(parent, size, a, b):
     return True
 
 
-# cell (r, c) is set r * cols + c; islands = land cells - successful unions
+# cell (r, c) is set r * n + c; islands = land cells - successful unions
 # T: O(R * C * alpha), S: O(R * C); the grid is not changed
 def num_islands_uf(grid):
     if not grid:
         return 0
-    rows = len(grid)
-    cols = len(grid[0])
-    parent = list(range(rows * cols))
-    size = [1] * (rows * cols)
+    m = len(grid)
+    n = len(grid[0])
+    parent = list(range(m * n))
+    size = [1] * (m * n)
     count = 0
-    for r in range(rows):
-        for c in range(cols):
+    for r in range(m):
+        for c in range(n):
             if grid[r][c] != "1":
                 continue
             count += 1
@@ -113,8 +135,8 @@ def num_islands_uf(grid):
             for dr, dc in ((0, 1), (1, 0)):
                 nr = r + dr
                 nc = c + dc
-                if nr < rows and nc < cols and grid[nr][nc] == "1":
-                    if unite(parent, size, r * cols + c, nr * cols + nc):
+                if nr < m and nc < n and grid[nr][nc] == "1":
+                    if unite(parent, size, r * n + c, nr * n + nc):
                         count -= 1
     return count
 
@@ -126,12 +148,12 @@ def num_islands_uf(grid):
 # from the island's first cell (the scan meets every island at its top-left-most cell)
 # T: O(R * C * log), S: O(R * C)
 def num_distinct_islands(grid):
-    rows = len(grid)
-    cols = len(grid[0])
+    m = len(grid)
+    n = len(grid[0])
     # shapes = set of offset tuples, one per distinct shape
     shapes = set()
-    for r in range(rows):
-        for c in range(cols):
+    for r in range(m):
+        for c in range(n):
             if grid[r][c] != "1":
                 continue
             grid[r][c] = "0"
@@ -143,7 +165,7 @@ def num_distinct_islands(grid):
                 for dr, dc in DIRS:
                     nr = cr + dr
                     nc = cc + dc
-                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == "1":
+                    if 0 <= nr < m and 0 <= nc < n and grid[nr][nc] == "1":
                         grid[nr][nc] = "0"
                         q.append((nr, nc))
             shapes.add(tuple(sorted(cells)))
@@ -155,14 +177,14 @@ def num_distinct_islands(grid):
 
 # LC 305: the grid starts as water; the num of islands after each added cell
 # T: O(R * C + k * alpha), S: O(R * C)
-def num_islands_added(rows, cols, positions):
-    parent = list(range(rows * cols))
-    size = [1] * (rows * cols)
-    land = [False] * (rows * cols)
+def num_islands_added(m, n, positions):
+    parent = list(range(m * n))
+    size = [1] * (m * n)
+    land = [False] * (m * n)
     count = 0
     out = []
     for r, c in positions:
-        cell = r * cols + c
+        cell = r * n + c
         # the same cell added twice changes nothing
         if not land[cell]:
             land[cell] = True
@@ -170,8 +192,8 @@ def num_islands_added(rows, cols, positions):
             for dr, dc in DIRS:
                 nr = r + dr
                 nc = c + dc
-                if 0 <= nr < rows and 0 <= nc < cols and land[nr * cols + nc]:
-                    if unite(parent, size, cell, nr * cols + nc):
+                if 0 <= nr < m and 0 <= nc < n and land[nr * n + nc]:
+                    if unite(parent, size, cell, nr * n + nc):
                         count -= 1
         out.append(count)
     return out
@@ -182,8 +204,8 @@ def num_islands_added(rows, cols, positions):
 
 # the cells reached by walking uphill (or level) from the start cells
 def flood_uphill(heights, starts):
-    rows = len(heights)
-    cols = len(heights[0])
+    m = len(heights)
+    n = len(heights[0])
     seen = set(starts)
     q = deque(starts)
     while q:
@@ -191,7 +213,7 @@ def flood_uphill(heights, starts):
         for dr, dc in DIRS:
             nr = cr + dr
             nc = cc + dc
-            if not (0 <= nr < rows and 0 <= nc < cols):
+            if not (0 <= nr < m and 0 <= nc < n):
                 continue
             if (nr, nc) not in seen and heights[nr][nc] >= heights[cr][cc]:
                 seen.add((nr, nc))
@@ -202,52 +224,25 @@ def flood_uphill(heights, starts):
 # LC 417: cells whose water reaches both oceans; Pacific = top and left edges,
 # Atlantic = bottom and right edges. T: O(R * C), S: O(R * C)
 def pacific_atlantic(heights):
-    rows = len(heights)
-    cols = len(heights[0])
+    m = len(heights)
+    n = len(heights[0])
     pacific = []
     atlantic = []
-    for r in range(rows):
+    for r in range(m):
         pacific.append((r, 0))
-        atlantic.append((r, cols - 1))
-    for c in range(cols):
+        atlantic.append((r, n - 1))
+    for c in range(n):
         pacific.append((0, c))
-        atlantic.append((rows - 1, c))
+        atlantic.append((m - 1, c))
     from_pacific = flood_uphill(heights, pacific)
     from_atlantic = flood_uphill(heights, atlantic)
     out = []
-    for r in range(rows):
-        for c in range(cols):
+    for r in range(m):
+        for c in range(n):
             if (r, c) in from_pacific and (r, c) in from_atlantic:
                 out.append([r, c])
     return out
 
-
-# ==================== tests ====================
-
-
-def test(label, grid, want):
-    copy = [row[:] for row in grid]
-    ok = num_islands(copy) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("empty", [], 0)
-    test("water", [["0"]], 0)
-    test("one-cell", [["1"]], 1)
-    test("connected", [["1", "1"]], 1)
-    test("two", [["1", "0", "1"]], 2)
-    test("diagonal-not-connected", [["1", "0"], ["0", "1"]], 2)
-    test("u-shape", [["1", "0", "1"], ["1", "1", "1"]], 1)
-
-
-main()
-
 # follow-up:
-# 1. max area (LC 695) -> count the cells in each BFS, keep the max
-# 2. union-find -> union each land cell with its right and down land; count the roots
-# 3. distinct shapes (LC 694) -> key = sorted offsets from the island's first cell
 # 4. grid must stay unchanged -> a seen set of (r, c)
-# 5. land added cell by cell (LC 305) -> union-find: +1 per new land, -1 per union
-# 6. Pacific Atlantic (LC 417) -> flood uphill from each ocean's edge; keep both
 # 7. surrounded regions (LC 130) -> mark the edge 'O's safe, flip the other 'O's

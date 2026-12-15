@@ -47,6 +47,22 @@ class TimeMap:
         return entries[pos - 1][1]
 
 
+# ==================== tests ====================
+
+
+def main():
+    store = TimeMap()
+    store.set("price", "10", 5)
+    store.set("price", "12", 9)
+    print("before-first-empty", repr(store.get("price", 4)))
+    print("between-10", store.get("price", 8))
+    print("after-last-12", store.get("price", 100))
+    print("missing-key-empty", repr(store.get("stock", 7)))
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # timestamps out of order -> insert at upper_bound; C++: ordered map per key, O(log k)
 
@@ -91,24 +107,3 @@ class RangeTimeMap(TimeMap):
         for pos in range(first, last):
             out.append(entries[pos][1])
         return out
-
-
-# ==================== tests ====================
-
-
-def main():
-    store = TimeMap()
-    store.set("price", "10", 5)
-    store.set("price", "12", 9)
-    print("before-first-empty", repr(store.get("price", 4)))
-    print("between-10", store.get("price", 8))
-    print("after-last-12", store.get("price", 100))
-    print("missing-key-empty", repr(store.get("stock", 7)))
-
-
-main()
-
-# follow-up:
-# 1. timestamps out of order -> insert at upper_bound; C++: ordered map per key, O(log k)
-# 2. thread-safe -> one lock; a reader / writer lock lets gets run together
-# 3. all values set in [start, end] -> two binary searches, copy what is between

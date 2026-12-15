@@ -55,6 +55,27 @@ class Codec:
         return dfs()
 
 
+# ==================== tests ====================
+
+
+def test(label, root, want):
+    codec = Codec()
+    copy = codec.deserialize(want)
+    ok = codec.serialize(root) == want and codec.serialize(copy) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("full", TreeNode(1, TreeNode(2), TreeNode(3)), "1,2,#,#,3,#,#")
+    test("right-chain", TreeNode(1, None, TreeNode(2)), "1,#,2,#,#")
+    negative = TreeNode(0, TreeNode(-4), TreeNode(120))
+    test("negative-multi-digit", negative, "0,-4,#,#,120,#,#")
+    test("empty", None, "#")
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # BST only (LC 449) -> preorder without "#", rebuild with (lo, hi) bounds
 
@@ -173,29 +194,3 @@ class NaryCodec:
             return node
 
         return dfs()
-
-
-# ==================== tests ====================
-
-
-def test(label, root, want):
-    codec = Codec()
-    copy = codec.deserialize(want)
-    ok = codec.serialize(root) == want and codec.serialize(copy) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("full", TreeNode(1, TreeNode(2), TreeNode(3)), "1,2,#,#,3,#,#")
-    test("right-chain", TreeNode(1, None, TreeNode(2)), "1,#,2,#,#")
-    negative = TreeNode(0, TreeNode(-4), TreeNode(120))
-    test("negative-multi-digit", negative, "0,-4,#,#,120,#,#")
-    test("empty", None, "#")
-
-
-main()
-
-# follow-up:
-# 1. BST only (LC 449) -> preorder without "#", rebuild with (lo, hi) bounds
-# 2. level-order format -> BFS, "#" for null children; read two tokens per popped node
-# 3. n-ary tree (LC 428) -> preorder of "val,num of children", no null markers

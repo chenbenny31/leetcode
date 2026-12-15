@@ -30,6 +30,24 @@ def my_pow(x, n):
     return result
 
 
+# ==================== tests ====================
+
+
+def test(label, x, n, want):
+    ok = abs(my_pow(x, n) - want) < 1e-9
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("odd-exponent", 3.0, 5, 243.0)
+    test("negative-exponent", 2.0, -2, 0.25)
+    test("zero-exponent", 7.0, 0, 1.0)
+    test("int-min-exponent", -1.0, INT_MIN, 1.0)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # modular pow, e.g. LC 1922 -> the same loop on ints with % mod after every multiply
 
@@ -106,28 +124,3 @@ def int_sqrt(val):
         else:
             hi = mid
     return lo - 1
-
-
-# ==================== tests ====================
-
-
-def test(label, x, n, want):
-    ok = abs(my_pow(x, n) - want) < 1e-9
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("odd-exponent", 3.0, 5, 243.0)
-    test("negative-exponent", 2.0, -2, 0.25)
-    test("zero-exponent", 7.0, 0, 1.0)
-    test("int-min-exponent", -1.0, INT_MIN, 1.0)
-
-
-main()
-
-# follow-up:
-# 1. modular pow, e.g. LC 1922 -> the same loop on ints with % mod after every multiply
-# 2. n-th Fibonacci in O(log n) -> the same loop on the 2 x 2 matrix [[1, 1], [1, 0]]
-# 3. exponent as a digit array (LC 372) -> per digit: res = res^10 * a^digit % 1337
-# 4. recursive form -> half = pow(x, n // 2); half * half, times x when n is odd
-# 5. integer square root (LC 69) -> binary search for the first r with r * r > val

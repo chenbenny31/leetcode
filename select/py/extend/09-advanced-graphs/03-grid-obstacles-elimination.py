@@ -47,6 +47,25 @@ def shortest_path(grid, k):
     return -1
 
 
+# ==================== tests ====================
+
+
+def test(label, grid, k, want):
+    ok = shortest_path(grid, k) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    wall = [[0, 1, 0], [0, 1, 0], [0, 1, 0]]
+    test("break-wall", wall, 1, 4)
+    test("walled-off", wall, 0, -1)
+    test("not-enough", [[0, 1, 1], [1, 1, 0]], 1, -1)
+    test("single", [[0]], 0, 0)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # prune large k -> k >= m + n - 2: a Manhattan path clears all on it, return m + n - 2
 
@@ -55,7 +74,33 @@ def shortest_path_pruned(grid, k):
     n = len(grid[0])
     if k >= m + n - 2:
         return m + n - 2
-    return shortest_path(grid, k)
+
+    # dist[r][c][left] = steps to (r, c) with `left` removals unused, -1 = unseen
+    dist = []
+    for r in range(m):
+        row = []
+        for c in range(n):
+            row.append([-1] * (k + 1))
+        dist.append(row)
+    dist[0][0][k] = 0
+    # states in non-decreasing steps
+    q = deque([(0, 0, k)])
+    while q:
+        r, c, left = q.popleft()
+        if r == m - 1 and c == n - 1:
+            return dist[r][c][left]
+        for dr, dc in DIRS:
+            nr = r + dr
+            nc = c + dc
+            if nr < 0 or nr >= m or nc < 0 or nc >= n:
+                continue
+            # stepping onto an obstacle uses one removal
+            nxt_left = left - grid[nr][nc]
+            if nxt_left < 0 or dist[nr][nc][nxt_left] != -1:
+                continue
+            dist[nr][nc][nxt_left] = dist[r][c][left] + 1
+            q.append((nr, nc, nxt_left))
+    return -1
 
 
 # ==================== follow-up 2 ====================
@@ -153,28 +198,5 @@ def minimum_obstacles(grid):
                     q.append((nr, nc))
     return dist[m - 1][n - 1]
 
-
-# ==================== tests ====================
-
-
-def test(label, grid, k, want):
-    ok = shortest_path(grid, k) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    wall = [[0, 1, 0], [0, 1, 0], [0, 1, 0]]
-    test("break-wall", wall, 1, 4)
-    test("walled-off", wall, 0, -1)
-    test("not-enough", [[0, 1, 1], [1, 1, 0]], 1, -1)
-    test("single", [[0]], 0, 0)
-
-
-main()
-
 # follow-up:
-# 1. prune large k -> k >= m + n - 2: a Manhattan path clears all on it, return m + n - 2
-# 2. less memory -> best[r][c] = most removals left seen; skip a state with no more left
-# 3. weighted cells -> Dijkstra on the same (r, c, left) state
-# 4. fewest obstacles removed (LC 2290) -> 0-1 BFS on cells, cost 1 to enter an obstacle
 # 5. fuel and chargers -> Dijkstra on (r, c, fuel), pay entry cost and refill on arrival

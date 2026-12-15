@@ -33,6 +33,24 @@ def max_coins(nums):
     return dp[0][n - 1]
 
 
+# ==================== tests ====================
+
+
+def test(label, nums, want):
+    ok = max_coins(nums) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("one", [5], 5)
+    test("two", [2, 3], 9)
+    test("three", [2, 3, 4], 36)
+    test("zero-inside", [4, 0, 2], 12)
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # min cost to cut a stick (LC 1547) -> same DP over sorted cut points, pick first cut
 
@@ -93,26 +111,6 @@ def burst_order(nums):
     emit(0, n - 1)
     return order
 
-
-# ==================== tests ====================
-
-
-def test(label, nums, want):
-    ok = max_coins(nums) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("one", [5], 5)
-    test("two", [2, 3], 9)
-    test("three", [2, 3, 4], 36)
-    test("zero-inside", [4, 0, 2], 12)
-
-
-main()
-
 # follow-up:
 # 1. why "last", not "first" -> a first burst joins the neighbors, the halves interact
-# 2. min cost to cut a stick (LC 1547) -> same DP over sorted cut points, pick first cut
 # 3. matrix chain multiplication -> same shape, split cost = dims[l] * dims[k] * dims[r]
-# 4. return the burst order -> keep the best last per interval, emit both halves then it

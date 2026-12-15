@@ -37,6 +37,26 @@ def path_sum(root, target):
     return dfs(root, 0)
 
 
+# ==================== tests ====================
+
+
+def test(label, root, target, want):
+    ok = path_sum(root, target) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    # 5(3(2), -2(_, 4))
+    root = TreeNode(5, TreeNode(3, TreeNode(2)), TreeNode(-2, None, TreeNode(4)))
+    test("not-from-root", root, 5, 2)
+    test("with-negative", root, 3, 2)
+    test("zero-sum", TreeNode(1, TreeNode(-1)), 0, 1)
+    test("empty", None, 1, 0)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # brute force first -> from every node DFS down summing, O(n * h)
 
@@ -84,27 +104,5 @@ def root_to_leaf_paths(root, target):
     dfs(root, target)
     return res
 
-
-# ==================== tests ====================
-
-
-def test(label, root, target, want):
-    ok = path_sum(root, target) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    # 5(3(2), -2(_, 4))
-    root = TreeNode(5, TreeNode(3, TreeNode(2)), TreeNode(-2, None, TreeNode(4)))
-    test("not-from-root", root, 5, 2)
-    test("with-negative", root, 3, 2)
-    test("zero-sum", TreeNode(1, TreeNode(-1)), 0, 1)
-    test("empty", None, 1, 0)
-
-
-main()
-
 # follow-up:
-# 1. brute force first -> from every node DFS down summing, O(n * h)
 # 2. array version (LC 560) -> same prefix-count dict over one pass of the array
-# 3. list root-to-leaf paths (LC 113) -> DFS with remaining + path; copy on a match

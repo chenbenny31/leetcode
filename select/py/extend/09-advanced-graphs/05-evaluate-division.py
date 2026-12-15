@@ -46,6 +46,33 @@ def calc_equation(equations, values, queries):
     return result
 
 
+# ==================== tests ====================
+
+
+def test(label, equations, values, queries, want):
+    got = calc_equation(equations, values, queries)
+    ok = len(got) == len(want)
+    if ok:
+        for i in range(len(want)):
+            if abs(got[i] - want[i]) >= 1e-9:
+                ok = False
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("chain", [["x", "y"], ["y", "z"]], [2.0, 4.0], [["x", "z"], ["z", "x"]],
+         [8.0, 0.125])
+    test("two-groups", [["x", "y"], ["p", "q"]], [2.0, 5.0], [["x", "q"], ["q", "p"]],
+         [-1.0, 0.2])
+    test("unknown-var", [["x", "y"]], [3.0], [["x", "x"], ["w", "w"], ["x", "w"]],
+         [1.0, -1.0, -1.0])
+    test("join-late", [["a", "b"], ["c", "d"], ["b", "d"]], [2.0, 3.0, 5.0],
+         [["a", "c"]], [10.0 / 3.0])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # many queries -> weighted union-find, weight[x] = x / parent; same root -> divide
 
@@ -141,34 +168,3 @@ def calc_equation_floyd(equations, values, queries):
         else:
             result.append(ratio[var_id[num]][var_id[den]])
     return result
-
-
-# ==================== tests ====================
-
-
-def test(label, equations, values, queries, want):
-    got = calc_equation(equations, values, queries)
-    ok = len(got) == len(want)
-    if ok:
-        for i in range(len(want)):
-            if abs(got[i] - want[i]) >= 1e-9:
-                ok = False
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("chain", [["x", "y"], ["y", "z"]], [2.0, 4.0], [["x", "z"], ["z", "x"]],
-         [8.0, 0.125])
-    test("two-groups", [["x", "y"], ["p", "q"]], [2.0, 5.0], [["x", "q"], ["q", "p"]],
-         [-1.0, 0.2])
-    test("unknown-var", [["x", "y"]], [3.0], [["x", "x"], ["w", "w"], ["x", "w"]],
-         [1.0, -1.0, -1.0])
-    test("join-late", [["a", "b"], ["c", "d"], ["b", "d"]], [2.0, 3.0, 5.0],
-         [["a", "c"]], [10.0 / 3.0])
-
-
-main()
-
-# follow-up:
-# 1. many queries -> weighted union-find, weight[x] = x / parent; same root -> divide
-# 2. dense, fixed variables -> Floyd-Warshall on ratios, O(V^3) then O(1) per query

@@ -21,6 +21,23 @@ def single_number(nums):
     return single
 
 
+# ==================== tests ====================
+
+
+def test(label, nums, want):
+    ok = single_number(nums) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("middle", [4, 9, 4], 9)
+    test("alone", [7], 7)
+    test("negative", [-3, 5, 5, 8, 8], -3)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # others appear 3 times (LC 137) -> per bit, cnt the set bits mod 3
 
@@ -152,30 +169,5 @@ def single_in_sorted(nums):
             hi = mid
     return nums[2 * lo]
 
-
-# ==================== tests ====================
-
-
-def test(label, nums, want):
-    ok = single_number(nums) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("middle", [4, 9, 4], 9)
-    test("alone", [7], 7)
-    test("negative", [-3, 5, 5, 8, 8], -3)
-
-
-main()
-
 # follow-up:
-# 1. others appear 3 times (LC 137) -> per bit, cnt the set bits mod 3
-# 2. two singles (LC 260) -> xor all; split by the lowest set bit, xor each group
-# 3. majority element (LC 169) -> Boyer-Moore voting: another value cancels a vote
-# 4. missing number (LC 268) -> xor of 0..n and all values
 # 5. num of 1 bits (LC 191) -> val &= val - 1, cnt the steps: 04-bit-ops
-# 6. reverse bits (LC 190) -> 32 times: result <<= 1, add the low bit, val >>= 1
-# 7. sum without + (LC 371) -> xor = sum without carry, (a & b) << 1 = carry; repeat
-# 8. reverse integer (LC 7) -> pop digits with % 10; check the limit before * 10 + digit
-# 9. sorted array, one single (LC 540) -> binary search for the first broken pair

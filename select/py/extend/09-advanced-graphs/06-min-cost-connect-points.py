@@ -57,6 +57,24 @@ def unite(parent, size, a, b):
     return True
 
 
+# ==================== tests ====================
+
+
+def test(label, points, want):
+    ok = min_cost_connect_points(points) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("line", [[0, 0], [1, 0], [3, 0]], 3)
+    test("square", [[0, 0], [0, 2], [2, 0], [2, 2]], 6)
+    test("negative-coords", [[-1, -1], [1, 1], [0, 0]], 4)
+    test("single", [[5, 5]], 0)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # Kruskal -> sort all edges, add one if its ends are in two sets, stop at n - 1 edges
 
@@ -113,25 +131,3 @@ def min_spanning_cost(n, edges):
     if cnt < n:
         return -1
     return total
-
-
-# ==================== tests ====================
-
-
-def test(label, points, want):
-    ok = min_cost_connect_points(points) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("line", [[0, 0], [1, 0], [3, 0]], 3)
-    test("square", [[0, 0], [0, 2], [2, 0], [2, 2]], 6)
-    test("negative-coords", [[-1, -1], [1, 1], [0, 0]], 4)
-    test("single", [[5, 5]], 0)
-
-
-main()
-
-# follow-up:
-# 1. Kruskal -> sort all edges, add one if its ends are in two sets, stop at n - 1 edges
-# 2. sparse graph -> Prim with a min-heap of (cost, node), O(E log V)

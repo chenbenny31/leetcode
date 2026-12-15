@@ -20,14 +20,45 @@ def rob(nums):
     return prev
 
 
+# ==================== tests ====================
+
+
+def test(label, nums, want):
+    ok = rob(nums) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("empty", [], 0)
+    test("one", [5], 5)
+    test("two-take-larger", [1, 2], 2)
+    test("skip-middle", [2, 1, 2], 4)
+    test("take-middle", [1, 5, 1], 5)
+    test("skip-two", [2, 1, 1, 2], 4)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
-# houses in a circle (LC 213) -> max(rob(nums[1:]), rob(nums[:-1])) when n > 1
+# houses in a circle (LC 213) -> skip either the first or the last house
 
 # LC 213: the first and last houses touch, so one of them is left out
 def rob_circle(nums):
     if len(nums) == 1:
         return nums[0]
-    return max(rob(nums[1:]), rob(nums[:-1]))
+
+    def rob_range(start, end):
+        prev = 0
+        prev2 = 0
+        for i in range(start, end):
+            cur = max(prev, prev2 + nums[i])
+            prev2 = prev
+            prev = cur
+        return prev
+
+    n = len(nums)
+    return max(rob_range(0, n - 1), rob_range(1, n))
 
 
 # ==================== follow-up 2 ====================
@@ -92,31 +123,15 @@ def delete_and_earn(nums):
     total = [0] * (max(nums) + 1)
     for x in nums:
         total[x] += x
-    return rob(total)
 
-
-# ==================== tests ====================
-
-
-def test(label, nums, want):
-    ok = rob(nums) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("empty", [], 0)
-    test("one", [5], 5)
-    test("two-take-larger", [1, 2], 2)
-    test("skip-middle", [2, 1, 2], 4)
-    test("take-middle", [1, 5, 1], 5)
-    test("skip-two", [2, 1, 1, 2], 4)
-
-
-main()
+    # best total up to the previous house, and up to the one before it
+    prev = 0
+    prev2 = 0
+    for x in total:
+        cur = max(prev, prev2 + x)
+        prev2 = prev
+        prev = cur
+    return prev
 
 # follow-up:
-# 1. houses in a circle (LC 213) -> max(rob(nums[1:]), rob(nums[:-1])) when n > 1
-# 2. which houses -> keep the whole dp list, walk back from the end
-# 3. binary tree (LC 337) -> each node returns (best if robbed, best if skipped)
-# 4. delete and earn (LC 740) -> total per value, then rob over the values
 # 5. climbing stairs (LC 70) / min cost (LC 746) -> same two-variable recurrence

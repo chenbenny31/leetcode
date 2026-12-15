@@ -45,6 +45,26 @@ def vertical_traversal(root):
     return result
 
 
+# ==================== tests ====================
+
+
+def test(label, root, want):
+    ok = vertical_traversal(root) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    # 1(2(4, 6), 3(5, 7)): 6 and 5 share row 2, column 0
+    left = TreeNode(2, TreeNode(4), TreeNode(6))
+    right = TreeNode(3, TreeNode(5), TreeNode(7))
+    test("tie-by-value", TreeNode(1, left, right), [[4], [2], [1, 5, 6], [3], [7]])
+    test("single", TreeNode(9), [[9]])
+    test("empty", None, [])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # LC 314 (same row -> left to right, no val sort) -> BFS with col, keep visit order
 
@@ -103,27 +123,3 @@ def vertical_traversal_by_col(root):
             vals.append(val)
         result.append(vals)
     return result
-
-
-# ==================== tests ====================
-
-
-def test(label, root, want):
-    ok = vertical_traversal(root) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    # 1(2(4, 6), 3(5, 7)): 6 and 5 share row 2, column 0
-    left = TreeNode(2, TreeNode(4), TreeNode(6))
-    right = TreeNode(3, TreeNode(5), TreeNode(7))
-    test("tie-by-value", TreeNode(1, left, right), [[4], [2], [1, 5, 6], [3], [7]])
-    test("single", TreeNode(9), [[9]])
-    test("empty", None, [])
-
-
-main()
-
-# follow-up:
-# 1. LC 314 (same row -> left to right, no val sort) -> BFS with col, keep visit order
-# 2. avoid the full sort -> dict col -> [(row, val)], sort each column only

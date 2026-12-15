@@ -46,6 +46,24 @@ class MyHashMap:
                 return
 
 
+# ==================== tests ====================
+
+
+def main():
+    table = MyHashMap()
+    table.put(1, 1)
+    table.put(1, 7)
+    print("update-7", table.get(1))
+    table.put(1010, 5)
+    print("same-bucket-5", table.get(1010))
+    table.remove(1)
+    print("remove-minus-1", table.get(1))
+    print("neighbor-kept-5", table.get(1010))
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # grow on load -> track the key cnt; past 0.75 * B double B and reinsert all
 
@@ -168,26 +186,5 @@ class StripedHashMap(MyHashMap):
         with self.lock_of(key):
             super().remove(key)
 
-
-# ==================== tests ====================
-
-
-def main():
-    table = MyHashMap()
-    table.put(1, 1)
-    table.put(1, 7)
-    print("update-7", table.get(1))
-    table.put(1010, 5)
-    print("same-bucket-5", table.get(1010))
-    table.remove(1)
-    print("remove-minus-1", table.get(1))
-    print("neighbor-kept-5", table.get(1010))
-
-
-main()
-
 # follow-up:
-# 1. grow on load -> track the key cnt; past 0.75 * B double B and reinsert all
-# 2. open addressing -> linear probing: cache-friendly, needs tombstones and load < ~0.7
 # 3. negative / non-int keys -> hash(key) % B; C++: hash to unsigned first
-# 4. thread-safe -> one lock per stripe of buckets, so different stripes run together

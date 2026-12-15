@@ -21,6 +21,28 @@ def merge(intervals):
     return merged
 
 
+# ==================== tests ====================
+
+
+def test(label, intervals, want):
+    ok = merge(intervals) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("empty", [], [])
+    test("one", [[1, 2]], [[1, 2]])
+    test("overlap", [[1, 3], [2, 4]], [[1, 4]])
+    test("touching", [[1, 2], [2, 3]], [[1, 3]])
+    test("inside", [[1, 5], [2, 3]], [[1, 5]])
+    test("apart", [[1, 2], [3, 4]], [[1, 2], [3, 4]])
+    test("unsorted", [[3, 4], [1, 2]], [[1, 2], [3, 4]])
+    test("chain", [[1, 3], [2, 5], [4, 6]], [[1, 6]])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # insert one interval (LC 57) -> copy those before, merge the overlaps, copy the rest
 
@@ -64,32 +86,8 @@ def erase_overlap_intervals(intervals):
             removed += 1
     return removed
 
-
-# ==================== tests ====================
-
-
-def test(label, intervals, want):
-    ok = merge(intervals) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("empty", [], [])
-    test("one", [[1, 2]], [[1, 2]])
-    test("overlap", [[1, 3], [2, 4]], [[1, 4]])
-    test("touching", [[1, 2], [2, 3]], [[1, 3]])
-    test("inside", [[1, 5], [2, 3]], [[1, 5]])
-    test("apart", [[1, 2], [3, 4]], [[1, 2], [3, 4]])
-    test("unsorted", [[3, 4], [1, 2]], [[1, 2], [3, 4]])
-    test("chain", [[1, 3], [2, 5], [4, 6]], [[1, 6]])
-
-
-main()
-
 # follow-up:
-# 1. insert one interval (LC 57) -> copy those before, merge the overlaps, copy the rest
 # 2. touching should stay apart -> use start < merged[-1][1]
-# 3. fewest removals to make them disjoint (LC 435) -> sort by end, keep earliest ends
 # 4. citation ranges (Moveworks) -> parse first, then this merge with end + 1 as touching
 # 5. intersect two sorted lists (LC 986) -> two pointers, [max start, min end]
 # 6. employee free time (LC 759) -> merge all; the gaps between blocks

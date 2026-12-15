@@ -43,6 +43,22 @@ class RandomizedSet:
         return self.vals[random.randint(0, len(self.vals) - 1)]
 
 
+# ==================== tests ====================
+
+
+def main():
+    s = RandomizedSet()
+    s.insert(1)
+    s.insert(2)
+    print("dup-insert-False", s.insert(1))
+    print("remove-missing-False", s.remove(3))
+    print("remove-first-True", s.remove(1))
+    print("one-left-2", s.getRandom())
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # dups allowed (LC 381) -> dict val -> set of positions; move vals[-1] into the hole
 
@@ -91,23 +107,5 @@ class SampleSet(RandomizedSet):
             picked.append(self.vals[i])
         return picked
 
-
-# ==================== tests ====================
-
-
-def main():
-    s = RandomizedSet()
-    s.insert(1)
-    s.insert(2)
-    print("dup-insert-False", s.insert(1))
-    print("remove-missing-False", s.remove(3))
-    print("remove-first-True", s.remove(1))
-    print("one-left-2", s.getRandom())
-
-
-main()
-
 # follow-up:
-# 1. dups allowed (LC 381) -> dict val -> set of positions; move vals[-1] into the hole
 # 2. better randomness -> C++: mt19937 + uniform_int_distribution (rand() % n is biased)
-# 3. k distinct random elements -> first k steps of Fisher-Yates, keep pos_of in step

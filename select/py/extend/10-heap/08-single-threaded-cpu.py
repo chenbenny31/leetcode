@@ -39,6 +39,24 @@ def get_order(tasks):
     return order
 
 
+# ==================== tests ====================
+
+
+def test(label, tasks, want):
+    ok = get_order(tasks) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("shortest-first", [[0, 5], [1, 2], [1, 1]], [0, 2, 1])
+    test("tie-by-index", [[0, 3], [0, 1], [0, 1]], [1, 2, 0])
+    test("idle-gap", [[10, 1], [0, 2]], [1, 0])
+    test("big-times", [[0, 1000000000], [0, 1000000000], [1, 1]], [0, 2, 1])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # k servers (LC 1882) -> heap of free (weight, server) + heap of busy (free time, ..)
 
@@ -66,25 +84,6 @@ def assign_tasks(servers, tasks):
         heapq.heappush(busy, (time + tasks[j], weight, server))
     return result
 
-
-# ==================== tests ====================
-
-
-def test(label, tasks, want):
-    ok = get_order(tasks) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("shortest-first", [[0, 5], [1, 2], [1, 1]], [0, 2, 1])
-    test("tie-by-index", [[0, 3], [0, 1], [0, 1]], [1, 2, 0])
-    test("idle-gap", [[10, 1], [0, 2]], [1, 0])
-    test("big-times", [[0, 1000000000], [0, 1000000000], [1, 1]], [0, 2, 1])
-
-
-main()
-
 # follow-up:
-# 1. k servers (LC 1882) -> heap of free (weight, server) + heap of busy (free time, ..)
 # 2. preemptive (shortest remaining first) -> run to next arrival, push remainder back
 # 3. FIFO instead of shortest -> no heap, just walk the jobs in arrival order

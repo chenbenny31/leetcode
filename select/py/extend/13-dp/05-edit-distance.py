@@ -9,8 +9,10 @@
 # only the num -> the ops themselves -> follow-up
 
 
-# dp[i][j] = edits to turn word1[0, i) into word2[0, j)
-def edit_table(word1, word2):
+# core idea: equal last chars cost nothing; else 1 + best of replace / delete / insert
+# T: O(m * n), S: O(m * n)
+def min_distance(word1, word2):
+    # dp[i][j] = edits to turn word1[0, i) into word2[0, j)
     m = len(word1)
     n = len(word2)
     dp = [[0] * (n + 1) for _ in range(m + 1)]
@@ -26,14 +28,25 @@ def edit_table(word1, word2):
             else:
                 # replace, delete word1[i - 1], insert word2[j - 1]
                 dp[i][j] = 1 + min(dp[i - 1][j - 1], dp[i - 1][j], dp[i][j - 1])
-    return dp
+    return dp[m][n]
 
 
-# core idea: equal last chars cost nothing; else 1 + best of replace / delete / insert
-# T: O(m * n), S: O(m * n)
-def min_distance(word1, word2):
-    dp = edit_table(word1, word2)
-    return dp[len(word1)][len(word2)]
+# ==================== tests ====================
+
+
+def test(label, word1, word2, want):
+    ok = min_distance(word1, word2) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("replace", "ab", "ac", 1)
+    test("shift", "abc", "bcd", 2)
+    test("classic", "kitten", "sitting", 3)
+    test("empty", "", "ab", 2)
+
+
+main()
 
 
 # ==================== follow-up 1 ====================
@@ -64,9 +77,25 @@ def min_distance_two_rows(word1, word2):
 
 # T: O(m * n), S: O(m * n); ops are listed from left to right
 def edit_ops(word1, word2):
-    dp = edit_table(word1, word2)
-    i = len(word1)
-    j = len(word2)
+    # dp[i][j] = edits to turn word1[0, i) into word2[0, j)
+    m = len(word1)
+    n = len(word2)
+    dp = [[0] * (n + 1) for _ in range(m + 1)]
+    # to empty: delete all i chars; from empty: insert all j chars
+    for i in range(m + 1):
+        dp[i][0] = i
+    for j in range(n + 1):
+        dp[0][j] = j
+    for i in range(1, m + 1):
+        for j in range(1, n + 1):
+            if word1[i - 1] == word2[j - 1]:
+                dp[i][j] = dp[i - 1][j - 1]
+            else:
+                # replace, delete word1[i - 1], insert word2[j - 1]
+                dp[i][j] = 1 + min(dp[i - 1][j - 1], dp[i - 1][j], dp[i][j - 1])
+
+    i = m
+    j = n
     ops = []
     while i > 0 or j > 0:
         if i > 0 and j > 0 and word1[i - 1] == word2[j - 1]:
@@ -105,26 +134,5 @@ def is_one_edit_distance(s, t):
     # no mismatch: one edit only if t has one more char
     return len(t) == len(s) + 1
 
-
-# ==================== tests ====================
-
-
-def test(label, word1, word2, want):
-    ok = min_distance(word1, word2) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("replace", "ab", "ac", 1)
-    test("shift", "abc", "bcd", 2)
-    test("classic", "kitten", "sitting", 3)
-    test("empty", "", "ab", 2)
-
-
-main()
-
 # follow-up:
-# 1. O(n) space -> row i reads only row i - 1: prev / cur rows, cur[0] = i, swap
 # 2. only insert / delete allowed -> m + n - 2 * LCS(word1, word2)
-# 3. return the ops -> walk back from dp[m][n] along the choice that gave each cell
-# 4. exactly one edit apart? (LC 161) -> skip to the first mismatch, compare the rest

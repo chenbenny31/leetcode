@@ -30,21 +30,6 @@ def partition_labels(s):
     return sizes
 
 
-# ==================== follow-up 3 ====================
-# max chunks to make a permutation sorted (LC 769) -> cut where the running max == i
-
-
-# nums is a permutation of 0..n-1. T: O(n), S: O(1)
-def max_chunks_to_sorted(nums):
-    chunks = 0
-    far = 0
-    for i in range(len(nums)):
-        far = max(far, nums[i])
-        if far == i:
-            chunks += 1
-    return chunks
-
-
 # ==================== tests ====================
 
 
@@ -62,7 +47,21 @@ def main():
 
 main()
 
+
+# ==================== follow-up 3 ====================
+# max chunks to make a permutation sorted (LC 769) -> cut where the running max == i
+
+
+# nums is a permutation of 0..n-1. T: O(n), S: O(1)
+def max_chunks_to_sorted(nums):
+    chunks = 0
+    far = 0
+    for i in range(len(nums)):
+        far = max(far, nums[i])
+        if far == i:
+            chunks += 1
+    return chunks
+
 # follow-up:
 # 1. return the parts -> append s[start : end + 1]
 # 2. same idea as merging the [first, last] intervals of each letter (LC 56)
-# 3. max chunks to make a permutation sorted (LC 769) -> cut where the running max == i

@@ -27,6 +27,18 @@ def nums_same_consec_diff(n, k):
     return level
 
 
+# ==================== tests ====================
+
+
+def main():
+    print("up-and-down-14..96", sorted(nums_same_consec_diff(2, 3)))
+    print("k-zero-11..99-no-dups", sorted(nums_same_consec_diff(2, 0)))
+    print("through-zero-909", nums_same_consec_diff(3, 9))
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # stepping nums in [low, high] (LC 1215) -> same BFS, k = 1, from 0..9; stop above high
 
@@ -168,24 +180,6 @@ def nums_same_consec_diff_dfs(n, k):
         dfs(first, 1)
     return out
 
-
-# ==================== tests ====================
-
-
-def main():
-    print("up-and-down-14..96", sorted(nums_same_consec_diff(2, 3)))
-    print("k-zero-11..99-no-dups", sorted(nums_same_consec_diff(2, 0)))
-    print("through-zero-909", nums_same_consec_diff(3, 9))
-
-
-main()
-
 # follow-up:
-# 1. stepping nums in [low, high] (LC 1215) -> same BFS, k = 1, from 0..9; stop above high
-# 2. sequential digits (LC 1291) -> start 1..9, append last + 1 while last < 9
-# 3. lexicographical nums (LC 386) -> DFS from 1..9 appending 0..9 while <= n (preorder)
 # 4. truncatable primes -> append a digit, keep the num only if prime: 08-count-primes
-# 5. good nums: no 0, no repeat, no digit below both neighbors (Google) -> carry last 2
 # 6. all nums <= n with property P -> if P holds for every prefix, grow valid prefixes
-# 7. only the cnt, huge n -> digit DP over (pos, last digit, tight, started)
-# 8. DFS version -> the num is the path: recurse on last + k and last - k

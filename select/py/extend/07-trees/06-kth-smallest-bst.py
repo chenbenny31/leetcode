@@ -33,6 +33,25 @@ def kth_smallest(root, k):
     return -1
 
 
+# ==================== tests ====================
+
+
+def test(label, root, k, want):
+    ok = kth_smallest(root, k) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    # 4(2(1, 3), 6)
+    root = TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(6))
+    test("smallest", root, 1, 1)
+    test("middle", root, 3, 3)
+    test("largest", root, 5, 6)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # frequent inserts / deletes -> subtree size per node; compare k with left size, O(h)
 
@@ -145,28 +164,3 @@ def inorder_successor(root, p):
         else:
             cur = cur.right
     return successor
-
-
-# ==================== tests ====================
-
-
-def test(label, root, k, want):
-    ok = kth_smallest(root, k) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    # 4(2(1, 3), 6)
-    root = TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(6))
-    test("smallest", root, 1, 1)
-    test("middle", root, 3, 3)
-    test("largest", root, 5, 6)
-
-
-main()
-
-# follow-up:
-# 1. frequent inserts / deletes -> subtree size per node; compare k with left size, O(h)
-# 2. k-th largest -> mirrored inorder: push the right spine, then step to the left child
-# 3. BST iterator (LC 173) -> same stack: next() pops, pushes right child's left spine
-# 4. inorder successor (LC 285) -> walk down, keep the last node we went left at

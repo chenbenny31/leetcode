@@ -37,6 +37,26 @@ def exclusive_time(n, logs):
     return result
 
 
+# ==================== tests ====================
+
+
+def test(label, n, logs, want):
+    ok = exclusive_time(n, logs) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("nested-call", 2,
+         ["0:start:10", "1:start:12", "1:end:20", "0:end:25"], [7, 9])
+    test("recursion", 1, ["0:start:0", "0:start:1", "0:end:2", "0:end:3"], [4])
+    test("two-children", 3,
+         ["0:start:0", "1:start:1", "1:end:1", "2:start:2", "2:end:3", "0:end:4"],
+         [2, 1, 2])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # eval nested call add(1, sub(2, 3)) -> frame per open call (name, args); ')' pops it
 
@@ -156,29 +176,5 @@ def exclusive_time_threads(n, logs):
             prev_times[thread] = time + 1
     return result
 
-
-# ==================== tests ====================
-
-
-def test(label, n, logs, want):
-    ok = exclusive_time(n, logs) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("nested-call", 2,
-         ["0:start:10", "1:start:12", "1:end:20", "0:end:25"], [7, 9])
-    test("recursion", 1, ["0:start:0", "0:start:1", "0:end:2", "0:end:3"], [4])
-    test("two-children", 3,
-         ["0:start:0", "1:start:1", "1:end:1", "2:start:2", "2:end:3", "0:end:4"],
-         [2, 1, 2])
-
-
-main()
-
 # follow-up:
-# 1. eval nested call add(1, sub(2, 3)) -> frame per open call (name, args); ')' pops it
 # 2. recursion -> explicit stack -> push (node, next child pos), loop until empty
-# 3. inclusive time (with callees) -> stack of (id, start); on end add t - start + 1
-# 4. unmatched start / end -> end id != top, end on empty stack, or non-empty at finish
-# 5. multi-thread logs "thread:id:start:t" -> one stack + prev_time per thread (dict)

@@ -29,6 +29,24 @@ def character_replacement(s, k):
     return best
 
 
+# ==================== tests ====================
+
+
+def test(label, s, k, want):
+    ok = character_replacement(s, k) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("no-change", "AABA", 0, 2)
+    test("one-change", "ABAA", 1, 4)
+    test("spread", "ABCAB", 2, 4)
+    test("single", "B", 0, 1)
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # binary array, flip at most k zeros (LC 1004) -> cnt zeros in window, shrink if > k
 
@@ -47,25 +65,6 @@ def longest_ones(nums, k):
         best = max(best, right - left + 1)
     return best
 
-
-# ==================== tests ====================
-
-
-def test(label, s, k, want):
-    ok = character_replacement(s, k) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("no-change", "AABA", 0, 2)
-    test("one-change", "ABAA", 1, 4)
-    test("spread", "ABCAB", 2, 4)
-    test("single", "B", 0, 1)
-
-
-main()
-
 # follow-up:
 # 1. why stale max_freq is fine -> it only keeps an old valid len; best needs a larger one
-# 2. binary array, flip at most k zeros (LC 1004) -> cnt zeros in window, shrink if > k
 # 3. exact max_freq wanted -> max(count) over the 26 slots each step, O(26 n)

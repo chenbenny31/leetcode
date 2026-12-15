@@ -29,6 +29,32 @@ def lowest_common_ancestor(root, p, q):
     return right
 
 
+# ==================== tests ====================
+
+
+def test(label, root, p, q, want):
+    ok = lowest_common_ancestor(root, p, q) is want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    n6 = TreeNode(6)
+    n2 = TreeNode(2)
+    n0 = TreeNode(0)
+    n8 = TreeNode(8)
+    n5 = TreeNode(5, n6, n2)
+    n1 = TreeNode(1, n0, n8)
+    root = TreeNode(3, n5, n1)
+    test("different-sides", root, n5, n1, root)
+    test("same-side", root, n6, n2, n5)
+    test("ancestor-is-p", root, n5, n6, n5)
+    test("root-and-leaf", root, root, n8, root)
+    test("same-node", root, n6, n6, n6)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # BST (LC 235) -> walk down: both smaller go left, both larger go right, else here
 
@@ -118,35 +144,5 @@ def lca_many(root, targets):
 
     return dfs(root)
 
-
-# ==================== tests ====================
-
-
-def test(label, root, p, q, want):
-    ok = lowest_common_ancestor(root, p, q) is want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    n6 = TreeNode(6)
-    n2 = TreeNode(2)
-    n0 = TreeNode(0)
-    n8 = TreeNode(8)
-    n5 = TreeNode(5, n6, n2)
-    n1 = TreeNode(1, n0, n8)
-    root = TreeNode(3, n5, n1)
-    test("different-sides", root, n5, n1, root)
-    test("same-side", root, n6, n2, n5)
-    test("ancestor-is-p", root, n5, n6, n5)
-    test("root-and-leaf", root, root, n8, root)
-    test("same-node", root, n6, n6, n6)
-
-
-main()
-
 # follow-up:
-# 1. BST (LC 235) -> walk down: both smaller go left, both larger go right, else here
-# 2. parent pointers (LC 1650) -> two pointers up; at the root jump to the other node
-# 3. p or q may be missing -> count found nodes; return the LCA only if both were found
-# 4. k nodes (LC 1676) -> the same post-order, stop at any node of a set
 # 5. many queries on one tree -> binary lifting: up[j][v] = 2^j-th ancestor

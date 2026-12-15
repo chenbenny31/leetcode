@@ -45,13 +45,13 @@ def sort_array(nums):
     # scratch space, same size as nums
     buffer = [0] * len(nums)
 
-    def merge_sort(lo, hi):
-        if lo >= hi:
+    def merge_sort(left, right):
+        if left >= right:
             return
-        mid = (lo + hi) // 2
-        merge_sort(lo, mid)
-        merge_sort(mid + 1, hi)
-        merge_halves(nums, lo, mid, hi, buffer)
+        mid = (left + right) // 2
+        merge_sort(left, mid)
+        merge_sort(mid + 1, right)
+        merge_halves(nums, left, mid, right, buffer)
 
     merge_sort(0, len(nums) - 1)
     return nums
@@ -64,14 +64,14 @@ def sort_array(nums):
 def sort_array_quick(nums):
     nums = nums[:]
 
-    def quick_sort(lo, hi):
-        if lo >= hi:
+    def quick_sort(left, right):
+        if left >= right:
             return
-        pivot = nums[random.randint(lo, hi)]
-        # [lo, smaller) < pivot, [smaller, cur) == pivot, (larger, hi] > pivot
-        smaller = lo
-        cur = lo
-        larger = hi
+        pivot = nums[random.randint(left, right)]
+        # [left, smaller) < pivot, [smaller, cur) == pivot, (larger, right] > pivot
+        smaller = left
+        cur = left
+        larger = right
         while cur <= larger:
             if nums[cur] < pivot:
                 nums[cur], nums[smaller] = nums[smaller], nums[cur]
@@ -85,11 +85,29 @@ def sort_array_quick(nums):
 
             else:
                 cur += 1
-        quick_sort(lo, smaller - 1)
-        quick_sort(larger + 1, hi)
+        quick_sort(left, smaller - 1)
+        quick_sort(larger + 1, right)
 
     quick_sort(0, len(nums) - 1)
     return nums
+
+
+# ==================== tests ====================
+
+
+def test(label, nums, want):
+    ok = sort_array(nums) == want and sort_array_quick(nums) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("reversed", [5, 4, 3, 2, 1], [1, 2, 3, 4, 5])
+    test("duplicates-and-negatives", [3, -1, 3, 2, -1, 3], [-1, -1, 2, 3, 3, 3])
+    test("empty", [], [])
+    test("single", [7], [7])
+
+
+main()
 
 
 # ==================== follow-up 4 ====================
@@ -185,31 +203,9 @@ def counting_sort(nums):
             out.append(val)
     return out
 
-
-# ==================== tests ====================
-
-
-def test(label, nums, want):
-    ok = sort_array(nums) == want and sort_array_quick(nums) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("reversed", [5, 4, 3, 2, 1], [1, 2, 3, 4, 5])
-    test("duplicates-and-negatives", [3, -1, 3, 2, -1, 3], [-1, -1, 2, 3, 3, 3])
-    test("empty", [], [])
-    test("single", [7], [7])
-
-
-main()
-
 # follow-up:
 # 1. why random pivot -> fixed pivot on sorted input: O(n^2) time, O(n) stack
 # 2. stability -> merge sort stable (ties take left); quicksort not (long-distance swaps)
 # 3. k-th largest (LC 215) -> quickselect on one side only; 10-heap/01-kth-largest
-# 4. cnt inversions -> in the merge, a right value taken adds the left values waiting
-# 5. reverse pairs (LC 493) -> before each merge, 2nd ptr counts nums[i] > 2 * nums[j]
 # 6. sort a linked list (LC 148) -> merge sort by relinking; 06-linked-list/06-sort-list
-# 7. heap sort -> max-heap in place, swap top to end, sift down; O(1) space, not stable
-# 8. values in a small range -> counting sort: counts[val - lo], walk up from lo
 # 9. external sort -> sort memory-sized chunks to files, k-way merge with a min-heap

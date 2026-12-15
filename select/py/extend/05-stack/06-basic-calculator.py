@@ -45,6 +45,24 @@ def calculate(s):
     return result + sign * num
 
 
+# ==================== tests ====================
+
+
+def test(label, s, want):
+    ok = calculate(s) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("spaces", " 7 - 3 + 1 ", 5)
+    test("minus-paren", "5-(2-3)", 6)
+    test("nested", "2-(3-(4+1))", 4)
+    test("unary-minus", "-(2+3)", -5)
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # + - * / with parens (LC 772) -> recursion: the LC 227 loop until ')' or end
 
@@ -136,25 +154,5 @@ def calculate_vars(s, values):
         pos += 1
     return result + sign * num
 
-
-# ==================== tests ====================
-
-
-def test(label, s, want):
-    ok = calculate(s) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("spaces", " 7 - 3 + 1 ", 5)
-    test("minus-paren", "5-(2-3)", 6)
-    test("nested", "2-(3-(4+1))", 4)
-    test("unary-minus", "-(2+3)", -5)
-
-
-main()
-
 # follow-up:
 # 1. + - * / without parens (LC 227) -> 02-basic-calculator-ii: keep the last term apart
-# 2. + - * / with parens (LC 772) -> recursion: the LC 227 loop until ')' or end
-# 3. variables with given values -> look the name up in a dict where a num is read

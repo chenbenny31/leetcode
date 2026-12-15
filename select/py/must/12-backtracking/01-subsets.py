@@ -25,6 +25,18 @@ def subsets(nums):
     return out
 
 
+# ==================== tests ====================
+
+
+def main():
+    print("empty", subsets([]))
+    print("one", subsets([1]))
+    print("three", subsets([1, 2, 3]))
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # duplicates (LC 90) -> sort; skip nums[i] == nums[i - 1] when i > start
 
@@ -111,22 +123,6 @@ def generate_parentheses(n):
     dfs(0, 0)
     return out
 
-
-# ==================== tests ====================
-
-
-def main():
-    print("empty", subsets([]))
-    print("one", subsets([1]))
-    print("three", subsets([1, 2, 3]))
-
-
-main()
-
 # follow-up:
-# 1. duplicates (LC 90) -> sort; skip nums[i] == nums[i - 1] when i > start
-# 2. bitmask -> for mask in range(1 << n), take nums[i] when bit i is set
-# 3. size k only (LC 77) -> record only when len(path) == k
-# 4. generate parentheses (LC 22) -> "(" while open < n, ")" while close < open
 # 5. phone letter combos (LC 17) -> one choice per digit; record at the full len
 # 6. palindrome partitioning (LC 131) -> cpp/optional/12-backtracking/06

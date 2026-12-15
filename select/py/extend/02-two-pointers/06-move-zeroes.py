@@ -19,6 +19,23 @@ def move_zeroes(nums):
             write += 1
 
 
+# ==================== tests ====================
+
+
+def test(label, nums, want):
+    move_zeroes(nums)
+    print(label, "PASS" if nums == want else "FAIL")
+
+
+def main():
+    test("mixed", [0, 1, 0, 2, 3], [1, 2, 3, 0, 0])
+    test("all-zero", [0, 0], [0, 0])
+    test("no-zero", [4, -1], [4, -1])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # remove all copies of val (LC 27) -> same write ptr, copy, not swap; return write
 
@@ -59,25 +76,3 @@ def move_zeroes_min_writes(nums):
     for i in range(write, len(nums)):
         if nums[i] != 0:
             nums[i] = 0
-
-
-# ==================== tests ====================
-
-
-def test(label, nums, want):
-    move_zeroes(nums)
-    print(label, "PASS" if nums == want else "FAIL")
-
-
-def main():
-    test("mixed", [0, 1, 0, 2, 3], [1, 2, 3, 0, 0])
-    test("all-zero", [0, 0], [0, 0])
-    test("no-zero", [4, -1], [4, -1])
-
-
-main()
-
-# follow-up:
-# 1. remove all copies of val (LC 27) -> same write ptr, copy, not swap; return write
-# 2. remove dups from sorted array (LC 26) -> copy nums[read] if != nums[write - 1]
-# 3. fewest writes -> copy non-zeros forward if the slots differ, then zero the tail

@@ -35,6 +35,23 @@ def find_max_form(strs, m, n):
     return dp[m][n]
 
 
+# ==================== tests ====================
+
+
+def test(label, strs, m, n, want):
+    ok = find_max_form(strs, m, n) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("pick-small-ones", ["0", "1", "01", "0011"], 2, 2, 3)
+    test("zero-budget", ["0", "1"], 0, 1, 1)
+    test("nothing-fits", ["00", "11"], 1, 1, 0)
+
+
+main()
+
+
 # ==================== follow-up 3 ====================
 # return the picked strs -> keep taken[k][i][j] and walk back from the last str
 
@@ -65,25 +82,7 @@ def find_max_form_picked(strs, m, n):
     result.reverse()
     return result
 
-
-# ==================== tests ====================
-
-
-def test(label, strs, m, n, want):
-    ok = find_max_form(strs, m, n) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("pick-small-ones", ["0", "1", "01", "0011"], 2, 2, 3)
-    test("zero-budget", ["0", "1"], 0, 1, 1)
-    test("nothing-fits", ["00", "11"], 1, 1, 0)
-
-
-main()
-
 # follow-up:
 # 1. why loop downward -> upward would use the same str twice (unbounded knapsack)
 # 2. 1D version of the same idea -> LC 416 partition equal subset sum (13-dp/07)
-# 3. return the picked strs -> keep taken[k][i][j] and walk back from the last str
 # 4. a str may be reused -> loop both capacities upward

@@ -77,6 +77,45 @@ def merge_k_lists_divide(lists):
     return merge_range(0, len(lists) - 1)
 
 
+# ==================== tests ====================
+
+
+# one list per row
+def build_lists(rows):
+    heads = []
+    for row in rows:
+        head = None
+        for val in reversed(row):
+            head = ListNode(val, head)
+        heads.append(head)
+    return heads
+
+
+def to_list(head):
+    out = []
+    while head:
+        out.append(head.val)
+        head = head.next
+    return out
+
+
+def test(label, rows, want):
+    by_heap = to_list(merge_k_lists(build_lists(rows)))
+    by_divide = to_list(merge_k_lists_divide(build_lists(rows)))
+    ok = by_heap == want and by_divide == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("three-lists", [[1, 4], [2, 3], [0, 5]], [0, 1, 2, 3, 4, 5])
+    test("dups-and-empty", [[1, 1], [], [1]], [1, 1, 1])
+    test("single-list", [[2, 6, 9]], [2, 6, 9])
+    test("no-lists", [], [])
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # O(1) extra space -> pair up iteratively: lists[i] with lists[i + step], step 1, 2, 4
 
@@ -190,58 +229,15 @@ class Twitter:
 # rows and cols ascending, 1 <= k <= n * n. T: O(k log n), S: O(n)
 def kth_smallest_matrix(matrix, k):
     heap = []
-    for r in range(min(len(matrix), k)):
+    m = len(matrix)
+    n = len(matrix[0])
+    for r in range(min(m, k)):
         heapq.heappush(heap, (matrix[r][0], r, 0))
     for _ in range(k - 1):
         _, r, c = heapq.heappop(heap)
-        if c + 1 < len(matrix[r]):
+        if c + 1 < n:
             heapq.heappush(heap, (matrix[r][c + 1], r, c + 1))
     return heap[0][0]
 
-
-# ==================== tests ====================
-
-
-# one list per row
-def build_lists(rows):
-    heads = []
-    for row in rows:
-        head = None
-        for val in reversed(row):
-            head = ListNode(val, head)
-        heads.append(head)
-    return heads
-
-
-def to_list(head):
-    out = []
-    while head:
-        out.append(head.val)
-        head = head.next
-    return out
-
-
-def test(label, rows, want):
-    by_heap = to_list(merge_k_lists(build_lists(rows)))
-    by_divide = to_list(merge_k_lists_divide(build_lists(rows)))
-    ok = by_heap == want and by_divide == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("three-lists", [[1, 4], [2, 3], [0, 5]], [0, 1, 2, 3, 4, 5])
-    test("dups-and-empty", [[1, 1], [], [1]], [1, 1, 1])
-    test("single-list", [[2, 6, 9]], [2, 6, 9])
-    test("no-lists", [], [])
-
-
-main()
-
 # follow-up:
-# 1. merge two sorted lists (LC 21) -> merge_two above: dummy head, take the smaller head
-# 2. O(1) extra space -> pair up iteratively: lists[i] with lists[i + step], step 1, 2, 4
-# 3. k sorted arrays / iterators -> same heap with (val, source_id, pos)
 # 4. external sort (inputs too big for memory) -> heap over k file readers, write chunks
-# 5. smallest range covering all lists (LC 632) -> same heap + cur max; advance the min
-# 6. design Twitter feed (LC 355) -> k-way merge of followees' tweets, max-heap by time
-# 7. k-th smallest in a sorted matrix (LC 378) -> same heap over row heads, pop k times

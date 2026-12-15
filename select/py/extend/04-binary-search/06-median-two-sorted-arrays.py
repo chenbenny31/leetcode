@@ -52,61 +52,6 @@ def find_median_sorted_arrays(a, b):
     return (lower + upper) / 2.0
 
 
-# ==================== follow-up 1 ====================
-# O(log min(m, n)) -> binary search the cut i in the shorter array, j = half - i
-
-# the left part a[0..i) + b[0..j) holds half = (m + n + 1) // 2 values; the cut is valid
-# when a[i-1] <= b[j] and b[j-1] <= a[i]. T: O(log min(m, n)), S: O(1)
-def find_median_cut(a, b):
-    if len(a) > len(b):
-        a, b = b, a
-    m = len(a)
-    n = len(b)
-    half = (m + n + 1) // 2
-    # first i with a[i] >= b[j-1]; a smaller i takes too little from a
-    lo = 0
-    hi = m
-    while lo < hi:
-        i = (lo + hi) // 2
-        if a[i] < b[half - i - 1]:
-            lo = i + 1
-        else:
-            hi = i
-    i = lo
-    j = half - i
-
-    # C++: INT_MIN / INT_MAX for the missing neighbors
-    left = float("-inf")
-    if i > 0:
-        left = a[i - 1]
-    if j > 0:
-        left = max(left, b[j - 1])
-    if (m + n) % 2 == 1:
-        return float(left)
-    right = float("inf")
-    if i < m:
-        right = a[i]
-    if j < n:
-        right = min(right, b[j])
-    return (left + right) / 2.0
-
-
-# ==================== follow-up 2 ====================
-# kth of K sorted arrays -> min-heap of (value, list_id, pos), pop k times
-
-# 1-based k, at most the total size. T: O(K + k log K), S: O(K)
-def kth_of_sorted_arrays(arrays, k):
-    heap = []
-    for list_id in range(len(arrays)):
-        if arrays[list_id]:
-            heapq.heappush(heap, (arrays[list_id][0], list_id, 0))
-    for _ in range(k - 1):
-        _, list_id, pos = heapq.heappop(heap)
-        if pos + 1 < len(arrays[list_id]):
-            heapq.heappush(heap, (arrays[list_id][pos + 1], list_id, pos + 1))
-    return heap[0][0]
-
-
 # ==================== tests ====================
 
 
@@ -124,7 +69,60 @@ def main():
 
 main()
 
+
+# ==================== follow-up 1 ====================
+# O(log min(m, n)) -> binary search the cut i in the shorter array, j = half - i
+
+# the left part a[0..i) + b[0..j) holds half = (m + n + 1) // 2 values; the cut is valid
+# when a[i-1] <= b[j] and b[j-1] <= a[i]. T: O(log min(m, n)), S: O(1)
+def find_median_cut(a, b):
+    if len(a) > len(b):
+        a, b = b, a
+    m = len(a)
+    n = len(b)
+    half = (m + n + 1) // 2
+    # first i with a[i] >= b[j-1]; a smaller i takes too little from a
+    lo = 0
+    hi = m
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if a[mid] < b[half - mid - 1]:
+            lo = mid + 1
+        else:
+            hi = mid
+    i = lo
+    j = half - i
+
+    # C++: INT_MIN / INT_MAX for the missing neighbors
+    left_max = float("-inf")
+    if i > 0:
+        left_max = a[i - 1]
+    if j > 0:
+        left_max = max(left_max, b[j - 1])
+    if (m + n) % 2 == 1:
+        return float(left_max)
+    right_min = float("inf")
+    if i < m:
+        right_min = a[i]
+    if j < n:
+        right_min = min(right_min, b[j])
+    return (left_max + right_min) / 2.0
+
+
+# ==================== follow-up 2 ====================
+# kth of K sorted arrays -> min-heap of (value, list_id, pos), pop k times
+
+# 1-based k, at most the total size. T: O(K + k log K), S: O(K)
+def kth_of_sorted_arrays(arrays, k):
+    heap = []
+    for list_id in range(len(arrays)):
+        if arrays[list_id]:
+            heapq.heappush(heap, (arrays[list_id][0], list_id, 0))
+    for _ in range(k - 1):
+        _, list_id, pos = heapq.heappop(heap)
+        if pos + 1 < len(arrays[list_id]):
+            heapq.heappush(heap, (arrays[list_id][pos + 1], list_id, pos + 1))
+    return heap[0][0]
+
 # follow-up:
-# 1. O(log min(m, n)) -> binary search the cut i in the shorter array, j = half - i
-# 2. kth of K sorted arrays -> min-heap of (value, list_id, pos), pop k times
 # 3. baseline to say first -> merge walk up to the middle, O(m + n) time, O(1) space

@@ -23,6 +23,29 @@ def is_valid(s):
     return not stack
 
 
+# ==================== tests ====================
+
+
+def test(label, s, want):
+    ok = is_valid(s) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("empty", "", True)
+    test("pair", "()", True)
+    test("all-kinds", "()[]{}", True)
+    test("nested", "([])", True)
+    test("wrong-type", "(]", False)
+    test("crossed", "([)]", False)
+    test("close-first", ")(", False)
+    test("unclosed", "((", False)
+    test("extra-close", "())", False)
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # min removals to make it valid (LC 1249) -> stack of open idxs, drop the unmatched
 
@@ -67,32 +90,7 @@ def longest_valid(s):
             stack.append(i)
     return best
 
-
-# ==================== tests ====================
-
-
-def test(label, s, want):
-    ok = is_valid(s) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("empty", "", True)
-    test("pair", "()", True)
-    test("all-kinds", "()[]{}", True)
-    test("nested", "([])", True)
-    test("wrong-type", "(]", False)
-    test("crossed", "([)]", False)
-    test("close-first", ")(", False)
-    test("unclosed", "((", False)
-    test("extra-close", "())", False)
-
-
-main()
-
 # follow-up:
 # 1. one bracket type -> a counter instead of a stack
-# 2. min removals to make it valid (LC 1249) -> stack of open idxs, drop the unmatched
 # 3. min additions (LC 921) -> unmatched closes + leftover opens
-# 4. longest valid substring (LC 32) -> stack of idxs seeded with -1; len = i - top
 # 5. remove adjacent equal pairs (LC 1047) -> str as a stack: pop if top == c

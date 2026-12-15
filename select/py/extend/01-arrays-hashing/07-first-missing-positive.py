@@ -26,6 +26,24 @@ def first_missing_positive(nums):
     return n + 1
 
 
+# ==================== tests ====================
+
+
+def test(label, nums, want):
+    ok = first_missing_positive(nums) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("gap", [2, -5, 1, 4], 3)
+    test("all-present", [3, 1, 2], 4)
+    test("too-big", [5, 6], 1)
+    test("dups", [1, 1], 2)
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # mark by sign -> non-positives become n + 1, value v present = nums[v - 1] negative
 
@@ -62,25 +80,5 @@ def find_disappeared(nums):
             missing.append(i + 1)
     return missing
 
-
-# ==================== tests ====================
-
-
-def test(label, nums, want):
-    ok = first_missing_positive(nums) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("gap", [2, -5, 1, 4], 3)
-    test("all-present", [3, 1, 2], 4)
-    test("too-big", [5, 6], 1)
-    test("dups", [1, 1], 2)
-
-
-main()
-
 # follow-up:
 # 1. why not a hash set -> O(n) space; the array itself is the n-slot set
-# 2. mark by sign -> non-positives become n + 1, value v present = nums[v - 1] negative
-# 3. all missing in 1..n (LC 448, values in 1..n) -> same sign marks, report slots > 0

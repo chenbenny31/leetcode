@@ -51,6 +51,29 @@ def distance_k(root, target, k):
     return out
 
 
+# ==================== tests ====================
+
+
+# the answer comes in any order, so compare sorted
+def test(label, root, target, k, want):
+    ok = sorted(distance_k(root, target, k)) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    # 1(2(4, 5), 3(6, 7))
+    n4 = TreeNode(4)
+    n2 = TreeNode(2, n4, TreeNode(5))
+    n1 = TreeNode(1, n2, TreeNode(3, TreeNode(6), TreeNode(7)))
+    test("k-zero", n1, n2, 0, [2])
+    test("up-and-down", n1, n2, 1, [1, 4, 5])
+    test("across-root", n1, n4, 3, [3])
+    test("too-far", n1, n2, 5, [])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # parent map only -> dict child -> parent, BFS over left / right / parent with seen
 
@@ -140,31 +163,3 @@ def burn_time(root, start):
                     seen.add(nxt)
                     q.append(nxt)
     return minutes
-
-
-# ==================== tests ====================
-
-
-# the answer comes in any order, so compare sorted
-def test(label, root, target, k, want):
-    ok = sorted(distance_k(root, target, k)) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    # 1(2(4, 5), 3(6, 7))
-    n4 = TreeNode(4)
-    n2 = TreeNode(2, n4, TreeNode(5))
-    n1 = TreeNode(1, n2, TreeNode(3, TreeNode(6), TreeNode(7)))
-    test("k-zero", n1, n2, 0, [2])
-    test("up-and-down", n1, n2, 1, [1, 4, 5])
-    test("across-root", n1, n4, 3, [3])
-    test("too-far", n1, n2, 5, [])
-
-
-main()
-
-# follow-up:
-# 1. parent map only -> dict child -> parent, BFS over left / right / parent with seen
-# 2. closest leaf to target (LC 742) -> same graph, BFS until a leaf is popped
-# 3. time to burn the tree from a node (LC 2385) -> same graph, count the BFS levels

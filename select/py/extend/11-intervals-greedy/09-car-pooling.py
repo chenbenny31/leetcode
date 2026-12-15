@@ -28,6 +28,24 @@ def car_pooling(trips, capacity):
     return True
 
 
+# ==================== tests ====================
+
+
+def test(label, trips, cap, want):
+    ok = car_pooling(trips, cap) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("overlap-over-capacity", [[2, 1, 5], [3, 3, 7]], 4, False)
+    test("overlap-fits", [[2, 1, 5], [3, 3, 7]], 5, True)
+    test("leave-then-board-same-stop", [[2, 1, 5], [3, 5, 7]], 3, True)
+    test("last-stop", [[4, 0, 1000]], 4, True)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # flight bookings (LC 1109) -> same diff, prefix sum = answer; inclusive -> last + 1
 
@@ -111,29 +129,7 @@ class MyCalendarThree:
             best = max(best, cur)
         return best
 
-
-# ==================== tests ====================
-
-
-def test(label, trips, cap, want):
-    ok = car_pooling(trips, cap) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("overlap-over-capacity", [[2, 1, 5], [3, 3, 7]], 4, False)
-    test("overlap-fits", [[2, 1, 5], [3, 3, 7]], 5, True)
-    test("leave-then-board-same-stop", [[2, 1, 5], [3, 5, 7]], 3, True)
-    test("last-stop", [[4, 0, 1000]], 4, True)
-
-
-main()
-
 # follow-up:
-# 1. flight bookings (LC 1109) -> same diff, prefix sum = answer; inclusive -> last + 1
 # 2. range addition (LC 370) -> diff[start] += inc, diff[end + 1] -= inc, one prefix sum
-# 3. coords too large -> sorted (pos, delta) events, negative delta first on ties
-# 4. max overlap of rectangles -> 2D diff at the 4 corners, then 2D prefix sums
 # 5. meeting rooms II (LC 253) -> same sweep, answer = max running cnt
-# 6. my calendar III (LC 732) -> map of deltas, sweep the sorted keys after each booking
 # 7. range sum query 2D (LC 304) -> 2D prefix sums pre[r + 1][c + 1], 4 lookups

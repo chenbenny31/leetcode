@@ -38,6 +38,24 @@ class FirstUnique:
         return self.q[0]
 
 
+# ==================== tests ====================
+
+
+def main():
+    first = FirstUnique([2, 3, 5])
+    print("oldest-first-2", first.showFirstUnique())
+    first.add(2)
+    print("repeat-drops-out-3", first.showFirstUnique())
+    first.add(3)
+    first.add(5)
+    print("none-left-minus-1", first.showFirstUnique())
+    first.add(7)
+    print("new-unique-7", first.showFirstUnique())
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # strict O(1) per op -> linked list of uniques + dict val -> node, unlink on a repeat
 
@@ -131,26 +149,3 @@ def first_uniq_char(s):
         if counts[s[i]] == 1:
             return i
     return -1
-
-
-# ==================== tests ====================
-
-
-def main():
-    first = FirstUnique([2, 3, 5])
-    print("oldest-first-2", first.showFirstUnique())
-    first.add(2)
-    print("repeat-drops-out-3", first.showFirstUnique())
-    first.add(3)
-    first.add(5)
-    print("none-left-minus-1", first.showFirstUnique())
-    first.add(7)
-    print("new-unique-7", first.showFirstUnique())
-
-
-main()
-
-# follow-up:
-# 1. strict O(1) per op -> linked list of uniques + dict val -> node, unlink on a repeat
-# 2. unique within the last k events -> cnts can fall back to 1: heap of sole positions
-# 3. first unique char of a str (LC 387) -> cnt, then the first position with cnt 1

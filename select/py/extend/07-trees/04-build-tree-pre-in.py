@@ -43,6 +43,40 @@ def build_tree(preorder, inorder):
     return dfs(0, len(inorder) - 1)
 
 
+# ==================== tests ====================
+
+
+# level-order vals, -1 for a missing child, trailing -1 dropped
+def to_levels(root):
+    out = []
+    q = deque([root])
+    while q:
+        cur = q.popleft()
+        if not cur:
+            out.append(-1)
+            continue
+        out.append(cur.val)
+        q.append(cur.left)
+        q.append(cur.right)
+    while out and out[-1] == -1:
+        out.pop()
+    return out
+
+
+def test(label, preorder, inorder, want):
+    ok = to_levels(build_tree(preorder, inorder)) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("full", [1, 2, 4, 5, 3], [4, 2, 5, 1, 3], [1, 2, 3, 4, 5])
+    test("left-chain", [1, 2, 3], [3, 2, 1], [1, 2, -1, 3])
+    test("right-chain", [1, 2, 3], [1, 2, 3], [1, -1, 2, -1, 3])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # inorder + postorder (LC 106) -> roots from the back of postorder, right before left
 
@@ -113,43 +147,6 @@ def bst_from_preorder(preorder):
     # INT_MAX in C++
     return dfs(float("inf"))
 
-
-# ==================== tests ====================
-
-
-# level-order vals, -1 for a missing child, trailing -1 dropped
-def to_levels(root):
-    out = []
-    q = deque([root])
-    while q:
-        cur = q.popleft()
-        if not cur:
-            out.append(-1)
-            continue
-        out.append(cur.val)
-        q.append(cur.left)
-        q.append(cur.right)
-    while out and out[-1] == -1:
-        out.pop()
-    return out
-
-
-def test(label, preorder, inorder, want):
-    ok = to_levels(build_tree(preorder, inorder)) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("full", [1, 2, 4, 5, 3], [4, 2, 5, 1, 3], [1, 2, 3, 4, 5])
-    test("left-chain", [1, 2, 3], [3, 2, 1], [1, 2, -1, 3])
-    test("right-chain", [1, 2, 3], [1, 2, 3], [1, -1, 2, -1, 3])
-
-
-main()
-
 # follow-up:
-# 1. inorder + postorder (LC 106) -> roots from the back of postorder, right before left
-# 2. preorder + postorder (LC 889) -> not unique; pre[1] = left root, post pos = left size
-# 3. BST from preorder only (LC 1008) -> recurse with an upper bound, take val < bound
 # 4. no dict -> linear search for the root in inorder, O(n^2)
 # 5. serialize / deserialize (LC 297) -> preorder with null markers; one array is enough

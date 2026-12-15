@@ -42,6 +42,23 @@ def minimum_time(n, relations, time):
     return total
 
 
+# ==================== tests ====================
+
+
+def test(label, n, relations, time, want):
+    ok = minimum_time(n, relations, time) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("diamond", 4, [[1, 2], [1, 3], [2, 4], [3, 4]], [1, 5, 2, 1], 7)
+    test("chain", 3, [[1, 2], [2, 3]], [1, 2, 3], 6)
+    test("independent", 2, [], [5, 1], 5)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # every course takes 1 unit (LC 1136) -> Kahn level by level, count levels
 
@@ -143,25 +160,3 @@ def minimum_time_dfs(n, relations, time):
     for v in range(n):
         total = max(total, dfs(v))
     return total
-
-
-# ==================== tests ====================
-
-
-def test(label, n, relations, time, want):
-    ok = minimum_time(n, relations, time) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("diamond", 4, [[1, 2], [1, 3], [2, 4], [3, 4]], [1, 5, 2, 1], 7)
-    test("chain", 3, [[1, 2], [2, 3]], [1, 2, 3], 6)
-    test("independent", 2, [], [5, 1], 5)
-
-
-main()
-
-# follow-up:
-# 1. every course takes 1 unit (LC 1136) -> Kahn level by level, count levels
-# 2. critical courses -> parent[v] = the prereq that set start[v]; walk back
-# 3. DFS instead of Kahn -> memo finish[v] = time[v] + max finish of its prereqs

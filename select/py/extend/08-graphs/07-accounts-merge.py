@@ -67,6 +67,31 @@ def accounts_merge(accounts):
     return result
 
 
+# ==================== tests ====================
+
+
+# people come in any order, so compare sorted
+def test(label, accounts, want):
+    ok = sorted(accounts_merge(accounts)) == sorted(want)
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("chain",
+         [["Ann", "a@x", "b@x"], ["Ann", "c@x"], ["Ann", "b@x", "c@x"]],
+         [["Ann", "a@x", "b@x", "c@x"]])
+    test("same-name-apart",
+         [["Bob", "b1@x"], ["Bob", "b2@x"]],
+         [["Bob", "b1@x"], ["Bob", "b2@x"]])
+    test("dup-email", [["Cy", "c@x", "c@x"]], [["Cy", "c@x"]])
+    test("two-people",
+         [["Ann", "a@x"], ["Bob", "b@x"], ["Ann", "c@x", "a@x"]],
+         [["Ann", "a@x", "c@x"], ["Bob", "b@x"]])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # DFS instead of union-find -> link each email to the first email, DFS per email
 
@@ -279,38 +304,5 @@ def valid_tree(n, edges):
             return False
     return True
 
-
-# ==================== tests ====================
-
-
-# people come in any order, so compare sorted
-def test(label, accounts, want):
-    ok = sorted(accounts_merge(accounts)) == sorted(want)
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("chain",
-         [["Ann", "a@x", "b@x"], ["Ann", "c@x"], ["Ann", "b@x", "c@x"]],
-         [["Ann", "a@x", "b@x", "c@x"]])
-    test("same-name-apart",
-         [["Bob", "b1@x"], ["Bob", "b2@x"]],
-         [["Bob", "b1@x"], ["Bob", "b2@x"]])
-    test("dup-email", [["Cy", "c@x", "c@x"]], [["Cy", "c@x"]])
-    test("two-people",
-         [["Ann", "a@x"], ["Bob", "b@x"], ["Ann", "c@x", "a@x"]],
-         [["Ann", "a@x", "c@x"], ["Bob", "b@x"]])
-
-
-main()
-
 # follow-up:
-# 1. DFS instead of union-find -> link each email to the first email, DFS per email
 # 2. why union by size -> halving alone is O(log n) amortized; with size ~O(1)
-# 3. earliest moment all friends (LC 1101) -> sort logs by time, union until one group
-# 4. every pair within k hops -> binary search on the log prefix; BFS from each node
-# 5. point clusters within dist d -> union pairs with dist^2 <= d * d; grid buckets
-# 6. make the network connected (LC 1319) -> < n - 1 cables = -1, else components - 1
-# 7. dynamic friendship -> adds: online union-find; removals: replay in reverse
-# 8. redundant connection (LC 684) -> union edges in order; first edge inside one root
-# 9. graph valid tree (LC 261) -> exactly n - 1 edges and no edge inside one component

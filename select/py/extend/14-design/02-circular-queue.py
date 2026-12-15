@@ -56,6 +56,26 @@ class MyCircularQueue:
         return self.cnt == len(self.data)
 
 
+# ==================== tests ====================
+
+
+def main():
+    q = MyCircularQueue(2)
+    q.enQueue(1)
+    q.enQueue(2)
+    print("reject-full-False", q.enQueue(3))
+    q.deQueue()
+    q.enQueue(3)
+    print("wrap-front-2", q.Front())
+    print("wrap-rear-3", q.Rear())
+    q.deQueue()
+    q.deQueue()
+    print("empty-front-minus-1", q.Front())
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # no cnt field -> one unused slot: empty iff head == tail, full iff next(tail) == head
 
@@ -151,28 +171,3 @@ class MyCircularDeque(MyCircularQueue):
             return False
         self.cnt -= 1
         return True
-
-
-# ==================== tests ====================
-
-
-def main():
-    q = MyCircularQueue(2)
-    q.enQueue(1)
-    q.enQueue(2)
-    print("reject-full-False", q.enQueue(3))
-    q.deQueue()
-    q.enQueue(3)
-    print("wrap-front-2", q.Front())
-    print("wrap-rear-3", q.Rear())
-    q.deQueue()
-    q.deQueue()
-    print("empty-front-minus-1", q.Front())
-
-
-main()
-
-# follow-up:
-# 1. no cnt field -> one unused slot: empty iff head == tail, full iff next(tail) == head
-# 2. thread-safe blocking queue -> lock + conditions not_full / not_empty; wait in a loop
-# 3. deque at both ends (LC 641) -> insert_front: head = (head - 1) % k

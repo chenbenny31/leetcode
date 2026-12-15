@@ -20,6 +20,24 @@ def max_profit(prices):
     return best
 
 
+# ==================== tests ====================
+
+
+def test(label, prices, want):
+    ok = max_profit(prices) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("basic", [3, 1, 4, 2], 3)
+    test("late-min", [2, 5, 1, 3], 3)
+    test("falling", [3, 2, 1], 0)
+    test("one-day", [5], 0)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # unlimited transactions (LC 122) -> add every positive day-to-day rise
 
@@ -111,29 +129,5 @@ def max_profit_fee(prices, fee):
         cash = max(cash, hold + price - fee)
     return cash
 
-
-# ==================== tests ====================
-
-
-def test(label, prices, want):
-    ok = max_profit(prices) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("basic", [3, 1, 4, 2], 3)
-    test("late-min", [2, 5, 1, 3], 3)
-    test("falling", [3, 2, 1], 0)
-    test("one-day", [5], 0)
-
-
-main()
-
 # follow-up:
-# 1. unlimited transactions (LC 122) -> add every positive day-to-day rise
-# 2. strictly larger later, -1 if none (LC 2016) -> same scan; start best at -1
 # 3. max subarray (LC 53) -> 13-dp/16-maximum-subarray
-# 4. max alternating subsequence sum (LC 1911) -> two states even / odd; answer = odd
-# 5. at most k transactions (LC 188) -> states buy[j] / sell[j] per j <= k, O(n * k)
-# 6. cooldown after a sale (LC 309) -> three states: holding, just sold, resting
-# 7. transaction fee (LC 714) -> two states hold / cash; pay the fee on each sale

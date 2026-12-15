@@ -44,6 +44,24 @@ def lower_bound(nums, val):
     return lo
 
 
+# ==================== tests ====================
+
+
+def test(label, target, nums, want):
+    ok = min_sub_array_len(target, nums) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("pair", 5, [1, 4, 1], 2)
+    test("one-element", 4, [1, 1, 4], 1)
+    test("whole-array", 6, [1, 2, 3], 3)
+    test("impossible", 10, [1, 2, 3], 0)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # O(n log n) version -> prefix sums increase; binary search the first end per start
 
@@ -89,26 +107,6 @@ def shortest_subarray(nums, target):
         return 0
     return best
 
-
-# ==================== tests ====================
-
-
-def test(label, target, nums, want):
-    ok = min_sub_array_len(target, nums) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("pair", 5, [1, 4, 1], 2)
-    test("one-element", 4, [1, 1, 4], 1)
-    test("whole-array", 6, [1, 2, 3], 3)
-    test("impossible", 10, [1, 2, 3], 0)
-
-
-main()
-
 # follow-up:
-# 1. O(n log n) version -> prefix sums increase; binary search the first end per start
-# 2. negatives allowed (LC 862) -> window fails; monotonic deque of prefix positions
 # 3. longest with sum <= target -> shrink while sum > target, record after the shrink
 # 4. cnt subarrays with sum == k -> prefix counts; 01-arrays-hashing/02-subarray-sum-k

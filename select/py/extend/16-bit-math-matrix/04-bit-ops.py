@@ -39,6 +39,23 @@ def count_bits(val):
     return cnt
 
 
+# ==================== tests ====================
+
+
+def test(label, got, want):
+    print(label, "PASS" if got == want else "FAIL")
+
+
+def main():
+    test("flip", apply_op(0b1010, 1, "flip"), 0b1000)
+    test("clear", apply_op(0b1010, 3, "clear"), 0b0010)
+    test("count", count_bits(0b10110000), 3)
+    test("count-all-ones", count_bits(0xFFFFFFFF), 32)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # more ops -> set: OR with the mask; test: (val >> i) & 1
 
@@ -102,28 +119,6 @@ def is_power_of_two(val):
 def lowest_set_bit(val):
     return val & -val
 
-
-# ==================== tests ====================
-
-
-def test(label, got, want):
-    print(label, "PASS" if got == want else "FAIL")
-
-
-def main():
-    test("flip", apply_op(0b1010, 1, "flip"), 0b1000)
-    test("clear", apply_op(0b1010, 3, "clear"), 0b0010)
-    test("count", count_bits(0b10110000), 3)
-    test("count-all-ones", count_bits(0xFFFFFFFF), 32)
-
-
-main()
-
 # follow-up:
-# 1. more ops -> set: OR with the mask; test: (val >> i) & 1
 # 2. why 1u, not 1 in C++ -> signed 1 << 31 lands on the sign bit of an int
-# 3. cnt without the trick -> test each of the 32 bits with shift + AND, O(32)
 # 4. pow(x, n) (LC 50) -> 10-pow-x-n
-# 5. good numbers (LC 1922) -> 5^ceil(n/2) * 4^floor(n/2) mod 1e9+7, fast modular pow
-# 6. max k to sort a permutation (LC 3644) -> AND of the values with nums[i] != i; else 0
-# 7. power of two (LC 231) -> val > 0 and val & (val - 1) == 0; lowest bit: val & -val

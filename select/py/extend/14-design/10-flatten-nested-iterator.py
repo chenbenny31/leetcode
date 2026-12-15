@@ -59,6 +59,34 @@ class NestedIterator:
         return False
 
 
+# ==================== tests ====================
+
+
+def num(val):
+    return NestedInteger(True, val, [])
+
+
+def nest(items):
+    return NestedInteger(False, 0, items)
+
+
+def test(label, nested, want):
+    it = NestedIterator(nested)
+    got = []
+    while it.hasNext():
+        got.append(it.next())
+    print(label, "PASS" if got == want else "FAIL")
+
+
+def main():
+    test("mixed", [num(1), nest([num(2), num(3)]), num(4)], [1, 2, 3, 4])
+    test("deep", [nest([nest([nest([num(5)])])]), num(6)], [5, 6])
+    test("empty-lists", [nest([]), nest([nest([])])], [])
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # simplest version -> dfs-flatten into a list in the constructor; O(total) memory
 
@@ -105,35 +133,3 @@ class Vector2D:
         val = self.rows[self.row][self.col]
         self.col += 1
         return val
-
-
-# ==================== tests ====================
-
-
-def num(val):
-    return NestedInteger(True, val, [])
-
-
-def nest(items):
-    return NestedInteger(False, 0, items)
-
-
-def test(label, nested, want):
-    it = NestedIterator(nested)
-    got = []
-    while it.hasNext():
-        got.append(it.next())
-    print(label, "PASS" if got == want else "FAIL")
-
-
-def main():
-    test("mixed", [num(1), nest([num(2), num(3)]), num(4)], [1, 2, 3, 4])
-    test("deep", [nest([nest([nest([num(5)])])]), num(6)], [5, 6])
-    test("empty-lists", [nest([]), nest([nest([])])], [])
-
-
-main()
-
-# follow-up:
-# 1. simplest version -> dfs-flatten into a list in the constructor; O(total) memory
-# 2. 2D list only (LC 251) -> (row, col) positions; hasNext skips finished and empty rows

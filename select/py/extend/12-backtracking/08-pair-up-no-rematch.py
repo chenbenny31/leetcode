@@ -53,6 +53,43 @@ def pair_up(n, played):
     return pairs
 
 
+# ==================== tests ====================
+
+
+def is_valid_pairing(n, played, pairs):
+    if len(pairs) != n // 2:
+        return False
+    seen = [False] * n
+    for a, b in pairs:
+        if a == b or seen[a] or seen[b]:
+            return False
+        seen[a] = True
+        seen[b] = True
+        for c, d in played:
+            if (a == c and b == d) or (a == d and b == c):
+                return False
+    return True
+
+
+def test(label, n, played, possible):
+    pairs = pair_up(n, played)
+    if possible:
+        ok = is_valid_pairing(n, played, pairs)
+    else:
+        ok = pairs == []
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("no-history", 4, [], True)
+    test("first-choice-strands-last-two", 4, [(2, 3)], True)
+    test("only-pair-is-rematch", 2, [(0, 1)], False)
+    test("played-everyone", 4, [(0, 1), (0, 2), (3, 0)], False)
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # cnt all valid pairings -> same dfs, sum the cnts over partners, no early return
 
@@ -108,47 +145,8 @@ def max_weight_pairing(weight):
             dp[nxt] = max(dp[nxt], dp[mask] + weight[first][partner])
     return dp[full - 1]
 
-
-# ==================== tests ====================
-
-
-def is_valid_pairing(n, played, pairs):
-    if len(pairs) != n // 2:
-        return False
-    seen = [False] * n
-    for a, b in pairs:
-        if a == b or seen[a] or seen[b]:
-            return False
-        seen[a] = True
-        seen[b] = True
-        for c, d in played:
-            if (a == c and b == d) or (a == d and b == c):
-                return False
-    return True
-
-
-def test(label, n, played, possible):
-    pairs = pair_up(n, played)
-    if possible:
-        ok = is_valid_pairing(n, played, pairs)
-    else:
-        ok = pairs == []
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("no-history", 4, [], True)
-    test("first-choice-strands-last-two", 4, [(2, 3)], True)
-    test("only-pair-is-rematch", 2, [(0, 1)], False)
-    test("played-everyone", 4, [(0, 1), (0, 2), (3, 0)], False)
-
-
-main()
-
 # follow-up:
 # 1. why not greedy / union-find -> a pair can strand the last two; matching needs undo
-# 2. cnt all valid pairings -> same dfs, sum the cnts over partners, no early return
-# 3. max-weight pairing, n <= ~20 -> bitmask DP: pair the lowest unset bit
 # 4. large n -> max matching in a general graph (Edmonds' blossom); name it only
 # 5. 1 flower per house, <= 1 per row / col -> dfs house by house, 4 choices
 # 6. mahjong winning hand -> pick the pair, peel triple / run from the smallest tile

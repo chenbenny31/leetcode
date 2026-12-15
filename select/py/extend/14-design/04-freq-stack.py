@@ -38,6 +38,28 @@ class FreqStack:
         return val
 
 
+# ==================== tests ====================
+
+
+def test(label, pushes, want):
+    stack = FreqStack()
+    for val in pushes:
+        stack.push(val)
+    got = []
+    for _ in range(len(want)):
+        got.append(stack.pop())
+    print(label, "PASS" if got == want else "FAIL")
+
+
+def main():
+    test("most-frequent", [1, 2, 1], [1, 2, 1])
+    test("tie-most-recent", [1, 2, 2, 1], [1, 2, 2, 1])
+    test("plain-stack", [3, 4, 5], [5, 4, 3])
+
+
+main()
+
+
 # ==================== follow-up 2 ====================
 # peek() -> group[max_freq][-1] without popping
 
@@ -69,29 +91,5 @@ class FreqQueueStack:
             self.max_freq -= 1
         return val
 
-
-# ==================== tests ====================
-
-
-def test(label, pushes, want):
-    stack = FreqStack()
-    for val in pushes:
-        stack.push(val)
-    got = []
-    for _ in range(len(want)):
-        got.append(stack.pop())
-    print(label, "PASS" if got == want else "FAIL")
-
-
-def main():
-    test("most-frequent", [1, 2, 1], [1, 2, 1])
-    test("tie-most-recent", [1, 2, 2, 1], [1, 2, 2, 1])
-    test("plain-stack", [3, 4, 5], [5, 4, 3])
-
-
-main()
-
 # follow-up:
 # 1. why not a heap of (freq, push time, val) -> works, but O(log n) per op
-# 2. peek() -> group[max_freq][-1] without popping
-# 3. ties -> the oldest first: each level is a queue, pop from its front

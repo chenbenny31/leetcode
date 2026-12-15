@@ -30,61 +30,6 @@ def search_range(nums, target):
     return [first, last]
 
 
-# ==================== follow-up 1 ====================
-# floats -> target + 1 needs ints; write upper_bound with <= instead
-
-# first idx i with nums[i] > x; len(nums) if none. Then last = upper_bound(target) - 1
-# T: O(log n), S: O(1)
-def upper_bound(nums, x):
-    lo = 0
-    hi = len(nums)
-    while lo < hi:
-        mid = (lo + hi) // 2
-        if nums[mid] <= x:
-            lo = mid + 1
-        else:
-            hi = mid
-    return lo
-
-
-# ==================== follow-up 3 ====================
-# first bad version (LC 278) -> same template on a true / false predicate
-
-# the same [lo, hi) template on a check: first x in [lo, hi) with is_good(x), hi if
-# none. Needs is_good to be False ... False True ... True over the range
-def first_true(lo, hi, is_good):
-    while lo < hi:
-        mid = (lo + hi) // 2
-        if not is_good(mid):
-            lo = mid + 1
-        else:
-            hi = mid
-    return lo
-
-
-# LC 278: versions 1..n, is_bad(v) turns True at the first bad version and stays True
-def first_bad_version(n, is_bad):
-    return first_true(1, n + 1, is_bad)
-
-
-# ==================== follow-up 5 ====================
-# search a 2D matrix (LC 74) -> one sorted list of R * C; (mid // C, mid % C)
-
-# LC 74: each row starts above the last value of the row before. T: O(log(R * C))
-def search_matrix(matrix, target):
-    rows = len(matrix)
-    cols = len(matrix[0])
-    lo = 0
-    hi = rows * cols
-    while lo < hi:
-        mid = (lo + hi) // 2
-        if matrix[mid // cols][mid % cols] < target:
-            lo = mid + 1
-        else:
-            hi = mid
-    return lo < rows * cols and matrix[lo // cols][lo % cols] == target
-
-
 # ==================== tests ====================
 
 
@@ -105,9 +50,58 @@ def main():
 
 main()
 
+
+# ==================== follow-up 1 ====================
+# floats -> target + 1 needs ints; write upper_bound with <= instead
+
+# first idx i with nums[i] > x; len(nums) if none. Then last = upper_bound(target) - 1
+# T: O(log n), S: O(1)
+def upper_bound(nums, x):
+    lo = 0
+    hi = len(nums)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if nums[mid] <= x:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+
+# ==================== follow-up 3 ====================
+# first bad version (LC 278) -> binary search for the first true
+
+# Versions 1..n. Once is_bad is true it stays true. Return n + 1 if all are good.
+# T: O(log n), S: O(1)
+def first_bad_version(n, is_bad):
+    lo = 1
+    hi = n + 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if not is_bad(mid):
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo
+
+
+# ==================== follow-up 5 ====================
+# search a 2D matrix (LC 74) -> one sorted list of m * n; (mid // n, mid % n)
+
+# LC 74: each row starts above the last value of the row before. T: O(log(m * n))
+def search_matrix(matrix, target):
+    m = len(matrix)
+    n = len(matrix[0])
+    lo = 0
+    hi = m * n
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if matrix[mid // n][mid % n] < target:
+            lo = mid + 1
+        else:
+            hi = mid
+    return lo < m * n and matrix[lo // n][lo % n] == target
+
 # follow-up:
-# 1. floats -> target + 1 needs ints; write upper_bound with <= instead
 # 2. count of target -> last - first + 1
-# 3. first bad version (LC 278) -> same template on a true / false predicate
 # 4. library -> bisect_left(nums, t), bisect_right(nums, t) - 1
-# 5. search a 2D matrix (LC 74) -> one sorted list of R * C; (mid // C, mid % C)

@@ -18,6 +18,25 @@ def max_sub_array(nums):
     return best
 
 
+# ==================== tests ====================
+
+
+def test(label, nums, want):
+    ok = max_sub_array(nums) == want
+    print(label, "PASS" if ok else "FAIL")
+
+
+def main():
+    test("one", [5], 5)
+    test("all-negative", [-3, -1, -2], -1)
+    test("all-positive", [1, 2], 3)
+    test("dip-kept", [3, -1, 3], 5)
+    test("restart", [1, -5, 2], 2)
+
+
+main()
+
+
 # ==================== follow-up 1 ====================
 # return the subarray -> note the start whenever cur restarts at nums[i]
 
@@ -112,29 +131,6 @@ def max_sub_array_dc(nums):
 
     return solve(0, len(nums) - 1)
 
-
-# ==================== tests ====================
-
-
-def test(label, nums, want):
-    ok = max_sub_array(nums) == want
-    print(label, "PASS" if ok else "FAIL")
-
-
-def main():
-    test("one", [5], 5)
-    test("all-negative", [-3, -1, -2], -1)
-    test("all-positive", [1, 2], 3)
-    test("dip-kept", [3, -1, 3], 5)
-    test("restart", [1, -5, 2], 2)
-
-
-main()
-
 # follow-up:
-# 1. return the subarray -> note the start whenever cur restarts at nums[i]
-# 2. circular (LC 918) -> max(best, total - min subarray), unless all are negative
-# 3. max product (LC 152) -> track both max and min ending here
-# 4. divide and conquer -> best of left half, right half, and across the mid
 # 5. at most one deletion (LC 1186) -> two states ending here: none / one deleted
 # 6. 2D max sum submatrix -> fix top and bottom rows, Kadane on the col sums
