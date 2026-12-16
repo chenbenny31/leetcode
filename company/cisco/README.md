@@ -23,7 +23,8 @@ don't add others (no per-problem notes).
   missing id is reported. (2) Merge two lists of entries sorted by device id; on the
   same id keep list A's entry (pseudo-code only). The interviewer said the team writes
   mostly C and named the basics to know: routing vs switching, why a switch floods,
-  encrypting packets, WAN. Next rounds: expect C. Parsing notes:
+  encrypting packets, WAN. No report says later rounds must be in C: ask at the
+  start, default Python. Parsing notes:
   `~/Code/interview/coding/python_text_parsing.md`.
 - Live rounds, the closest reports to his:
   - Embedded / low-level team, 2026-07: LC 3 returning the substring itself, then C
@@ -58,7 +59,7 @@ don't add others (no per-problem notes).
   compress ranges (input may be unsorted: don't sort).
 - Language: Python for most algorithms (confirm at the start). Practice `ref/must/02`
   (plain-C linked lists) and `ref/must/04` (register bits) with C semantics.
-  `ref/must/05` has Python and C++17 versions.
+  `ref/must/05` is in Python.
 
 ## Round 2 — 2026-12-15 (Tue) 12:00–1:00 PT, Avani, HackerRank over Webex
 
@@ -70,37 +71,39 @@ What to expect (revised 2026-12-14 after his note):
   works on a cloud router: Linux networking stack, kernel modules, AWS network
   troubleshooting. Closer to Cloudflare than to RTOS / serial-driver interviews.
 - His round 1 coding was a practical, LeetCode-easy task in Python (parse device
-  lines, look up by id) plus a merge in pseudo-code; she said later rounds should
-  expect C. Public Cisco guides: one medium coding problem per technical round; the
+  lines, look up by id) plus a merge in pseudo-code; she said the team writes mostly
+  C, but no report says round 2 must be in C. Public Cisco guides: one medium coding problem per technical round; the
   embedded-only guide topics (serial ring buffer, RTOS, priority inversion) are lower
   priority for this team.
 - So: one practical or LeetCode easy / medium problem (ask Python or C at the start),
   likely networking-flavored; then networking and Linux questions from the
   interviewer's background (`~/Code/interview/jd/cisco.md`).
 
-`ref/onsite/` — round-2 set, compiled / run (all PASS, C also clean under ASan /
-UBSan). Networking-flavored first:
+`ref/onsite/` — round-2 set, all Python (2026-12-15: no report says round 2 must be in
+C, so the C versions went to `_to_delete/cisco_onsite_c_20261215/`). All PASS.
 
 | # | File | Why |
 |---|---|---|
-| 01 | `01-device-lookup.c` | his round-1 problem in C: char-loop parse, skip malformed, keep first |
-| 05 | `05-longest-prefix-match.c` | routing table lookup: parse a.b.c.d/len, mask, longest match; `<< 32` trap |
-| 06 | `06-mac-learning-switch.py` | learning switch: learn src port, forward / filter / flood, aging ("why a switch floods") |
-| 07 | `07-ipv4-checksum.c` | IPv4 header checksum: 16-bit one's-complement sum, verify gives 0 |
-| 03 | `03-longest-unique-substring.c` | LC 3 returning the substring (Cisco 2026-07) |
-| 04 | `04-easy-set.c` | phone-screen warm-ups in C: reverse, palindrome, first repeated, parens |
-| 02 | `02-ring-buffer.c` | ring buffer (packet / serial queue); lower priority for this team |
+| 01 | `01-longest-prefix-match.py` | **my practice, not reported**: routing table lookup (networking flavor) |
+| 02 | `02-mac-learning-switch.py` | **my practice, not reported**: learning switch, "why a switch floods" |
+| 03 | `03-ipv4-checksum.py` | **my practice, not reported**: IPv4 header checksum |
+| 04 | `04-strobogrammatic.py` | PracHub Cisco list, 2026-11 (title + statement there; no first-hand post) |
+| 05 | `05-dynamic-array.py` | PracHub Cisco list, 2026-11 (statement there; no first-hand post) |
 
-Doing order, Mon 12-14 afternoon → Tue morning:
-1. ✍ `onsite/01` from a blank file (20 min). Python fallback: the two round-1 problems
-   again, 10 minutes each.
-2. ✍ `onsite/05` (20 min), ✍ `onsite/06` (15 min); read `onsite/07`.
-3. ✍ `must/02` linked list with `malloc` / `free`; read `must/04`, `extend/18`, `20`.
-4. `onsite/03`, `04`, `02` once each.
-5. Concepts out loud: `~/Code/interview/bagu/CISCO_BASICS.md` ★; `WALK_NET` 2
-   (switching, flooding), 3 (hop by hop), 4 (NAT), 14 (IPsec), 23 (troubleshooting),
-   24 (Linux as a router, virtual NICs); TCP 7–10; `bagu/PAGE_CHAIN.md` and the locks
-   only if time is left.
+First-hand Cisco problems are in `must/`: his own round 1 is `must/27`.
+
+Already in Python elsewhere: round-1 device lookup + merge `must/27`, LC 3 `must/03`,
+phone-screen warm-ups `must/01`, ring buffer `extend/16`.
+
+Doing order, Tue 12-15 morning:
+1. ✍ `must/27` (both parts, 10 minutes each) — her round 1 problem.
+2. ✍ `onsite/01`, `02`, `04`; read `03`, `05`.
+3. Read `must/03`, `must/01`, `extend/16` once.
+4. Concepts out loud: `~/Code/interview/bagu/CISCO_BASICS.md` ★; `WALK_NET` 2, 3, 4,
+   14, 23, 24; TCP 7–10.
+5. If she asks for C: say the C version out loud from `must/02`, `04` (`free` after
+   unlinking, `1u << idx`, `volatile`); the old C / C++ files are in
+   `_to_delete/cisco_cpp_20261215/` and `_to_delete/cisco_onsite_c_20261215/`.
 
 ## Folders
 
@@ -127,8 +130,7 @@ Repo-wide style: `STYLE_PY.md` / `STYLE_CPP.md` at the repo root; where this sec
 Use the Python interview style for one runnable file per problem. State one assumption
 per line, give time and space bounds above the solution, and end with numbered
 follow-up one-liners. Tests print `label PASS` or `label FAIL` and cover each base-case
-branch with a small input. Keep lines within 90 columns. The C++17 files cover
-`malloc` / `free`, pointer rewiring, fixed-width registers, and bit-flip simulation.
+branch with a small input. Keep lines within 90 columns. All `ref/` files are Python (C / C++ versions moved to `_to_delete/` on 2026-12-15).
 
 ## Tiers
 
@@ -147,9 +149,9 @@ The `prep/` column names his file (— = not written yet).
 | # | File | Source | Difficulty | Core DS / algorithm | What it tests | `prep/` |
 |---|---|---|---|---|---|---|
 | 01 | `01-phone-screen-easy-set.py` | phone screen 2026-11 | Easy | two pointers, count map, fast / slow, stack | six warm-ups in one file | — |
-| 02 | `02-linked-list-plain-c.cpp` | phone screen 2026-11, many older reports | Easy | pointer rewiring, fast / slow | reverse both ways, delete, delete given the node, cycle; `malloc` / `free` | — |
+| 02 | `02-linked-list.py` | phone screen 2026-11, many older reports | Easy | pointer rewiring, fast / slow | reverse both ways, delete, delete given the node, cycle; `malloc` / `free` | — |
 | 03 | `03-longest-unique-substring.py` | embedded team live 2026-07 (LC 3) | Medium | sliding window + last index | return the substring: track `best_start` | — |
-| 04 | `04-register-bits.cpp` | embedded live | Easy | bit masks | set / clear / toggle / test, fields, `1u << 32`, `volatile` | — |
+| 04 | `04-register-bits.py` | embedded live | Easy | bit masks | set / clear / toggle / test, fields, `1u << 32`, `volatile` | — |
 | 05 | [05-k-step-bit-flip.py](ref/must/05-k-step-bit-flip.py) | phone screen 2026-11 | Medium | parity, O(n) | unkept bits and the target flip together, k up to 1e9 | — |
 | 06 | `06-find-duplicate.py` | onsite 2026-09 (LC 287) | Medium | Floyd cycle on idx -> value | no change to the array, O(1) space | — |
 | 07 | `07-lru-cache.py` | ThousandEyes phone 2026-05; graduate 2025 (LC 146) | Medium | hash map + doubly linked list | O(1) get / put, sentinels | — |
@@ -169,9 +171,9 @@ The `prep/` column names his file (— = not written yet).
 | 15 | `15-graph-reachability.py` | `must/10` (grid flood fill) | Medium | adjacency map + DFS with a stack | a graph given as edges with any int ids, not a grid; his 2026-11-27 drill, 10 minutes |
 | 16 | `16-circular-queue.py` | `must/07` (design) | Medium | array + head + count | a fixed array instead of map + list; the ring buffer embedded guides ask for (LC 622) |
 | 17 | `17-first-unique-in-stream.py` | `must/01` (values that appear once) | Easy | count array + queue of candidates | streaming version: an answer after every char |
-| 18 | `18-bit-ops.cpp` | `must/04` | Easy | `x & (x - 1)` | count set bits without testing all 32 positions; the most common embedded bit question |
-| 19 | `19-memmove.cpp` | `must/02` (C pointers) | Easy | byte copy, direction by overlap | raw memory; copy backward when dst is after src |
-| 20 | `20-endian-fixed-width.cpp` | `must/04` | Easy | shifts per byte | byte order instead of single bits; host order check |
+| 18 | `18-bit-ops.py` | `must/04` | Easy | `x & (x - 1)` | count set bits without testing all 32 positions; the most common embedded bit question |
+| 19 | `19-memmove.py` | `must/02` (C pointers) | Easy | byte copy, direction by overlap | raw memory; copy backward when dst is after src |
+| 20 | `20-endian-fixed-width.py` | `must/04` | Easy | shifts per byte | byte order instead of single bits; host order check |
 | 21 | `21-string-to-integer-atoi.py` | `must/01` (string basics) | Medium | char loop | sign and overflow clamp (LC 8) |
 | 22 | `22-merge-two-lists.py` | `must/02`, `must/08` | Easy | dummy head + tail | merge by relinking nodes, against merging arrays from the back (LC 21) |
 | 23 | `23-min-stack.py` | `must/01` (valid parentheses) | Medium | stack of (val, min) | a stack that carries extra state (LC 155) |

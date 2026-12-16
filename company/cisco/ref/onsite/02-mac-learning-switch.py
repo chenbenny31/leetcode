@@ -1,4 +1,5 @@
-# Learning switch with ports 1..n. receive(src, dst, in_port, now) returns the list of
+# Learning switch (networking practice for Cisco round 2; not a reported question).
+# Ports 1..n. receive(src, dst, in_port, now) returns the list of
 # ports the frame goes out of, in port order.
 # - Learn: src was seen on in_port at time now (a newer frame overwrites, so a moved
 #   host is relearned).

@@ -174,6 +174,11 @@ names the follow-up (2026-12-07: only `11` has one). The Go files: `package main
 | 16 | `16-course-schedule.py` | 1point3acres 2025-12, phone screen (LC 207, coded) | Medium | Kahn's BFS on indegrees | cycle = a course never reaching indegree 0 | — |
 | 17 | `17-merge-k-sorted-lists.py` | 1point3acres 2025-12, phone screen (LC 23, explained only) | Hard | min-heap of (val, list idx) | saying O(N log k) and why | — |
 | 18 | `18-lru-cache.py` | 1point3acres 2024, onsite (LC 146) | Medium | dict + doubly linked list with sentinels | O(1) get / put, refresh on get and on put | — |
+| 20 | `20-log-aggregator.py` | question bank (PracHub, Cloudflare only) | Medium | buffer list + storage list, indexes built at flush | backpressure = reject + count drops; queries see flushed logs only; insertion order | — |
+| 21 | `21-credit-wallet.py` | question bank (PracHub) | Medium | dicts + one lock per wallet + id lock | check-and-deduct atomic, lock order, rejected calls use no id | — |
+| 22 | `22-parse-logs-by-level.py` | question bank (PracHub) | Easy | `split(":", 2)` + `int` + sort | numeric not text order, huge timestamps, level word in the message | — |
+| 23 | `23-reaching-points.py` | question bank (PracHub title only; LC 780 assumed) | Hard | walk back with `%` | why the larger coordinate was made last; the fixed-axis case | — |
+| 24 | `24-make-array-continuous.py` | question bank (PracHub, LC 2009) | Hard | sorted uniques + two pointers | final range starts at an existing value; duplicates | — |
 
 How solid each `must/` entry is (audit 2026-12-06):
 
@@ -185,9 +190,11 @@ How solid each `must/` entry is (audit 2026-12-06):
   buffer is first-hand, see `15`), `05`, `06`, `07`. Three other PracHub entries
   (partitions, rule rate limiter, encrypted key-value store) match first-hand posts,
   so the list is probably real, but these four are unconfirmed.
-- Seen in the sources and not written up: top 10 URLs by rolling requests per
-  second from Apache logs, and a log collector with a bounded buffer and
-  backpressure (both PracHub); Interview Query's unattributed table (longest
+- Added 2026-12-14 from PracHub's Cloudflare list: `20`-`24` (question bank, not
+  first-hand). Network delay (LC 743) is on the same list: use
+  `select/py/extend/09-advanced-graphs/01-network-delay.py`. Top 10 URLs by rolling
+  requests per second is `05`'s `RollingTop`.
+- Seen in the sources and not written up: Interview Query's unattributed table (longest
   increasing subsequence, merge sorted lists, common prefix, a text editor with OOP).
 
 Cut to the reports on 2026-12-07 (he asked: the files had overshot). The earlier

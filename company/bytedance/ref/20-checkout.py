@@ -1,4 +1,4 @@
-# 04 · Inventory Checkout (TikTok new grad, Medium) — validate then commit
+# 20 · Inventory Checkout (TikTok new grad, Medium) — validate then commit
 # Given dicts of stock and requested counts, fill the entire cart or reject it.
 # Return True and deduct stock on success. On failure return False with no changes.
 #
@@ -39,7 +39,33 @@ def main():
 
 main()
 
+
+# ==================== follow-up 2 ====================
+# The stock catalog is fixed. Every item has its own pre-created lock.
+# All buyers use the same lock map and comparable item IDs.
+
+
+# core idea: acquire in a global order, release in reverse even on early returns.
+# T: O(k log k) excluding waits, S: O(k)
+def checkout_items(stock, cart, locks):
+    held = []
+    try:
+        for item in sorted(cart):
+            if item not in locks:
+                return False
+            lock = locks[item]
+            lock.acquire()
+            held.append(lock)
+        for item, count in cart.items():
+            if stock.get(item, 0) < count:
+                return False
+        for item, count in cart.items():
+            stock[item] -= count
+        return True
+    finally:
+        for lock in reversed(held):
+            lock.release()
+
 # follow-up:
 # 1. race -> two buyers can validate the last unit before either deducts it
-# 2. high contention -> lock only cart items in sorted key order to avoid deadlock
 # 3. multiple processes -> use a transaction with row locks and roll back on shortage

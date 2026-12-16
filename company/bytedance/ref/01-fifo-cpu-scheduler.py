@@ -61,7 +61,72 @@ def main():
 
 main()
 
+
+# ==================== follow-up 1 ====================
+# Many nodes: replace the linear first-fit scan with a max segment tree.
+# For free = [2, 4, 6] and need = 3, choose node 1 even though node 2 has more.
+
+
+# core idea: each subtree stores the most free CPUs on any one node in its range.
+# T: O(n + t * (log n + log t)), S: O(n + t) for n nodes and t tasks
+def schedule_segment_tree(cpu, tasks):
+    # Build in O(n). Leaves start at base, with unused leaves padded on the right.
+    base = 1
+    while base < len(cpu):
+        base *= 2
+    tree = [0] * (2 * base)
+    for i in range(len(cpu)):
+        tree[base + i] = cpu[i]
+    for pos in range(base - 1, 0, -1):
+        tree[pos] = max(tree[2 * pos], tree[2 * pos + 1])
+
+    # Point update in O(log n): reserve with a negative delta, release with positive.
+    def update(node, delta):
+        pos = base + node
+        tree[pos] += delta
+        while pos > 1:
+            pos //= 2
+            tree[pos] = max(tree[2 * pos], tree[2 * pos + 1])
+
+    # O(log n): skip the left half only when no node in it can fit the task.
+    def first_fit(need):
+        if tree[1] < need:
+            return -1
+        pos = 1
+        while pos < base:
+            pos *= 2
+            if tree[pos] < need:
+                pos += 1
+        return pos - base
+
+    order = []
+    for i in range(len(tasks)):
+        order.append((tasks[i][1], i))
+    order.sort()
+
+    starts = [0] * len(tasks)
+    # busy holds (finish, node, CPUs to release)
+    busy = []
+    now = 0
+    for arrival, i in order:
+        need, _, duration = tasks[i]
+        now = max(now, arrival)
+        while True:
+            while busy and busy[0][0] <= now:
+                _, node, count = heapq.heappop(busy)
+                update(node, count)
+
+            node = first_fit(need)
+            if node != -1:
+                break
+            now = busy[0][0]
+
+        starts[i] = now
+        update(node, -need)
+        heapq.heappush(busy, (now + duration, node, need))
+    return starts
+
+
 # follow-up:
-# 1. many nodes -> segment tree of max free CPUs, descend left first
 # 2. pooled CPUs -> replace free array with a single counter
 # 3. backfill -> reserve the head’s earliest slot before admitting smaller jobs

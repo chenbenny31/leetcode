@@ -1,4 +1,4 @@
-# 05 · Minimum Travel Cost with Refueling (TikTok phone, Hard) — Dijkstra
+# 21 · Minimum Travel Cost with Refueling (TikTok phone, Hard) — Dijkstra
 # Pay cost[r][c] on entry, including the start. Go from top left to bottom right.
 # Start full. Each move burns one unit. A recharge cell refills the tank to k.
 # Return min total cost or -1 if blocked or unreachable.
@@ -10,6 +10,7 @@
 # grid -> nonempty, same shape for all three inputs, leave unchanged
 
 import heapq
+from collections import deque
 
 DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]
 INF = float("inf")
@@ -111,7 +112,39 @@ def main():
 
 main()
 
+
+# ==================== follow-up 3 ====================
+# Return number of cells paid for, including the start, or -1.
+
+
+# core idea: BFS discovers states in distance order. Only enqueue a fuel improvement.
+# T: O(rows * cols * (k + 1)), S: O(rows * cols * (k + 1))
+def min_cost_unit(blocked, recharge, k):
+    rows = len(blocked)
+    cols = len(blocked[0])
+    if blocked[0][0] or blocked[-1][-1]:
+        return -1
+    k = min(k, rows * cols - 1)
+    best = [[-1] * cols for _ in range(rows)]
+    best[0][0] = k
+    q = deque([(0, 0, k, 1)])
+    while q:
+        r, c, fuel, paid = q.popleft()
+        if r == rows - 1 and c == cols - 1:
+            return paid
+        if not fuel:
+            continue
+        for dr, dc in DIRS:
+            nr = r + dr
+            nc = c + dc
+            if not (0 <= nr < rows and 0 <= nc < cols) or blocked[nr][nc]:
+                continue
+            left = k if recharge[nr][nc] else fuel - 1
+            if left > best[nr][nc]:
+                best[nr][nc] = left
+                q.append((nr, nc, left, paid + 1))
+    return -1
+
 # follow-up:
 # 1. large k -> cap at rows * cols - 1, drop dominated pops, heap can still grow
 # 2. right and down only -> fill dp[row][col][fuel] in row order
-# 3. unit costs -> BFS on (row, col, fuel), keep max fuel per cell

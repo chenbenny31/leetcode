@@ -20,12 +20,13 @@ reported variants that need different code); `must/00` is his own round 1.
 
 - **Next interviews (PT):** **Edgehog Trading Mon 2026-12-14 9:30-10:00** (Elaina
   calls the phone number on the resume; `~/Code/interview/jd/edgehog.md`); **Ironsite
-  Mon 12-14 11:30-12:00** (Manas Taneja, Head of Infrastructure;
+  Wed 12-16 afternoon, moved from Mon** (Manas Taneja, Head of Infrastructure;
   `~/Code/interview/jd/ironsite.md`); **Cisco round 2 Tue 12-15 12:00-1:00** (Avani,
   HackerRank over Webex; the Fri 12-11 slot was cancelled; `~/Code/interview/jd/cisco.md`).
   **Cloudflare Fri 12-18 06:00–06:30 Orange Cloud** (behavioral).
   **Mon 12-21** Systems Design 10:00–11:15, Programming 11:30–12:45,
-  Product Manager 13:00–13:45. All PT on Google Meet. The Dec 8 ring-buffer
+  Product Manager 13:00–13:45. All PT on Google Meet. System design prep:
+  `~/Code/interview/bagu/CF_SD.md`; new coding drills `cloudflare/ref/must/20`-`24`. The Dec 8 ring-buffer
   screen is complete. Prepare for a Go implementation pairing session in
   [onsite-go](company/cloudflare/ref/onsite-go/) and use the
   [round guide](company/cloudflare/README.md). Waiting: Moveworks round 1 (2026-11-30),
