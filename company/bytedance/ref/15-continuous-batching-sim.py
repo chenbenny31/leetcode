@@ -1,70 +1,57 @@
-# Continuous batching simulator (inference-infra practice, reconstructed).
-# requests[i] = (arrival_step, prompt_len, output_len), output_len >= 1, and
-# prompt_len + output_len <= cap for every request. The engine has cap KV tokens.
-# At each step t = 0, 1, 2, ...:
-# 1. Requests with arrival_step <= t join the waiting queue (order: arrival, then id).
-# 2. Admit from the FRONT of the queue while the front request's prompt_len +
-#    output_len fits in the free capacity (reserved up front); stop at the first that
-#    doesn't fit, even if a later one would (FIFO, head-of-line blocking).
-# 3. Every running request makes one token this step (an admitted request does its
-#    prefill and its first token in the same step).
-# 4. A request that has made output_len tokens finishes at this step and frees its
-#    reservation after the step.
-# Return [(first_token_step, finish_step)] by request id. When nothing is running or
-# waiting, time jumps to the next arrival.
-# core idea: a step loop over a FIFO queue and a running list with a capacity counter.
+# 15 · Continuous Batching (infra practice) — FIFO simulation
+# Each request is (arrival, prompt length, output length). Reserve both lengths
+# at admission. Each running request emits one token per step, starting immediately.
+# Return (first token step, last token step) for each request in input order.
+#
+# clarify:
+# priority -> arrival then input index, no skipping a blocked head
+# capacity -> each request fits alone, output length is positive
+# release -> available at the step after the last token
 
 import heapq
-from collections import deque
 
 
-# Each step admits from the queue, then decrements every running request.
-# T: O(steps x running + n log n), S: O(n).
+# T: O(n log n + total output tokens), S: O(n)
+# core idea: order[head] is the next request. Admit it or advance one token step.
 def simulate(requests, cap):
-    n = len(requests)
-    order = sorted(range(n), key=lambda rid: (requests[rid][0], rid))
-    first = [-1] * n
-    finish = [-1] * n
-    waiting = deque()
-    # running = [request id, tokens still to make]
-    running = []
-    used = 0
-    nxt = 0
-    done = 0
-    t = 0
-    while done < n:
-        if len(running) == 0 and len(waiting) == 0 and requests[order[nxt]][0] > t:
-            t = requests[order[nxt]][0]
-        while nxt < n and requests[order[nxt]][0] <= t:
-            waiting.append(order[nxt])
-            nxt += 1
+    order = []
+    for i in range(len(requests)):
+        arrv = requests[i][0]
+        order.append((arrv, i))
+    order.sort()
 
-        while len(waiting) > 0:
-            rid = waiting[0]
-            need = requests[rid][1] + requests[rid][2]
-            if need > cap - used:
-                break
-            waiting.popleft()
-            used += need
-            first[rid] = t
-            running.append([rid, requests[rid][2]])
+    out = [None] * len(requests)
+    running = []  # (release step, reserved tokens)
+    free = cap
+    head = 0
+    now = 0
+    while head < len(order):
+        arrv, req = order[head]
+        _, prompt, output_len = requests[req]
+        need = prompt + output_len
+        if need > cap:
+            raise ValueError("request exceeds capacity")
+        if not running:
+            now = max(now, arrv)
 
-        still = []
-        for item in running:
-            item[1] -= 1
-            if item[1] == 0:
-                rid = item[0]
-                finish[rid] = t
-                used -= requests[rid][1] + requests[rid][2]
-                done += 1
+        # Admit as many requests as fit at this step.
+        if arrv <= now and need <= free:
+            release = now + output_len
+            free -= need
+            running.append((release, need))
+            out[req] = (now, release - 1)
+            head += 1
+            continue
+
+        # Each running request emits one token. Release before the next admission.
+        now += 1
+        still_running = []
+        for release, tokens in running:
+            if release == now:
+                free += tokens
             else:
-                still.append(item)
-        running = still
-        t += 1
-
-    out = []
-    for rid in range(n):
-        out.append((first[rid], finish[rid]))
+                still_running.append((release, tokens))
+        running = still_running
     return out
 
 
@@ -85,32 +72,44 @@ main()
 # Keep the original FIFO and upfront reservation rules. Skip all quiet steps.
 
 
-# core idea: a job starting at t releases its reservation at t + output_len.
 # Jump directly to the next admission or the earliest release that can help it.
-# T: O(n log(n + 1)), S: O(n)
+# T: O(n log n), S: O(n)
+# core idea: a job starting at t releases its reservation at t + output_len.
 def simulate_events(requests, cap):
     order = []
     for i in range(len(requests)):
-        order.append((requests[i][0], i))
+        arrv = requests[i][0]
+        order.append((arrv, i))
     order.sort()
+
     out = [None] * len(requests)
-    busy = []
+    busy = []  # (release step, reserved tokens)
     free = cap
+    head = 0
     now = 0
-    for arrival, i in order:
-        _, prompt, length = requests[i]
-        need = prompt + length
-        now = max(now, arrival)
-        while True:
-            while busy and busy[0][0] <= now:
-                _, tokens = heapq.heappop(busy)
-                free += tokens
-            if free >= need:
-                break
+    while head < len(order):
+        arrv, req = order[head]
+        _, prompt, output_len = requests[req]
+        now = max(now, arrv)
+
+        if busy and busy[0][0] <= now:
+            _, tokens = heapq.heappop(busy)
+            free += tokens
+            continue
+
+        need = prompt + output_len
+        if need > cap:
+            raise ValueError("request exceeds capacity")
+        if need > free:
             now = busy[0][0]
+            continue
+
+        # Capacity returns one step after the last output token.
+        release = now + output_len
         free -= need
-        out[i] = (now, now + length - 1)
-        heapq.heappush(busy, (now + length, need))
+        out[req] = (now, release - 1)
+        heapq.heappush(busy, (release, need))
+        head += 1
     return out
 
 # follow-up:

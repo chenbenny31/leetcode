@@ -8,30 +8,38 @@
 # fewer than 3 nums -> []
 
 
-# core idea: sort; fix nums[i] and find pairs summing to -nums[i] with two pointers;
-# skip equal values for i and after each found pair, so no triplet repeats
 # T: O(n^2), S: O(n) for the sorted copy
+# core idea: fix one value, scan pairs with two pointers and skip duplicates.
 def three_sum(nums):
     nums = sorted(nums)
     n = len(nums)
     out = []
     for i in range(n - 2):
-        if i > 0 and nums[i] == nums[i - 1]:
+        # 1. Fix the first value once, even if it occurs several times.
+        first = nums[i]
+        if first > 0:
+            break
+        if i > 0 and first == nums[i - 1]:
             continue
+
+        # 2. Find pairs in the remaining suffix.
         left = i + 1
         right = n - 1
         while left < right:
-            total = nums[i] + nums[left] + nums[right]
+            total = first + nums[left] + nums[right]
             if total < 0:
                 left += 1
-            elif total > 0:
+                continue
+            if total > 0:
                 right -= 1
-            else:
-                out.append([nums[i], nums[left], nums[right]])
+                continue
+
+            # 3. Skip repeated left values to avoid duplicate triples.
+            out.append([first, nums[left], nums[right]])
+            left += 1
+            right -= 1
+            while left < right and nums[left] == nums[left - 1]:
                 left += 1
-                right -= 1
-                while left < right and nums[left] == nums[left - 1]:
-                    left += 1
     return out
 
 

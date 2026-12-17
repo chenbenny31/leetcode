@@ -1,35 +1,42 @@
-# 17 · Process Tasks Using Servers (LC 1882; recommended for ByteDance infra, not a
-# reported question). servers[s] = weight of server s; task t arrives at second t and
-# needs tasks[t] seconds. A task goes to the free server with the smallest weight,
-# then smallest index. If none is free, it waits for the earliest server to free up
-# (ties again by weight, then index), and tasks are assigned in arrival order.
-# Return the server index used by each task.
-# core idea: a heap of free (weight, idx) and a heap of busy (free time, weight, idx).
+# 17 · Process Tasks Using Servers (LC 1882, Medium) — two heaps
+# Task i arrives at second i and runs for tasks[i] seconds. Return the server
+# assigned to each task in arrival order.
+#
+# clarify:
+# priority -> free server with lowest weight, then lowest index
+# no free server -> wait for the next finish, release all ties before assigning
+# time -> use long long in C++ for accumulated durations
 
 import heapq
 
 
-# Each server enters and leaves the heaps once per task. T: O((n + m) log n), S: O(n).
+# T: O(n + m log n), S: O(n)  # n servers, m tasks
+# core idea: free servers compete by weight, busy servers by finish time.
 def assign_tasks(servers, tasks):
-    free = []
-    for idx in range(len(servers)):
-        free.append((servers[idx], idx))
+    free = []  # (weight, server)
+    for i in range(len(servers)):
+        free.append((servers[i], i))
     heapq.heapify(free)
-    # busy = (time it frees up, weight, idx)
-    busy = []
-    out = []
+    busy = []  # (finish, server)
     now = 0
-    for task in range(len(tasks)):
-        now = max(now, task)
-        if len(free) == 0:
-            # nobody is free: jump to the moment the first server finishes
+    out = []
+    for arrv in range(len(tasks)):
+        dur = tasks[arrv]
+
+        # 1. Wait for the task and at least one available server.
+        now = max(now, arrv)
+        if not free:
             now = max(now, busy[0][0])
-        while len(busy) > 0 and busy[0][0] <= now:
-            done = heapq.heappop(busy)
-            heapq.heappush(free, (done[1], done[2]))
-        weight, idx = heapq.heappop(free)
-        heapq.heappush(busy, (now + tasks[task], weight, idx))
-        out.append(idx)
+
+        # 2. Release every tie before comparing weights.
+        while busy and busy[0][0] <= now:
+            _, server = heapq.heappop(busy)
+            heapq.heappush(free, (servers[server], server))
+
+        # 3. Assign the lightest available server.
+        _, server = heapq.heappop(free)
+        heapq.heappush(busy, (now + dur, server))
+        out.append(server)
     return out
 
 
@@ -50,25 +57,33 @@ main()
 # The placement priority remains (weight, server id).
 
 
+# T: O(n + m log n), S: O(n)
 # core idea: only the finish time changes. Free all tied servers before choosing.
-# T: O((n + m) log(n + 1)), S: O(n) excluding output
 def assign_by_speed(servers, tasks, speeds):
-    free = []
-    for i, weight in enumerate(servers):
-        free.append((weight, i))
+    free = []  # (weight, server)
+    for i in range(len(servers)):
+        free.append((servers[i], i))
     heapq.heapify(free)
-    busy = []
+    busy = []  # (finish, server)
     now = 0
     out = []
-    for arrival, work in enumerate(tasks):
-        now = max(now, arrival)
+    for arrv in range(len(tasks)):
+        work = tasks[arrv]
+
+        # 1. Wait for the task and at least one available server.
+        now = max(now, arrv)
         if not free:
             now = max(now, busy[0][0])
+
+        # 2. Release every tie before comparing weights.
         while busy and busy[0][0] <= now:
-            _, idx = heapq.heappop(busy)
-            heapq.heappush(free, (servers[idx], idx))
-        _, idx = heapq.heappop(free)
-        duration = (work + speeds[idx] - 1) // speeds[idx]
-        heapq.heappush(busy, (now + duration, idx))
-        out.append(idx)
+            _, server = heapq.heappop(busy)
+            heapq.heappush(free, (servers[server], server))
+
+        # 3. Assign the lightest available server.
+        _, server = heapq.heappop(free)
+        speed = speeds[server]
+        dur = (work + speed - 1) // speed
+        heapq.heappush(busy, (now + dur, server))
+        out.append(server)
     return out

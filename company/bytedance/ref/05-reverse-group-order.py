@@ -7,7 +7,6 @@
 # clarify:
 # a short last group -> stays a group (assumed; LC 25 would leave it alone)
 # k <= 0 -> not allowed; k = 1 -> plain list reversal
-# core idea: cut off one group at a time and push it on the front of the result.
 
 
 class Node:
@@ -16,22 +15,27 @@ class Node:
         self.next = nxt
 
 
-# Each node is visited once. T: O(n), S: O(1).
+# T: O(n), S: O(1)
+# core idea: cut off one group at a time and push it on the front of the result.
 def reverse_groups(head, k):
-    result = None
-    cur = head
-    while cur is not None:
-        group_head = cur
-        tail = cur
-        count = 1
-        while count < k and tail.next is not None:
-            tail = tail.next
-            count += 1
-        cur = tail.next
-        # the group goes in front of everything collected so far
-        tail.next = result
-        result = group_head
-    return result
+    new_head = None
+    group_head = head
+    while group_head is not None:
+        # 1. Find the end of this group, including a short final group.
+        group_tail = group_head
+        for _ in range(k - 1):
+            if group_tail.next is None:
+                break
+            group_tail = group_tail.next
+
+        # 2. Save the next group before changing the tail link.
+        group_next = group_tail.next
+
+        # 3. Prepend the whole group, keeping its internal links intact.
+        group_tail.next = new_head
+        new_head = group_head
+        group_head = group_next
+    return new_head
 
 
 def build(vals):

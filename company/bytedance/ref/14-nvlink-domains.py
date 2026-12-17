@@ -1,64 +1,76 @@
-# NVLink domains with best-fit placement (inference-infra practice, reconstructed).
-# n GPUs 0..n-1, all free, each its own domain at first. Process events in order:
-# - ("link", a, b): a's and b's domains become one domain (free counts add up).
-# - ("place", k): put an instance needing k GPUs inside ONE domain. Pick the domain
-#   with the fewest free GPUs that is still >= k (best fit); ties -> the domain whose
-#   smallest GPU id is smaller. Its free count drops by k. Output that smallest id,
-#   or -1 if no domain fits.
-# - ("release", gpu, k): an instance in gpu's domain gives back k GPUs.
-# Return the outputs of the "place" events.
-# core idea: union-find whose root is the smallest id, plus a free count per root.
+# 14 · NVLink Domains (infra practice) — union-find and best fit
+# Start with n independent, free GPUs. Link domains, place jobs, or release GPUs.
+# Return the selected domain id for each placement, or -1 if no domain fits.
+#
+# clarify:
+# ("link", a, b) -> merge domains and add their free counts
+# ("place", k) -> smallest free count >= k, lowest domain id on ties
+# ("release", gpu, k) -> restore k GPUs in the current domain of gpu
+# domain id -> smallest member, independent of the union-find root
+# release -> valid even if the domain has merged since placement
 
 import heapq
 
 
-# place scans the roots: O(n) each; link / release are near O(1).
-# T: O(events x n), S: O(n).
+def find(parent, x):
+    while parent[x] != x:
+        parent[x] = parent[parent[x]]
+        x = parent[x]
+    return x
+
+
+def unite(parent, size, a, b):
+    a = find(parent, a)
+    b = find(parent, b)
+    if a == b:
+        return False
+    if size[a] < size[b]:
+        a, b = b, a
+    parent[b] = a
+    size[a] += size[b]
+    return True
+
+
+def best_fit(parent, free, first, need):
+    best = -1
+    for root in range(len(parent)):
+        if parent[root] != root or free[root] < need:
+            continue
+        if best == -1 or (free[root], first[root]) < (free[best], first[best]):
+            best = root
+    return best
+
+
+# T: O(n) per placement, near O(1) per link or release, S: O(n)
+# core idea: store the minimum id and free count at each root.
 def run(n, events):
-    # parent[g] = parent in the union-find tree; a root is the smallest id in its domain
     parent = list(range(n))
-    # free[root] = free GPUs in that domain (only meaningful at roots)
+    size = [1] * n
+    first = list(range(n))  # smallest GPU id in each domain
     free = [1] * n
     out = []
+    for event in events:
+        if event[0] == "link":
+            a = find(parent, event[1])
+            b = find(parent, event[2])
+            if unite(parent, size, a, b):
+                root = find(parent, a)
+                first[root] = min(first[a], first[b])
+                free[root] = free[a] + free[b]
+            continue
 
-    def find(g):
-        root = g
-        while parent[root] != root:
-            root = parent[root]
-        while parent[g] != root:
-            up = parent[g]
-            parent[g] = root
-            g = up
-        return root
+        if event[0] == "release":
+            root = find(parent, event[1])
+            free[root] += event[2]
+            continue
 
-    for ev in events:
-        kind = ev[0]
-        if kind == "link":
-            ra = find(ev[1])
-            rb = find(ev[2])
-            if ra == rb:
-                continue
-            small = min(ra, rb)
-            big = max(ra, rb)
-            parent[big] = small
-            free[small] += free[big]
-
-        elif kind == "place":
-            need = ev[1]
-            best = -1
-            for g in range(n):
-                if parent[g] != g or free[g] < need:
-                    continue
-                if best == -1 or free[g] < free[best]:
-                    best = g
-            if best != -1:
-                free[best] -= need
-            out.append(best)
-
-        elif kind == "release":
-            root = find(ev[1])
-            free[root] += ev[2]
-
+        need = event[1]
+        root = best_fit(parent, free, first, need)
+        if root == -1:
+            out.append(-1)
+            continue
+        free[root] -= need
+        out.append(first[root])
     return out
 
 
@@ -90,33 +102,17 @@ main()
 # Use lazy min-heaps to break ties within a capacity bucket.
 
 
-def find(parent, x):
-    while parent[x] != x:
-        parent[x] = parent[parent[x]]
-        x = parent[x]
-    return x
-
-
-def unite(parent, size, a, b):
-    a = find(parent, a)
-    b = find(parent, b)
-    if a == b:
-        return False
-    if size[a] < size[b]:
-        a, b = b, a
-    parent[b] = a
-    size[a] += size[b]
-    return True
-
-
-# core idea: leaf c stores c if any domain has c free GPUs, else zero.
 # Descend left first to find the smallest feasible c, then take its lowest id.
-# T: O((n + m) log(n + m + 1)) amortized, S: O(n + m) for m events
+# Build the index in O(n log n).
+# T: O(log(n + m)), S: O(n + m)  # amortized per event, m events
+# core idea: leaf c stores c if any domain has c free GPUs, else zero.
 def run_indexed(n, events):
     parent = list(range(n))
     size = [1] * n
-    first = list(range(n))
+    first = list(range(n))  # smallest GPU id in each domain
     free = [1] * n
+
+    # Each leaf represents a free capacity. Each bucket breaks ties by GPU id.
     base = 1
     while base <= n:
         base *= 2
@@ -124,7 +120,8 @@ def run_indexed(n, events):
     count = [0] * (n + 1)
     buckets = [[] for _ in range(n + 1)]
 
-    def change(root, delta):
+    # Remove the old capacity before a change, then index the new capacity.
+    def update_index(root, delta):
         cap = free[root]
         count[cap] += delta
         if delta > 0:
@@ -135,46 +132,55 @@ def run_indexed(n, events):
             pos //= 2
             tree[pos] = max(tree[2 * pos], tree[2 * pos + 1])
 
+    def find_fit(need):
+        if tree[1] < need:
+            return -1
+        pos = 1
+        while pos < base:
+            pos *= 2
+            if tree[pos] < need:
+                pos += 1
+
+        # Ignore entries left behind by a merge or capacity change.
+        cap = pos - base
+        heap = buckets[cap]
+        while heap:
+            gpu, root = heap[0]
+            if parent[root] == root and free[root] == cap and first[root] == gpu:
+                return root
+            heapq.heappop(heap)
+        return -1
+
     for gpu in range(n):
-        change(gpu, 1)
+        update_index(gpu, 1)
+
     out = []
-    for ev in events:
-        if ev[0] == "link":
-            a = find(parent, ev[1])
-            b = find(parent, ev[2])
+    for event in events:
+        if event[0] == "link":
+            a = find(parent, event[1])
+            b = find(parent, event[2])
             if a == b:
                 continue
-            change(a, -1)
-            change(b, -1)
+            update_index(a, -1)
+            update_index(b, -1)
             unite(parent, size, a, b)
             root = find(parent, a)
             first[root] = min(first[a], first[b])
             free[root] = free[a] + free[b]
-        elif ev[0] == "release":
-            root = find(parent, ev[1])
-            change(root, -1)
-            free[root] += ev[2]
+        elif event[0] == "release":
+            root = find(parent, event[1])
+            update_index(root, -1)
+            free[root] += event[2]
         else:
-            need = ev[1]
-            if tree[1] < need:
+            need = event[1]
+            root = find_fit(need)
+            if root == -1:
                 out.append(-1)
                 continue
-            pos = 1
-            while pos < base:
-                pos *= 2
-                if tree[pos] < need:
-                    pos += 1
-            cap = pos - base
-            heap = buckets[cap]
-            while True:
-                gpu, root = heap[0]
-                if parent[root] == root and free[root] == cap and first[root] == gpu:
-                    break
-                heapq.heappop(heap)
-            out.append(gpu)
-            change(root, -1)
+            out.append(first[root])
+            update_index(root, -1)
             free[root] -= need
-        change(root, 1)
+        update_index(root, 1)
     return out
 
 # follow-up:

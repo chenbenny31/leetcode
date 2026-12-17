@@ -8,19 +8,25 @@
 # extra tokens after a complete tree -> invalid
 
 
+# T: O(n), S: O(1)
 # core idea: one slot for the root. A null consumes one, a node adds one net.
-# T: O(n), S: O(1) for n characters, scan token starts without splitting the input.
 def is_valid_serialization(preorder):
-    slots = 1
-    for i in range(len(preorder)):
-        if i > 0 and preorder[i - 1] != ",":
+    slots = 1  # the root needs one slot
+    token_start = True
+    for ch in preorder:
+        if ch == ",":
+            token_start = True
+            continue
+        # Only the first character of a token affects the slot count.
+        if not token_start:
             continue
         if slots == 0:
             return False
-        if preorder[i] == "#":
-            slots -= 1
-        else:
-            slots += 1
+
+        token_start = False
+        slots -= 1  # consume the incoming slot
+        if ch != "#":
+            slots += 2  # a real node opens two child slots
     return slots == 0
 
 

@@ -9,17 +9,21 @@
 # overflow -> under the LC limits the answer fits in a C++ int
 
 
+BITS = 31
+
+
+# T: O(n), S: O(1)  # fixed 31-bit integers
 # core idea: at each bit every (one, zero) pair differs: add ones * zeros
-# T: O(31n), S: O(1)
 def total_hamming_distance(nums):
     n = len(nums)
     total = 0
-    for bit in range(31):
-        # nums with this bit set
+    for bit in range(BITS):
+        # Split the numbers by this bit. Each cross-group pair differs once.
         ones = 0
         for num in nums:
             ones += (num >> bit) & 1
-        total += ones * (n - ones)
+        zeros = n - ones
+        total += ones * zeros
     return total
 
 
@@ -45,16 +49,19 @@ main()
 # Emit the total after each new nonnegative 31-bit integer.
 
 
+# T: O(n), S: O(1)  # excluding output
 # core idea: each bit contributes the count of previous values with the opposite bit.
-# T: O(31n), S: O(31) excluding output
 def hamming_totals(nums):
-    ones = [0] * 31
+    ones = [0] * BITS
     total = 0
     out = []
-    for i, value in enumerate(nums):
-        for bit in range(31):
+    for i in range(len(nums)):
+        value = nums[i]
+        # Only pairs with this new value contribute to the increase.
+        for bit in range(BITS):
             if value & (1 << bit):
-                total += i - ones[bit]
+                zeros = i - ones[bit]
+                total += zeros
                 ones[bit] += 1
             else:
                 total += ones[bit]

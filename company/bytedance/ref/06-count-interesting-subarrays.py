@@ -5,23 +5,26 @@
 #
 # clarify:
 # k = 0 -> subarrays with cnt = 0 count too
-# answer size -> up to n^2 / 2, Python ints are fine
-# core idea: prefix count of hits; (prefix[r] - prefix[l]) % m == k -> look up
-# prefix[l] % m == (prefix[r] - k) % m in a frequency map.
+# answer size -> up to n * (n + 1) / 2, use long long in C++
 
 
-# One pass. T: O(n), S: O(min(n, modulo)).
+# T: O(n), S: O(min(n, modulo))
+# core idea: count earlier prefixes with remainder (hits - k) % modulo.
 def count_interesting(nums, modulo, k):
     # freq[r] = how many prefixes so far have (hit count % modulo) == r
-    freq = {0: 1}
-    prefix = 0
+    freq = {0: 1}  # empty prefix before index 0
+    hits = 0
     total = 0
     for val in nums:
         if val % modulo == k:
-            prefix += 1
-        total += freq.get((prefix - k) % modulo, 0)
-        key = prefix % modulo
-        freq[key] = freq.get(key, 0) + 1
+            hits += 1
+
+        # Count earlier prefixes first so k = 0 never counts an empty subarray.
+        need = (hits - k + modulo) % modulo
+        total += freq.get(need, 0)
+
+        rem = hits % modulo
+        freq[rem] = freq.get(rem, 0) + 1
     return total
 
 

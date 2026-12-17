@@ -6,10 +6,11 @@
 # general graph -> NP-hard; no poly-time algorithm is expected, so ask for a limit
 # this file assumes a tree or a forest (no cycles), i.e. LC 337 House Robber III
 # negative weights -> allowed; such a node is simply never worth taking
+
+
+# Deep chains -> use the iterative follow-up to avoid the recursion limit.
+# T: O(n), S: O(n)
 # core idea: tree DP, each node returns (best if taken, best if skipped).
-
-
-# Post-order DFS from every unvisited root. T: O(n), S: O(n) (recursion depth).
 def max_independent_set(w, edges):
     n = len(w)
     # graph[u] = neighbors of u
@@ -27,7 +28,7 @@ def max_independent_set(w, edges):
             if seen[nxt]:
                 continue
             child_take, child_skip = dfs(nxt)
-            # cur taken -> children must be skipped; cur skipped -> children free
+            # Taking cur rules out nxt. Skipping cur leaves both choices open.
             take += child_skip
             skip += max(child_take, child_skip)
         return take, skip
@@ -53,18 +54,20 @@ def main():
 main()
 
 
-# ==================== follow-up 1, 3 ====================
+# ==================== follow-up 1 ====================
 # A ring in input order. An empty selection is allowed.
 
 
-# core idea: skip one endpoint of the closing edge and solve a path.
 # T: O(n), S: O(1)
+# core idea: skip one endpoint of the closing edge and solve a path.
 def max_ring(w):
     def path(left, right):
         take = 0
         skip = 0
         for i in range(left, right):
-            take, skip = skip + w[i], max(take, skip)
+            new_take = skip + w[i]
+            skip = max(take, skip)
+            take = new_take
         return max(take, skip)
 
     if len(w) < 2:
@@ -72,41 +75,49 @@ def max_ring(w):
     return max(path(1, len(w)), path(0, len(w) - 1))
 
 
+# ==================== follow-up 3 ====================
+# Deep forest -> use an explicit stack and reject cycles.
+
+
+# T: O(n), S: O(n)  # forest
 # core idea: record parents first, then fold each child into its parent in reverse.
-# T: O(n + edges), S: O(n + edges)
 def max_forest_iterative(w, edges):
     graph = [[] for _ in w]
     for a, b in edges:
         graph[a].append(b)
         graph[b].append(a)
 
+    # 1. Record parents before children. Roots point to themselves.
     parent = [-1] * len(w)
     order = []
     for root in range(len(w)):
         if parent[root] != -1:
             continue
         parent[root] = root
-        stack = [root]
-        while stack:
-            cur = stack.pop()
+        stk = [root]
+        while stk:
+            cur = stk.pop()
             order.append(cur)
             for nxt in graph[cur]:
                 if parent[nxt] == -1:
                     parent[nxt] = cur
-                    stack.append(nxt)
+                    stk.append(nxt)
                 elif nxt != parent[cur]:
                     raise ValueError("expected a forest")
 
+    # 2. Process children first so each subtree contributes exactly once.
     take = w[:]
     skip = [0] * len(w)
     total = 0
-    for cur in reversed(order):
+    for i in range(len(order) - 1, -1, -1):
+        cur = order[i]
         p = parent[cur]
         if p == cur:
             total += max(take[cur], skip[cur])
-        else:
-            take[p] += skip[cur]
-            skip[p] += max(take[cur], skip[cur])
+            continue
+
+        take[p] += skip[cur]
+        skip[p] += max(take[cur], skip[cur])
     return total
 
 
@@ -114,12 +125,17 @@ def max_forest_iterative(w, edges):
 # General undirected graph with up to 40 vertices, no self-loops.
 
 
-# core idea: precompute the best independent set inside every right-side mask.
 # Enumerate independent left subsets while removing blocked right neighbors.
-# T: O(n + edges + 2^ceil(n/2)), S: O(n + 2^floor(n/2))
+# T: O(2^(n/2)), S: O(2^(n/2))
+# core idea: try left subsets and look up the best compatible right subset.
 def max_graph_mitm(w, edges):
     n = len(w)
     half = n // 2
+    # Use 64-bit masks in C++. Each one-bit mask identifies one vertex.
+    bit_to_node = {}
+    for i in range(n):
+        bit_to_node[1 << i] = i
+
     neighbors = [0] * n
     for a, b in edges:
         neighbors[a] |= 1 << b
@@ -129,7 +145,7 @@ def max_graph_mitm(w, edges):
     dp = [0] * (1 << half)
     for mask in range(1, len(dp)):
         bit = mask & -mask
-        i = bit.bit_length() - 1
+        i = bit_to_node[bit]
         rest = mask ^ bit
         dp[mask] = max(dp[rest], w[i] + dp[rest & ~neighbors[i]])
 
@@ -137,11 +153,12 @@ def max_graph_mitm(w, edges):
         if not left:
             return dp[right]
         bit = left & -left
-        i = bit.bit_length() - 1
+        i = bit_to_node[bit]
         rest = left ^ bit
         skip = dfs(rest, right)
         take = w[i] + dfs(rest & ~neighbors[i], right & ~neighbors[i])
         return max(skip, take)
 
     right = (1 << half) - 1
-    return dfs(((1 << n) - 1) ^ right, right)
+    left = ((1 << n) - 1) ^ right
+    return dfs(left, right)

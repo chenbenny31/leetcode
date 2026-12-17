@@ -6,16 +6,18 @@
 # repeats -> assume each idx at most once, positive durations
 # single video -> assume always allowed, only pairs are constrained
 
-# core idea: try every compatible predecessor as the previous last video.
 # T: O(n^2), S: O(n)
+# core idea: try every compatible predecessor as the previous last video.
 def watch_time(times, limit):
     # dp[i] = best total ending at i, C++ long long
     dp = times[:]
     best = 0
     for i in range(len(times)):
+        dur = times[i]
+        max_prev = limit - dur
         for j in range(i):
-            if times[j] + times[i] <= limit:
-                dp[i] = max(dp[i], dp[j] + times[i])
+            if times[j] <= max_prev:
+                dp[i] = max(dp[i], dp[j] + dur)
         best = max(best, dp[i])
     return best
 
@@ -38,10 +40,15 @@ main()
 # Return (best total, chosen indices). Durations may repeat or exceed limit.
 
 
-# core idea: query earlier videos of duration <= limit - cur before updating cur.
 # T: O(n log n), S: O(n)
+# core idea: query earlier videos of duration <= limit - dur before inserting dur.
 def watch_time_fenwick(times, limit):
-    values = sorted(set(times))
+    # 1. Map durations to sorted ranks. Equal durations share a rank.
+    values = []
+    for dur in sorted(times):
+        if not values or values[-1] != dur:
+            values.append(dur)
+
     # bit[i] stores (best total, last video index) over a Fenwick range.
     bit = [(0, -1)] * (len(values) + 1)
     prev = [-1] * len(times)
@@ -58,21 +65,30 @@ def watch_time_fenwick(times, limit):
                 hi = mid
         return lo
 
-    for i, cur in enumerate(times):
-        pos = upper_bound(limit - cur)
-        parent = (0, -1)
+    def query(pos):
+        result = (0, -1)
         while pos > 0:
-            parent = max(parent, bit[pos])
+            result = max(result, bit[pos])
             pos -= pos & -pos
+        return result
 
-        prev[i] = parent[1]
-        entry = (parent[0] + cur, i)
-        best = max(best, entry)
-        pos = upper_bound(cur)
+    def update(pos, entry):
         while pos < len(bit):
             bit[pos] = max(bit[pos], entry)
             pos += pos & -pos
 
+    # 2. Query before inserting so a video cannot follow itself.
+    for i in range(len(times)):
+        dur = times[i]
+        max_rank = upper_bound(limit - dur)
+        total, last = query(max_rank)
+        prev[i] = last
+        entry = (total + dur, i)
+        rank = upper_bound(dur)
+        update(rank, entry)
+        best = max(best, entry)
+
+    # 3. Follow predecessor indices from the best ending video.
     path = []
     idx = best[1]
     while idx != -1:

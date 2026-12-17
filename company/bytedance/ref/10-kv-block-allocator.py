@@ -1,23 +1,21 @@
-# Paged KV-cache block allocator (inference-infra practice, reconstructed in the
-# ByteDance "business logic over a data structure" style; not a reported problem).
-# The GPU has num_blocks KV blocks of block_size tokens each. Process ops in order and
-# return (results, free blocks at the end); every op appends True or False:
-# - ("add", seq, n): new sequence with n prompt tokens -> ceil(n / block_size) blocks.
-#   Not enough free blocks -> False and allocate nothing.
-# - ("append", seq): one more token. A new block is needed when the last block is
-#   full; when the last block is shared with another sequence and not full, copy it
-#   first (copy-on-write). No free block when one is needed -> False, nothing changes.
-# - ("fork", parent, child): child shares all of parent's blocks (beam / parallel
-#   sampling). Always True.
-# - ("free", seq): drop seq; a block goes back to the pool when nobody uses it.
-# Assume seq names are valid for each op (add only new names, others only existing).
-# core idea: free list + refcount per block + block table per sequence, like OS pages.
+# 10 · Paged KV Cache (infra practice) — block allocation and copy on write
+# Manage num_blocks blocks of block_size tokens. Return one success flag per
+# operation and the final number of free blocks.
+#
+# clarify:
+# ("add", seq, n) -> allocate enough blocks for n tokens, including a partial tail
+# ("append", seq) -> grow by one token, copying a shared partial tail first
+# ("fork", parent, child) -> share all blocks until a write
+# ("free", seq) -> release blocks once their last reference disappears
+# names -> valid for each operation
+# insufficient capacity -> return False without changing any sequence
 
 
-# Dispatch per op; every op is O(blocks of that sequence) at most.
-# T: O(total ops + total blocks touched), S: O(num_blocks + sequences).
+# Initialize the free list in O(num_blocks).
+# T: O(1) per append, O(b) for b blocks touched, S: O(blocks + sequences + references)
+# core idea: each sequence holds block ids. A zero reference count frees a block.
 def run(ops, num_blocks, block_size):
-    # free = unused block ids; pop() hands out the smallest id first
+    # Reuse released blocks before taking an unused block.
     free = list(range(num_blocks - 1, -1, -1))
     # refs[b] = how many sequences have block b in their table
     refs = [0] * num_blocks
@@ -27,15 +25,15 @@ def run(ops, num_blocks, block_size):
     length = {}
     out = []
 
-    def take():
-        blk = free.pop()
-        refs[blk] = 1
-        return blk
+    def allocate():
+        block = free.pop()
+        refs[block] = 1
+        return block
 
-    def release(blk):
-        refs[blk] -= 1
-        if refs[blk] == 0:
-            free.append(blk)
+    def release(block):
+        refs[block] -= 1
+        if refs[block] == 0:
+            free.append(block)
 
     for op in ops:
         kind = op[0]
@@ -48,7 +46,7 @@ def run(ops, num_blocks, block_size):
                 continue
             blocks = []
             for _ in range(need):
-                blocks.append(take())
+                blocks.append(allocate())
             table[seq] = blocks
             length[seq] = tokens
             out.append(True)
@@ -56,35 +54,38 @@ def run(ops, num_blocks, block_size):
         elif kind == "append":
             seq = op[1]
             blocks = table[seq]
-            full = length[seq] % block_size == 0
-            # writing into a shared block would change the other sequence too
-            shared = len(blocks) > 0 and refs[blocks[-1]] > 1
-            if full or shared:
-                if len(free) == 0:
-                    out.append(False)
-                    continue
-                if full:
-                    blocks.append(take())
-                else:
-                    old = blocks[-1]
-                    blocks[-1] = take()
-                    release(old)
+            need_block = length[seq] % block_size == 0
+            copy_tail = not need_block and refs[blocks[-1]] > 1
+
+            # Check capacity before changing either sequence.
+            if (need_block or copy_tail) and not free:
+                out.append(False)
+                continue
+
+            if need_block:
+                blocks.append(allocate())
+            elif copy_tail:
+                # Copy on write. Other sequences keep the original partial block.
+                old_tail = blocks[-1]
+                blocks[-1] = allocate()
+                release(old_tail)
             length[seq] += 1
             out.append(True)
 
         elif kind == "fork":
             parent = op[1]
             child = op[2]
+            # Copy the block ids. Both sequences still point to the same blocks.
             table[child] = list(table[parent])
             length[child] = length[parent]
-            for blk in table[child]:
-                refs[blk] += 1
+            for block in table[child]:
+                refs[block] += 1
             out.append(True)
 
         elif kind == "free":
             seq = op[1]
-            for blk in table[seq]:
-                release(blk)
+            for block in table[seq]:
+                release(block)
             del table[seq]
             del length[seq]
             out.append(True)

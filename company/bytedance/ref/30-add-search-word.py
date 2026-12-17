@@ -12,12 +12,12 @@ class TrieNode:
     def __init__(self):
         # children[c] = the node one char c further (C++: array of 26)
         self.children = {}
-        # some added word ends here
+        # A complete word can also be a prefix of another word.
         self.end = False
 
 
-# core idea: trie; search is a DFS where '.' tries every child
-# T: add O(L), search O(L) without dots, O(trie size) worst case; S: O(total letters)
+# T: O(L) per literal word, O(nodes) worst case with dots, S: O(nodes)
+# core idea: follow one trie edge per letter and try every child for '.'.
 class WordDictionary:
     def __init__(self):
         # node for the empty prefix
@@ -32,18 +32,23 @@ class WordDictionary:
         cur.end = True
 
     def search(self, word):
-        # does word from position i match some path below node
+        # Match one letter per edge. Only a complete word can end the search.
         def dfs(node, i):
             if i == len(word):
                 return node.end
-            if word[i] == ".":
-                for child in node.children.values():
-                    if dfs(child, i + 1):
-                        return True
-                return False
-            if word[i] not in node.children:
-                return False
-            return dfs(node.children[word[i]], i + 1)
+
+            ch = word[i]
+            if ch != ".":
+                child = node.children.get(ch)
+                if child is None:
+                    return False
+                return dfs(child, i + 1)
+
+            # A dot consumes exactly one edge on each branch.
+            for child in node.children.values():
+                if dfs(child, i + 1):
+                    return True
+            return False
 
         return dfs(self.root, 0)
 

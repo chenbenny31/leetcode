@@ -4,45 +4,58 @@
 # Return actual starts in input order. A waiting head blocks all later tasks.
 #
 # clarify:
-# FIFO -> assume arrival time then input idx, times >= 0, duration > 0
+# FIFO -> arrival then input index, nonnegative times, positive need and duration
 # placement -> assume first fitting node, sharing allowed, no splitting
-# impossible task -> assume every task fits on an idle node
+# guarantee -> every task fits on at least one idle node
 # ties -> release all completions before placing, C++ long long for times
 
 import heapq
 
 
+def first_fit(free, need):
+    for node in range(len(free)):
+        if free[node] >= need:
+            return node
+    return -1
+
+
+# T: O(tn + t log t), S: O(n + t)  # n nodes, t tasks
 # core idea: process in FIFO order, jump to the next finish only if the head waits.
-# T: O(t * (n + log t)), S: O(n + t)
 def schedule(cpu, tasks):
     free = cpu[:]
-    order = []
+    order = []  # (arrival, task id) breaks ties by input order
     for i in range(len(tasks)):
-        order.append((tasks[i][1], i))
+        arrv = tasks[i][1]
+        order.append((arrv, i))
     order.sort()
 
     starts = [0] * len(tasks)
-    # busy holds (finish, node, CPUs to release)
-    busy = []
+    busy = []  # (finish, node, CPUs to release)
+    head = 0
     now = 0
-    for arrival, i in order:
-        need, _, duration = tasks[i]
-        now = max(now, arrival)
-        while True:
-            while busy and busy[0][0] <= now:
-                _, node, count = heapq.heappop(busy)
-                free[node] += count
+    while head < len(order):
+        arrv, task = order[head]
+        need, _, dur = tasks[task]
+        now = max(now, arrv)
 
-            node = 0
-            while node < len(cpu) and free[node] < need:
-                node += 1
-            if node < len(cpu):
-                break
-            now = busy[0][0]
+        # 1. Release all completions through now, one per iteration.
+        if busy and busy[0][0] <= now:
+            _, node, cpus = heapq.heappop(busy)
+            free[node] += cpus
+            continue
 
-        starts[i] = now
+        # 2. If the head cannot fit, wait and retry it.
+        node = first_fit(free, need)
+        if node == -1:
+            now, node, cpus = heapq.heappop(busy)
+            free[node] += cpus
+            continue
+
+        # 3. Reserve CPUs before advancing the queue.
+        starts[task] = now
         free[node] -= need
-        heapq.heappush(busy, (now + duration, node, need))
+        heapq.heappush(busy, (now + dur, node, need))
+        head += 1
     return starts
 
 
@@ -52,6 +65,7 @@ def test(label, cpu, tasks, want):
 
 
 def main():
+    test("wait-twice", [4], [[2, 0, 3], [2, 0, 5], [4, 1, 1]], [0, 0, 5])
     test("empty", [1], [], [])
     test("blocked", [4], [[3, 0, 5], [4, 1, 2], [1, 2, 1]], [0, 5, 7])
     test("tie", [2], [[1, 0, 2], [1, 0, 2], [2, 2, 1]], [0, 0, 2])
@@ -67,8 +81,20 @@ main()
 # For free = [2, 4, 6] and need = 3, choose node 1 even though node 2 has more.
 
 
+# O(log n): skip the left half only when no node in it can fit the task.
+def seg_tree_fit(tree, base, need):
+    if tree[1] < need:
+        return -1
+    pos = 1
+    while pos < base:
+        pos *= 2
+        if tree[pos] < need:
+            pos += 1
+    return pos - base
+
+
+# T: O(n + t log(n + t)), S: O(n + t)
 # core idea: each subtree stores the most free CPUs on any one node in its range.
-# T: O(n + t * (log n + log t)), S: O(n + t) for n nodes and t tasks
 def schedule_segment_tree(cpu, tasks):
     # Build in O(n). Leaves start at base, with unused leaves padded on the right.
     base = 1
@@ -88,45 +114,78 @@ def schedule_segment_tree(cpu, tasks):
             pos //= 2
             tree[pos] = max(tree[2 * pos], tree[2 * pos + 1])
 
-    # O(log n): skip the left half only when no node in it can fit the task.
-    def first_fit(need):
-        if tree[1] < need:
-            return -1
-        pos = 1
-        while pos < base:
-            pos *= 2
-            if tree[pos] < need:
-                pos += 1
-        return pos - base
-
-    order = []
+    order = []  # (arrival, task id) breaks ties by input order
     for i in range(len(tasks)):
-        order.append((tasks[i][1], i))
+        arrv = tasks[i][1]
+        order.append((arrv, i))
     order.sort()
 
     starts = [0] * len(tasks)
-    # busy holds (finish, node, CPUs to release)
-    busy = []
+    busy = []  # (finish, node, CPUs to release)
+    head = 0
     now = 0
-    for arrival, i in order:
-        need, _, duration = tasks[i]
-        now = max(now, arrival)
-        while True:
-            while busy and busy[0][0] <= now:
-                _, node, count = heapq.heappop(busy)
-                update(node, count)
+    while head < len(order):
+        arrv, task = order[head]
+        need, _, dur = tasks[task]
+        now = max(now, arrv)
 
-            node = first_fit(need)
-            if node != -1:
-                break
-            now = busy[0][0]
+        # 1. Release all completions through now, one per iteration.
+        if busy and busy[0][0] <= now:
+            _, node, cpus = heapq.heappop(busy)
+            update(node, cpus)
+            continue
 
-        starts[i] = now
+        # 2. If the head cannot fit, wait and retry it.
+        node = seg_tree_fit(tree, base, need)
+        if node == -1:
+            now, node, cpus = heapq.heappop(busy)
+            update(node, cpus)
+            continue
+
+        # 3. Reserve CPUs before advancing the queue.
+        starts[task] = now
         update(node, -need)
-        heapq.heappush(busy, (now + duration, node, need))
+        heapq.heappush(busy, (now + dur, node, need))
+        head += 1
+    return starts
+
+
+# ==================== follow-up 2 ====================
+# Pooled CPUs. A task can use multiple nodes and fits in the total capacity.
+
+
+# T: O(n + t log t), S: O(t)
+# core idea: when the head cannot fit, pop the next finish and retry the same task.
+def schedule_pooled(cpu, tasks):
+    free = sum(cpu)
+    order = []  # (arrival, task id) breaks ties by input order
+    for i in range(len(tasks)):
+        arrv = tasks[i][1]
+        order.append((arrv, i))
+    order.sort()
+
+    starts = [0] * len(tasks)
+    busy = []  # (finish, CPUs to release)
+    head = 0
+    now = 0
+    while head < len(order):
+        arrv, task = order[head]
+        need, _, dur = tasks[task]
+        now = max(now, arrv)
+
+        # Release finished work, or wait for more CPUs if the head is blocked.
+        if busy and (busy[0][0] <= now or free < need):
+            end, cpus = heapq.heappop(busy)
+            now = max(now, end)
+            free += cpus
+            continue
+
+        starts[task] = now
+        free -= need
+        heapq.heappush(busy, (now + dur, need))
+        head += 1
     return starts
 
 
 # follow-up:
-# 2. pooled CPUs -> replace free array with a single counter
 # 3. backfill -> reserve the head’s earliest slot before admitting smaller jobs

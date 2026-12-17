@@ -10,31 +10,30 @@
 from collections import deque
 
 
-# core idea: Kahn: start from the courses with no prereqs; taking one lowers the count of
-# the courses that need it; a blocked course is in a cycle or depends on one
 # T: O(V + E), S: O(V + E)
+# core idea: take zero-indegree courses and unlock their dependents.
 def can_finish(n, prereqs):
-    # graph[b] = courses that need b first
+    # graph[prereq] lists the courses that require it.
     graph = [[] for _ in range(n)]
-    # indeg[a] = prereqs of a not taken yet
+    # indeg[course] counts its unfinished prerequisites.
     indeg = [0] * n
-    for a, b in prereqs:
-        graph[b].append(a)
-        indeg[a] += 1
+    for course, prereq in prereqs:
+        graph[prereq].append(course)
+        indeg[course] += 1
 
-    # courses whose prereqs are all taken
-    q = deque()
-    for c in range(n):
-        if indeg[c] == 0:
-            q.append(c)
+    ready = deque()
+    for course in range(n):
+        if indeg[course] == 0:
+            ready.append(course)
+
     taken = 0
-    while q:
-        cur = q.popleft()
+    while ready:
+        cur = ready.popleft()
         taken += 1
         for nxt in graph[cur]:
             indeg[nxt] -= 1
             if indeg[nxt] == 0:
-                q.append(nxt)
+                ready.append(nxt)
     return taken == n
 
 
@@ -64,29 +63,35 @@ main()
 # Unlimited parallelism. Return (order, makespan) or ([], -1) on a cycle.
 
 
-# core idea: a course waits for its latest prerequisite to finish.
 # T: O(V + E), S: O(V + E)
+# core idea: a course waits for its latest prerequisite to finish.
 def course_plan(durations, prereqs):
     n = len(durations)
-    graph = [[] for _ in durations]
+    # Each edge points from a prerequisite to a dependent course.
+    graph = [[] for _ in range(n)]
     indeg = [0] * n
-    for a, b in prereqs:
-        graph[b].append(a)
-        indeg[a] += 1
-    q = deque()
-    for i in range(n):
-        if indeg[i] == 0:
-            q.append(i)
+    for course, prereq in prereqs:
+        graph[prereq].append(course)
+        indeg[course] += 1
+    ready = deque()
+    for course in range(n):
+        if indeg[course] == 0:
+            ready.append(course)
+
+    # Each prerequisite can push the earliest finish time later.
     finish = durations[:]
+    makespan = 0
     order = []
-    while q:
-        cur = q.popleft()
+    while ready:
+        cur = ready.popleft()
         order.append(cur)
+        makespan = max(makespan, finish[cur])
         for nxt in graph[cur]:
-            finish[nxt] = max(finish[nxt], finish[cur] + durations[nxt])
+            earliest_end = finish[cur] + durations[nxt]
+            finish[nxt] = max(finish[nxt], earliest_end)
             indeg[nxt] -= 1
             if indeg[nxt] == 0:
-                q.append(nxt)
+                ready.append(nxt)
     if len(order) < n:
         return [], -1
-    return order, max(finish, default=0)
+    return order, makespan

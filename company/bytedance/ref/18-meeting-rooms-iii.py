@@ -1,35 +1,44 @@
-# 18 · Meeting Rooms III (LC 2402; recommended for ByteDance infra, not a reported
-# question). n rooms 0..n-1; meetings [start, end) with unique starts. Take meetings by
-# start time; each goes to the lowest-numbered free room. If none is free, it waits
-# for the room that frees up first (lowest number on ties) and keeps its length.
-# Return the room that held the most meetings, lowest number on ties.
-# core idea: a heap of free room numbers + a heap of (end time, room) for busy rooms.
+# 18 · Meeting Rooms III (LC 2402, Hard) — two heaps
+# Process meetings in start order. Return the room with the most bookings.
+#
+# clarify:
+# meetings -> [start, end), unique starts
+# all busy -> delay until the earliest room frees up, preserve duration
+# ties -> lowest room id for both assignment and result
 
 import heapq
 
 
-# T: O(m log m + m log n), S: O(n).
+# T: O(n + m log(n + m)), S: O(n + m)  # n rooms, m meetings
+# core idea: use the lowest idle id or take the earliest (finish, id) pair.
 def most_booked(n, meetings):
     free = list(range(n))
     heapq.heapify(free)
-    # busy = (time the room frees up, room)
-    busy = []
+    busy = []  # (finish, room)
     count = [0] * n
     for start, end in sorted(meetings):
-        while len(busy) > 0 and busy[0][0] <= start:
-            room = heapq.heappop(busy)[1]
+        dur = end - start
+
+        # Release every room available at the requested start.
+        while busy and busy[0][0] <= start:
+            _, room = heapq.heappop(busy)
             heapq.heappush(free, room)
-        if len(free) > 0:
+
+        # Preserve the duration if the meeting has to wait.
+        if free:
+            ready = start
             room = heapq.heappop(free)
-            heapq.heappush(busy, (end, room))
         else:
-            # delayed: it starts when the first room frees up, same duration
             ready, room = heapq.heappop(busy)
-            heapq.heappush(busy, (ready + end - start, room))
+        heapq.heappush(busy, (ready + dur, room))
         count[room] += 1
 
+    return most_used(count)
+
+
+def most_used(count):
     best = 0
-    for room in range(n):
+    for room in range(1, len(count)):
         if count[room] > count[best]:
             best = room
     return best
@@ -53,46 +62,49 @@ main()
 # A later small meeting can start before an already delayed large meeting.
 
 
-# core idea: keep separate idle and busy heaps per size class. Assume few classes.
-# T: O(n + m log(m + 1) + m * (classes + log(n + 1))), S: O(n + m)
+def earliest_room(free, busy, start):
+    while busy and busy[0][0] <= start:
+        _, room = heapq.heappop(busy)
+        heapq.heappush(free, room)
+    if free:
+        return start, free[0]
+    return busy[0]
+
+
+# T: O(n + m log(n + m) + mc), S: O(n + m)  # c distinct room sizes
+# core idea: compare the earliest available room in each eligible size class.
 def most_booked_by_size(sizes, meetings):
     free = {}
     busy = {}
-    for room, size in enumerate(sizes):
-        free.setdefault(size, []).append(room)
-        busy.setdefault(size, [])
+    for room in range(len(sizes)):
+        size = sizes[room]
+        if size not in free:
+            free[size] = []
+            busy[size] = []
+        free[size].append(room)
     # Initial idle lists are already heaps because ids were appended in order.
     count = [0] * len(sizes)
     for start, end, need in sorted(meetings):
+        dur = end - start
         best = None
         for size in free:
             if size < need:
                 continue
-            idle = free[size]
-            used = busy[size]
-            while used and used[0][0] <= start:
-                _, room = heapq.heappop(used)
-                heapq.heappush(idle, room)
-            if idle:
-                candidate = (start, size, idle[0])
-            else:
-                ready, room = used[0]
-                candidate = (ready, size, room)
+            ready, room = earliest_room(free[size], busy[size], start)
+            candidate = (ready, size, room)
             if best is None or candidate < best:
                 best = candidate
 
         if best is None:
             raise ValueError("no room large enough")
+
+        # Remove the chosen room from the heap that supplied it.
         ready, size, room = best
         if ready == start:
             heapq.heappop(free[size])
         else:
             heapq.heappop(busy[size])
-        heapq.heappush(busy[size], (ready + end - start, room))
+        heapq.heappush(busy[size], (ready + dur, room))
         count[room] += 1
 
-    winner = 0
-    for room in range(len(count)):
-        if count[room] > count[winner]:
-            winner = room
-    return winner
+    return most_used(count)

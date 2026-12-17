@@ -7,24 +7,26 @@
 # stop range -> 0..1000, array fits; larger -> sorted events
 # leave at `to` before others board -> subtract at `to` itself
 # trips unsorted -> ok, diff array needs no order
-# num of trips -> O(n + stops) either way
+
+from collections import defaultdict
 
 MAX_STOP = 1000
 
 
-# core idea: diff[from] += p, diff[to] -= p; running sum = load, must stay <= capacity
-# T: O(n + stops), S: O(stops)
+# T: O(n), S: O(1)  # fixed stops 0..1000
+# core idea: each trip adds passengers at its start and removes them at its end.
 def car_pooling(trips, capacity):
-    # diff[stop] = boarding - leaving at that stop
+    # 1. Combine pickups and drop-offs at each stop.
     diff = [0] * (MAX_STOP + 1)
-    for trip in trips:
-        diff[trip[1]] += trip[0]
-        # subtract at `to` itself: seats already free there
-        diff[trip[2]] -= trip[0]
-    on_board = 0
+    for count, start, end in trips:
+        diff[start] += count
+        diff[end] -= count
+
+    # 2. Check the load after everyone at this stop has boarded or left.
+    load = 0
     for change in diff:
-        on_board += change
-        if on_board > capacity:
+        load += change
+        if load > capacity:
             return False
     return True
 
@@ -51,16 +53,19 @@ main()
 # Stops can be as large as 10^12.
 
 
+# T: O(n log n), S: O(n)
 # core idea: combine pickups and drop-offs at the same stop before checking capacity.
-# T: O(n log(n + 1)), S: O(n)
 def car_pooling_sparse(trips, capacity):
-    delta = {}
-    for passengers, start, end in trips:
-        delta[start] = delta.get(start, 0) + passengers
-        delta[end] = delta.get(end, 0) - passengers
+    # 1. Store only stops where passengers enter or leave.
+    diff = defaultdict(int)
+    for count, start, end in trips:
+        diff[start] += count
+        diff[end] -= count
+
+    # 2. Visit those stops in travel order.
     load = 0
-    for stop in sorted(delta):
-        load += delta[stop]
+    for stop in sorted(diff):
+        load += diff[stop]
         if load > capacity:
             return False
     return True

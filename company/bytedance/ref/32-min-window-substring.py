@@ -6,39 +6,46 @@
 # chars -> ASCII, case-sensitive: 128 slots
 # dups in t -> the window needs that many copies
 # several shortest windows -> the leftmost
-# t empty -> assume non-empty
+# t empty -> return the empty string
 
 
-# core idea: grow right until the window covers t, then shrink left past surplus chars
-# T: O(|s| + |t|), S: O(1) (128 slots)
+# T: O(|s| + |t|), S: O(1) for ASCII
+# core idea: expand to cover t, then shrink while the window stays valid.
 def min_window(s, t):
+    if not t or len(t) > len(s):
+        return ""
+
     # need[c] = copies of c the window still lacks (negative = extra copies)
     need = [0] * 128
     for c in t:
         need[ord(c)] += 1
-    # chars of t the window still lacks; 0 = window covers t
+
+    # Count missing copies, including repeated letters.
     missing = len(t)
     best_start = 0
-    best_len = -1
+    best_len = len(s) + 1
     left = 0
     for right in range(len(s)):
-        c = ord(s[right])
-        if need[c] > 0:
+        # 1. Expand until the window contains every required copy.
+        incoming = ord(s[right])
+        if need[incoming] > 0:
             missing -= 1
-        need[c] -= 1
-        if missing > 0:
-            continue
+        need[incoming] -= 1
 
-        # drop left chars the window has more of than t needs
-        while need[ord(s[left])] < 0:
-            need[ord(s[left])] += 1
+        # 2. Shrink while valid. A strict improvement keeps the leftmost tie.
+        while missing == 0:
+            length = right - left + 1
+            if length < best_len:
+                best_len = length
+                best_start = left
+
+            outgoing = ord(s[left])
+            need[outgoing] += 1
+            if need[outgoing] > 0:
+                missing += 1
             left += 1
-        window_len = right - left + 1
-        if best_len == -1 or window_len < best_len:
-            best_len = window_len
-            best_start = left
 
-    if best_len == -1:
+    if best_len > len(s):
         return ""
     return s[best_start:best_start + best_len]
 
@@ -52,6 +59,7 @@ def test(label, s, t, want):
 
 
 def main():
+    test("empty-target", "abc", "", "")
     test("multiplicity", "abba", "aa", "abba")
     test("shorter-later", "xaybxab", "ab", "ab")
     test("leftmost", "abxba", "ab", "ab")
@@ -61,6 +69,3 @@ def main():
 
 
 main()
-
-# follow-up:
-# 1. Keep multiplicities and return the leftmost shortest answer.

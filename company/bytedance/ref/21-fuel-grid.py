@@ -16,25 +16,27 @@ DIRS = [(1, 0), (-1, 0), (0, 1), (0, -1)]
 INF = float("inf")
 
 
+# V = m * n * (k + 1) states after capping k.
+# T: O(V log V), S: O(V)
 # core idea: pop cheapest first. An earlier pop with at least as much fuel dominates.
-# T: O(V log(V + 1)), S: O(V) for V = rows * cols * (min(k, rows * cols - 1) + 1)
 def min_cost(cost, blocked, recharge, k):
-    rows = len(cost)
-    cols = len(cost[0])
-    if blocked[0][0] or blocked[-1][-1]:
+    m = len(cost)
+    n = len(cost[0])
+    if blocked[0][0] or blocked[m - 1][n - 1]:
         return -1
 
     # A simple path fits on one tank beyond this cap.
-    k = min(k, rows * cols - 1)
-    # best[r][c] = max remaining fuel among states settled here
-    best = [[-1] * cols for _ in range(rows)]
+    k = min(k, m * n - 1)
+
+    # best_fuel[r][c] = most fuel seen here at an equal or lower cost
+    best_fuel = [[-1] * n for _ in range(m)]
     heap = [(cost[0][0], 0, 0, k)]
     while heap:
         total, r, c, fuel = heapq.heappop(heap)
-        if fuel <= best[r][c]:
+        if fuel <= best_fuel[r][c]:
             continue
-        best[r][c] = fuel
-        if r == rows - 1 and c == cols - 1:
+        best_fuel[r][c] = fuel
+        if r == m - 1 and c == n - 1:
             return total
         if fuel == 0:
             continue
@@ -42,55 +44,16 @@ def min_cost(cost, blocked, recharge, k):
         for dr, dc in DIRS:
             nr = r + dr
             nc = c + dc
-            if not (0 <= nr < rows and 0 <= nc < cols):
+            if not (0 <= nr < m and 0 <= nc < n):
                 continue
             if blocked[nr][nc]:
                 continue
-            left = fuel - 1
-            if recharge[nr][nc]:
-                left = k
-            if left > best[nr][nc]:
-                heapq.heappush(heap, (total + cost[nr][nc], nr, nc, left))
+
+            next_fuel = k if recharge[nr][nc] else fuel - 1
+            if next_fuel > best_fuel[nr][nc]:
+                next_cost = total + cost[nr][nc]
+                heapq.heappush(heap, (next_cost, nr, nc, next_fuel))
     return -1
-
-
-# ==================== follow-up 2 ====================
-# right and down only -> fill dp[row][col][fuel] in row order
-
-
-# core idea: every predecessor has already been processed when we visit a cell.
-# T: O(rows * cols * (k + 1)), S: O(rows * cols * (k + 1))
-def min_cost_forward(cost, blocked, recharge, k):
-    rows = len(cost)
-    cols = len(cost[0])
-    if blocked[0][0]:
-        return -1
-    k = min(k, rows + cols - 2)
-    # dp[r][c][fuel] = min paid after any refill at this cell
-    dp = []
-    for _ in range(rows):
-        dp.append([[INF] * (k + 1) for _ in range(cols)])
-    dp[0][0][k] = cost[0][0]
-    for r in range(rows):
-        for c in range(cols):
-            for fuel in range(1, k + 1):
-                total = dp[r][c][fuel]
-                if total == INF:
-                    continue
-                for dr, dc in [(1, 0), (0, 1)]:
-                    nr = r + dr
-                    nc = c + dc
-                    if nr >= rows or nc >= cols or blocked[nr][nc]:
-                        continue
-                    left = fuel - 1
-                    if recharge[nr][nc]:
-                        left = k
-                    cur = dp[nr][nc][left]
-                    dp[nr][nc][left] = min(cur, total + cost[nr][nc])
-    best = min(dp[-1][-1])
-    if best == INF:
-        return -1
-    return best
 
 
 def test(label, cost, blocked, recharge, k, want):
@@ -113,38 +76,73 @@ def main():
 main()
 
 
+# ==================== follow-up 2 ====================
+# right and down only -> fill dp[row][col][fuel] in row order
+
+
+# T: O(V), S: O(V)
+# core idea: every predecessor has already been processed when we visit a cell.
+def min_cost_forward(cost, blocked, recharge, k):
+    m = len(cost)
+    n = len(cost[0])
+    if blocked[0][0]:
+        return -1
+    k = min(k, m + n - 2)
+    # dp[r][c][fuel] = min paid after any refill at this cell
+    dp = []
+    for _ in range(m):
+        dp.append([[INF] * (k + 1) for _ in range(n)])
+    dp[0][0][k] = cost[0][0]
+
+    def relax(r, c, nr, nc):
+        if nr >= m or nc >= n or blocked[nr][nc]:
+            return
+        for fuel in range(1, k + 1):
+            total = dp[r][c][fuel]
+            if total == INF:
+                continue
+            next_fuel = k if recharge[nr][nc] else fuel - 1
+            next_cost = total + cost[nr][nc]
+            dp[nr][nc][next_fuel] = min(dp[nr][nc][next_fuel], next_cost)
+
+    for r in range(m):
+        for c in range(n):
+            relax(r, c, r + 1, c)
+            relax(r, c, r, c + 1)
+    min_total = min(dp[m - 1][n - 1])
+    if min_total == INF:
+        return -1
+    return min_total
+
+
 # ==================== follow-up 3 ====================
 # Return number of cells paid for, including the start, or -1.
 
 
+# T: O(V), S: O(V)
 # core idea: BFS discovers states in distance order. Only enqueue a fuel improvement.
-# T: O(rows * cols * (k + 1)), S: O(rows * cols * (k + 1))
 def min_cost_unit(blocked, recharge, k):
-    rows = len(blocked)
-    cols = len(blocked[0])
-    if blocked[0][0] or blocked[-1][-1]:
+    m = len(blocked)
+    n = len(blocked[0])
+    if blocked[0][0] or blocked[m - 1][n - 1]:
         return -1
-    k = min(k, rows * cols - 1)
-    best = [[-1] * cols for _ in range(rows)]
-    best[0][0] = k
+    k = min(k, m * n - 1)
+    best_fuel = [[-1] * n for _ in range(m)]
+    best_fuel[0][0] = k
     q = deque([(0, 0, k, 1)])
     while q:
-        r, c, fuel, paid = q.popleft()
-        if r == rows - 1 and c == cols - 1:
-            return paid
+        r, c, fuel, cells = q.popleft()
+        if r == m - 1 and c == n - 1:
+            return cells
         if not fuel:
             continue
         for dr, dc in DIRS:
             nr = r + dr
             nc = c + dc
-            if not (0 <= nr < rows and 0 <= nc < cols) or blocked[nr][nc]:
+            if not (0 <= nr < m and 0 <= nc < n) or blocked[nr][nc]:
                 continue
-            left = k if recharge[nr][nc] else fuel - 1
-            if left > best[nr][nc]:
-                best[nr][nc] = left
-                q.append((nr, nc, left, paid + 1))
+            next_fuel = k if recharge[nr][nc] else fuel - 1
+            if next_fuel > best_fuel[nr][nc]:
+                best_fuel[nr][nc] = next_fuel
+                q.append((nr, nc, next_fuel, cells + 1))
     return -1
-
-# follow-up:
-# 1. large k -> cap at rows * cols - 1, drop dominated pops, heap can still grow
-# 2. right and down only -> fill dp[row][col][fuel] in row order

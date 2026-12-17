@@ -7,30 +7,32 @@
 # clarify:
 # destination has outgoing edges -> paths keep going past it -> False
 # source == destination with no edges -> True
-# core idea: three-color DFS; gray = on the current path (a cycle), black = proven good.
+# deep paths -> use the iterative follow-up to avoid Python's recursion limit
 
 
-# Each node is finished once. T: O(V + E), S: O(V + E).
+# T: O(V + E), S: O(V + E)
+# core idea: a node is safe only after every outgoing path is proven safe.
 def leads_to_destination(n, edges, source, destination):
-    # graph[u] = nodes u has an edge to
+    # graph[u] = nodes reachable in one step from u
     graph = [[] for _ in range(n)]
-    for a, b in edges:
-        graph[a].append(b)
-    # color[u]: 0 = not seen, 1 = on the current path, 2 = every path from u is good
-    color = [0] * n
+    for u, v in edges:
+        graph[u].append(v)
+
+    color = [0] * n  # 0 = unseen, 1 = on path, 2 = safe
 
     def dfs(cur):
         if color[cur] == 1:
             return False
         if color[cur] == 2:
             return True
-        if len(graph[cur]) == 0:
+        if not graph[cur]:
             return cur == destination
-        color[cur] = 1
+
+        color[cur] = 1  # enter
         for nxt in graph[cur]:
             if not dfs(nxt):
                 return False
-        color[cur] = 2
+        color[cur] = 2  # every child is safe
         return True
 
     return dfs(source)
@@ -42,6 +44,9 @@ def test(label, n, edges, source, destination, want):
 
 
 def main():
+    test("already-there", 1, [], 0, 0, True)
+    test("past-destination", 2, [[0, 1]], 0, 0, False)
+    test("unreachable-cycle", 3, [[0, 1], [2, 2]], 0, 1, True)
     test("dead-end", 3, [[0, 1], [0, 2]], 0, 2, False)
     test("diamond", 4, [[0, 1], [0, 2], [1, 3], [2, 3]], 0, 3, True)
     test("cycle", 3, [[0, 1], [1, 1], [1, 2]], 0, 2, False)
@@ -50,37 +55,82 @@ def main():
 main()
 
 
-# ==================== follow-up 1, 2 ====================
+# ==================== follow-up 1 ====================
+# Deep paths -> use a stack to hold the current DFS path.
+
+
+# T: O(V + E), S: O(V + E)
+# core idea: peek at the current node, push one child, pop when finished.
+def leads_to_destination_iterative(n, edges, source, destination):
+    # graph[u] holds untried neighbors. The input edges stay unchanged.
+    graph = [[] for _ in range(n)]
+    for u, v in edges:
+        graph[u].append(v)
+
+    color = [0] * n  # 0 = unseen, 1 = on path, 2 = safe
+    stk = [source]
+    while stk:
+        cur = stk[-1]
+
+        # 1. Check for a dead end only on the first visit.
+        if color[cur] == 0:
+            if not graph[cur] and cur != destination:
+                return False
+            color[cur] = 1
+
+        # 2. All outgoing edges have been checked. Backtrack.
+        if not graph[cur]:
+            color[cur] = 2
+            stk.pop()
+            continue
+
+        # 3. Explore one edge, keeping cur on the path.
+        nxt = graph[cur].pop()
+        if color[nxt] == 1:
+            return False
+        if color[nxt] == 2:
+            continue
+
+        stk.append(nxt)
+    return True
+
+
+# ==================== follow-up 2 ====================
 # Return [] on success. A failure path ends at a wrong sink or repeats a node.
 
 
-# core idea: store the next edge index with each active node. Gray means on stack.
 # T: O(V + E), S: O(V + E)
+# core idea: the stack already holds the path. Append the repeated node for a cycle.
 def bad_path(n, edges, source, destination):
+    # graph[u] holds untried neighbors.
     graph = [[] for _ in range(n)]
-    for a, b in edges:
-        graph[a].append(b)
-    color = [0] * n
-    stack = [(source, 0)]
-    color[source] = 1
-    while stack:
-        cur, i = stack[-1]
-        if not graph[cur] and cur != destination:
-            break
-        if i == len(graph[cur]):
-            color[cur] = 2
-            stack.pop()
-            continue
-        nxt = graph[cur][i]
-        stack[-1] = (cur, i + 1)
-        if color[nxt] == 1:
-            stack.append((nxt, 0))
-            break
-        if color[nxt] == 0:
-            color[nxt] = 1
-            stack.append((nxt, 0))
+    for u, v in edges:
+        graph[u].append(v)
 
-    path = []
-    for node, _ in stack:
-        path.append(node)
-    return path
+    color = [0] * n  # 0 = unseen, 1 = on path, 2 = safe
+    stk = [source]
+    while stk:
+        cur = stk[-1]
+
+        # 1. Check for a dead end only on the first visit.
+        if color[cur] == 0:
+            if not graph[cur] and cur != destination:
+                return stk
+            color[cur] = 1
+
+        # 2. All outgoing edges have been checked. Backtrack.
+        if not graph[cur]:
+            color[cur] = 2
+            stk.pop()
+            continue
+
+        # 3. Explore one edge, keeping cur on the path.
+        nxt = graph[cur].pop()
+        if color[nxt] == 1:
+            stk.append(nxt)
+            return stk
+        if color[nxt] == 2:
+            continue
+
+        stk.append(nxt)
+    return []

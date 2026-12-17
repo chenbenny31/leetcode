@@ -11,21 +11,24 @@
 from threading import Lock
 
 
+# T: O(k), S: O(1)  # k items, excluding lock waits
 # core idea: lock across both passes so no other buyer can take validated units.
-# T: O(cart size) excluding lock wait, S: O(1)
 def checkout(stock, cart, lock):
     with lock:
+        # 1. Check every item while the stock is locked.
         for item, count in cart.items():
             if stock.get(item, 0) < count:
                 return False
 
+        # 2. Deduct only after the whole cart passes.
         for item, count in cart.items():
             stock[item] -= count
         return True
 
 
 def test(label, stock, cart, want, remaining):
-    ok = checkout(stock, cart, Lock()) == want and stock == remaining
+    accepted = checkout(stock, cart, Lock())
+    ok = accepted == want and stock == remaining
     print(label, "PASS" if ok else "FAIL")
 
 
@@ -45,26 +48,33 @@ main()
 # All buyers use the same lock map and comparable item IDs.
 
 
+# T: O(k log k), S: O(k)  # excluding lock waits
 # core idea: acquire in a global order, release in reverse even on early returns.
-# T: O(k log k) excluding waits, S: O(k)
 def checkout_items(stock, cart, locks):
-    held = []
+    for item in cart:
+        if item not in locks:
+            return False
+
+    held_locks = []
     try:
+        # Every buyer acquires locks in the same order to avoid deadlock.
         for item in sorted(cart):
-            if item not in locks:
-                return False
             lock = locks[item]
             lock.acquire()
-            held.append(lock)
+            held_locks.append(lock)
+
+        # 1. Check every item while the stock is locked.
         for item, count in cart.items():
             if stock.get(item, 0) < count:
                 return False
+
+        # 2. Deduct only after the whole cart passes.
         for item, count in cart.items():
             stock[item] -= count
         return True
     finally:
-        for lock in reversed(held):
-            lock.release()
+        for i in range(len(held_locks) - 1, -1, -1):
+            held_locks[i].release()
 
 # follow-up:
 # 1. race -> two buyers can validate the last unit before either deducts it

@@ -1,9 +1,11 @@
-# Multi-head causal self-attention in numpy, plus one decode step with a KV cache.
-# Low-probability insurance: this JD says no model kernels, but some ByteDance teams
-# ask for a simple attention by hand. x is (T, D); wq, wk, wv, wo are (D, D); D is a
-# multiple of heads. Token p may attend to positions <= p. Check: decoding tokens one
-# by one with a KV cache gives the same output as the full causal pass.
-# core idea: softmax(Q K^T / sqrt(d)) V per head, with a causal mask; cache K and V.
+# 09 · Multi-Head Causal Attention (ByteDance practice) — NumPy and KV caching
+# Compute a causal pass and then decode one token at a time with cached keys and
+# values. Both methods should give the same output.
+#
+# clarify:
+# shapes -> x is (T, D), weights are (D, D), heads divide D
+# mask -> position p may attend to positions 0 through p
+# cache -> starts empty, grows by one key and value per head on each step
 
 import numpy as np
 
@@ -11,8 +13,8 @@ import numpy as np
 def softmax(x):
     # subtract the row max so exp never overflows
     x = x - x.max(axis=-1, keepdims=True)
-    e = np.exp(x)
-    return e / e.sum(axis=-1, keepdims=True)
+    weights = np.exp(x)
+    return weights / weights.sum(axis=-1, keepdims=True)
 
 
 # (T, D) -> (heads, T, D / heads)
@@ -22,35 +24,42 @@ def split_heads(x, heads):
     return x.reshape(t, heads, d // heads).transpose(1, 0, 2)
 
 
-# (heads, T, dh) -> (T, heads * dh)
+# (heads, T, head_dim) -> (T, heads * head_dim)
 def merge_heads(x):
     t = x.shape[1]
     return x.transpose(1, 0, 2).reshape(t, -1)
 
 
-# Full pass over the whole sequence. T: O(T^2 D + T D^2), S: O(heads T^2).
+# T: O(T^2 D + T D^2), S: O(T D + heads T^2)
+# core idea: mask future scores before normalizing each row.
 def attention(x, wq, wk, wv, wo, heads):
     q = split_heads(x @ wq, heads)
     k = split_heads(x @ wk, heads)
     v = split_heads(x @ wv, heads)
     t = x.shape[0]
-    dh = q.shape[-1]
+    head_dim = q.shape[-1]
     # scores[h, p, s] = how much position p looks at position s in head h
-    scores = q @ k.transpose(0, 2, 1) / np.sqrt(dh)
+    scores = q @ k.transpose(0, 2, 1) / np.sqrt(head_dim)
     future = np.triu(np.ones((t, t), dtype=bool), k=1)
     scores = np.where(future, -np.inf, scores)
-    return merge_heads(softmax(scores) @ v) @ wo
+    weights = softmax(scores)
+    return merge_heads(weights @ v) @ wo
 
 
 # One new token (1, D): append its K, V to the cache, attend over everything cached.
-# No mask needed: the cache only holds the past and the token itself. T: O(T D + D^2).
+# Only past and current tokens are cached, so no mask is needed.
+# T: O(T D + D^2), S: O(T D)  # per token, including the cache
+# core idea: append the new key and value, then attend over the cache.
 def decode_step(x_new, cache, wq, wk, wv, wo, heads):
     q = split_heads(x_new @ wq, heads)
-    cache["k"] = np.concatenate([cache["k"], split_heads(x_new @ wk, heads)], axis=1)
-    cache["v"] = np.concatenate([cache["v"], split_heads(x_new @ wv, heads)], axis=1)
-    dh = q.shape[-1]
-    scores = q @ cache["k"].transpose(0, 2, 1) / np.sqrt(dh)
-    return merge_heads(softmax(scores) @ cache["v"]) @ wo
+    new_k = split_heads(x_new @ wk, heads)
+    new_v = split_heads(x_new @ wv, heads)
+    cache["k"] = np.concatenate([cache["k"], new_k], axis=1)
+    cache["v"] = np.concatenate([cache["v"], new_v], axis=1)
+    head_dim = q.shape[-1]
+    scores = q @ cache["k"].transpose(0, 2, 1) / np.sqrt(head_dim)
+    weights = softmax(scores)
+    return merge_heads(weights @ cache["v"]) @ wo
 
 
 def test(label, ok):
@@ -85,31 +94,38 @@ main()
 # Process one query and head at a time for clarity, without a fused GPU kernel.
 
 
+def tiled_row(q, k, v, tile):
+    head_dim = len(q)
+    peak = -np.inf
+    weight_sum = 0.0
+    weighted_sum = np.zeros(head_dim)
+    for left in range(0, len(k), tile):
+        right = min(left + tile, len(k))
+        scores = k[left:right] @ q / np.sqrt(head_dim)
+
+        # Put the previous sum and this tile on the same exponential scale.
+        new_peak = max(peak, scores.max())
+        scale = np.exp(peak - new_peak)
+        weights = np.exp(scores - new_peak)
+        weighted_sum = weighted_sum * scale + weights @ v[left:right]
+        weight_sum = weight_sum * scale + weights.sum()
+        peak = new_peak
+    return weighted_sum / weight_sum
+
+
+# T: O(T^2 D + T D^2), S: O(T D)
 # core idea: when the running maximum grows, rescale both sums to the new maximum.
-# T: O(T^2 D + T D^2), S: O(T D + tile + D) auxiliary
 def attention_tiled(x, wq, wk, wv, wo, heads, tile):
     if tile <= 0:
         raise ValueError("expected a positive tile size")
     q = split_heads(x @ wq, heads)
     k = split_heads(x @ wk, heads)
     v = split_heads(x @ wv, heads)
-    dh = q.shape[-1]
     out = np.empty_like(q, dtype=np.float64)
     for h in range(heads):
         for pos in range(len(x)):
-            peak = -np.inf
-            total = 0.0
-            acc = np.zeros(dh)
-            for left in range(0, pos + 1, tile):
-                right = min(left + tile, pos + 1)
-                scores = k[h, left:right] @ q[h, pos] / np.sqrt(dh)
-                new_peak = max(peak, scores.max())
-                scale = np.exp(peak - new_peak)
-                weights = np.exp(scores - new_peak)
-                acc = acc * scale + weights @ v[h, left:right]
-                total = total * scale + weights.sum()
-                peak = new_peak
-            out[h, pos] = acc / total
+            end = pos + 1
+            out[h, pos] = tiled_row(q[h, pos], k[h, :end], v[h, :end], tile)
     return merge_heads(out) @ wo
 
 # follow-up:

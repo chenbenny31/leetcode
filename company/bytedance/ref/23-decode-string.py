@@ -1,4 +1,4 @@
-# 23 · Decode String (LC 394, Medium) — Stack and parsing
+# 23 · Decode String (LC 394, Medium) — recursive parsing
 # Adapted from select/py/extend/05-stack/05-decode-string.py
 # decode k[encoded] = encoded repeated k times; brackets may nest
 #
@@ -7,39 +7,35 @@
 # digits -> only as repeat cnts, never in text
 # multi-digit k -> yes, build num digit by digit
 # output len -> can be huge; assume it fits in memory
+# deep nesting -> use the iterative follow-up to avoid Python's recursion limit
 
 
-# core idea: at '[' save (cnt, text so far), start a fresh text; at ']' repeat the cur
-# text cnt times and append it to the saved text
-# T: O(n + depth * output length) amortized, S: O(n + output length)
+# T: O(n + dL), S: O(n + L)  # depth d, decoded length L
+# core idea: each call decodes one bracket level and returns the next unread index.
 def decode_string(s):
-    # repeat cnt of each open bracket
-    counts = []
-    # text built before each open bracket
-    prevs = []
-    # text inside the innermost open bracket so far (C++: cur += c is amortized O(1))
-    cur = ""
-    num = 0
-    for c in s:
-        if "0" <= c <= "9":
-            num = num * 10 + int(c)
+    def parse(i):
+        cur = []
+        count = 0
+        while i < len(s):
+            ch = s[i]
+            i += 1
+            if ch == "]":
+                break  # i now points just past this level
+            if "0" <= ch <= "9":
+                count = count * 10 + int(ch)
+            elif ch == "[":
+                # Resume the outer level after the matching bracket.
+                inner, i = parse(i)
+                for _ in range(count):
+                    for letter in inner:
+                        cur.append(letter)
+                count = 0
+            else:
+                cur.append(ch)
+        return cur, i
 
-        elif c == "[":
-            counts.append(num)
-            prevs.append(cur)
-            num = 0
-            cur = ""
-
-        elif c == "]":
-            outer = prevs.pop()
-            cnt = counts.pop()
-            for _ in range(cnt):
-                outer += cur
-            cur = outer
-
-        else:
-            cur += c
-    return cur
+    text, _ = parse(0)
+    return "".join(text)
 
 
 # ==================== tests ====================
@@ -61,27 +57,57 @@ main()
 
 
 # ==================== follow-up 1 ====================
+# Deep nesting -> store each unfinished level on a stack.
+
+
+# T: O(n + dL), S: O(n + L)  # depth d, decoded length L
+# core idea: each open bracket saves the outer text and its repeat count together.
+def decode_iterative(s):
+    stk = []
+    cur = []
+    count = 0
+    for ch in s:
+        if "0" <= ch <= "9":
+            count = count * 10 + int(ch)
+        elif ch == "[":
+            stk.append((cur, count))
+            cur = []
+            count = 0
+        elif ch == "]":
+            outer, repeat = stk.pop()
+            for _ in range(repeat):
+                for letter in cur:
+                    outer.append(letter)
+            cur = outer
+        else:
+            cur.append(ch)
+    return "".join(cur)
+
+
+# ==================== follow-up 2 ====================
 # Valid ASCII input, positive repeat counts. Raise ValueError above the limit.
 
 
+# T: O(n), S: O(d)  # validation only, then decode as above
 # core idea: do a length-only pass before building any repeated strings.
-# T: O(n) validation plus decoding, S: O(depth) validation plus decoding
 def decode_bounded(s, limit):
-    stack = []
+    stk = []
     length = 0
     count = 0
-    for c in s:
-        if "0" <= c <= "9":
-            count = min(limit + 1, count * 10 + int(c))
-        elif c == "[":
-            stack.append((length, count))
+    for ch in s:
+        if "0" <= ch <= "9":
+            # Cap the count before a long digit sequence can grow too large.
+            count = min(limit + 1, count * 10 + int(ch))
+        elif ch == "[":
+            stk.append((length, count))
             count = 0
             length = 0
-        elif c == "]":
-            prefix, repeat = stack.pop()
-            length = prefix + length * repeat
+        elif ch == "]":
+            outer_len, repeat = stk.pop()
+            length = outer_len + length * repeat
         else:
             length += 1
         if length > limit:
             raise ValueError("decoded output exceeds budget")
-    return decode_string(s)
+    # Only allocate output after every nested expansion fits.
+    return decode_iterative(s)

@@ -9,28 +9,33 @@
 # num size -> too long for an integer, stay on the string
 
 
-# core idea: a bigger digit before a smaller one costs most -> pop it while k lasts;
-# removals still left come off the end
 # T: O(n), S: O(n)
+# core idea: pop larger digits first, then trim the tail if needed.
 def remove_k_digits(num, k):
-    # kept digits, non-decreasing while removals remain
+    # 1. Spend removals where a smaller digit can move left.
     stk = []
-    for c in num:
-        while k > 0 and stk and stk[-1] > c:
+    for digit in num:
+        # Equal digits give no improvement. Save the removal for a later drop.
+        while k > 0 and stk and stk[-1] > digit:
             stk.pop()
             k -= 1
-        stk.append(c)
-    # still non-decreasing: the largest digits sit at the end
-    while k > 0 and stk:
+        stk.append(digit)
+
+    # 2. If removals remain, the digits are sorted. Trim the tail.
+    for _ in range(k):
         stk.pop()
-        k -= 1
-    start = 0
-    while start < len(stk) and stk[start] == "0":
-        start += 1
-    result = "".join(stk[start:])
-    if result == "":
+
+    # 3. Strip leading zeros only after all k removals.
+    first_nonzero = 0
+    while first_nonzero < len(stk) and stk[first_nonzero] == "0":
+        first_nonzero += 1
+    if first_nonzero == len(stk):
         return "0"
-    return result
+
+    result = []
+    for i in range(first_nonzero, len(stk)):
+        result.append(stk[i])
+    return "".join(result)
 
 
 # ==================== tests ====================
@@ -50,6 +55,3 @@ def main():
 
 
 main()
-
-# follow-up:
-# 1. Explain why equal digits must stay and when to trim the tail.

@@ -33,10 +33,13 @@ practice extensions. The original source labels refer to the base prompts.
 | ID | Extension | Entry point |
 |---|---|---|
 | [01](ref/01-fifo-cpu-scheduler.py) | Segment tree for first fit | `schedule_segment_tree` |
+| [01](ref/01-fifo-cpu-scheduler.py) | Pool CPUs across nodes and wait for the next completion | `schedule_pooled` |
 | [02](ref/02-peak-temperature-stream.py) | Two deques and out-of-order arrival buffering | `temperature_ranges`, `peaks_with_lateness` |
 | [03](ref/03-tree-max-independent-set.py) | General graph up to 40 vertices | `max_graph_mitm` |
 | [03](ref/03-tree-max-independent-set.py) | Ring DP and stack-safe forest DP | `max_ring`, `max_forest_iterative` |
-| [04](ref/04-all-paths-lead-to-destination.py) | Iterative DFS with a cycle or wrong-terminal witness | `bad_path` |
+| [04](ref/04-all-paths-lead-to-destination.py) | Deep paths and a cycle or wrong-terminal witness | `leads_to_destination_iterative`, `bad_path` |
+| [07](ref/07-burst-balloons.py) | Stick cutting and optimal burst order | `min_cost_cuts`, `burst_order` |
+| [08](ref/08-search-rotated-array.py) | Duplicates and rotated minimum | `search_with_dups`, `find_min` |
 | [09](ref/09-attention-numpy.py) | Tiled causal attention with online softmax | `attention_tiled` |
 | [11](ref/11-least-loaded-router.py) | Weighted routing with a bounded lazy load heap | `route_weighted` |
 | [12](ref/12-pipeline-stage-split.py) | Recover exactly k nonempty pipeline stages | `split_stages` |
@@ -48,9 +51,9 @@ practice extensions. The original source labels refer to the base prompts.
 | [18](ref/18-meeting-rooms-iii.py) | Capacity-constrained room scheduling | `most_booked_by_size` |
 | [19](ref/19-video-watch-time.py) | Fenwick prefix maximum with subsequence reconstruction | `watch_time_fenwick` |
 | [20](ref/20-checkout.py) | Atomic checkout with per-item locks | `checkout_items` |
-| [21](ref/21-fuel-grid.py) | Unit-cost BFS with fuel dominance | `min_cost_unit` |
+| [21](ref/21-fuel-grid.py) | Forward-only 3D DP and unit-cost BFS | `min_cost_forward`, `min_cost_unit` |
 | [22](ref/22-interview-slots.py) | Minimum total start time among maximum matchings | `schedule_early` |
-| [23](ref/23-decode-string.py) | Reject excessive expansions before decoding | `decode_bounded` |
+| [23](ref/23-decode-string.py) | Deep nesting and a decoded length limit | `decode_iterative`, `decode_bounded` |
 | [26](ref/26-course-schedule.py) | Topological order and critical path | `course_plan` |
 | [28](ref/28-car-pooling.py) | Sparse difference sweep for large stop IDs | `car_pooling_sparse` |
 | [31](ref/31-total-hamming-distance.py) | Online Hamming distance totals | `hamming_totals` |
@@ -71,26 +74,26 @@ Run from the repo root with `python3 -B company/bytedance/ref/01-fifo-cpu-schedu
 | 01 | [FIFO CPU scheduler](ref/01-fifo-cpu-scheduler.py) | Your round | completion heap + node scan | Replace the node scan with a max segment tree. |
 | 02 | [Peak temperature stream](ref/02-peak-temperature-stream.py) | Your round (monotonic queue clue) | monotonic deque, expire by time | Track both extremes and handle equal timestamps. |
 | 03 | [Max-weight independent set](ref/03-tree-max-independent-set.py) | [TT Infra R1, 2026-10](https://www.1point3acres.com/interview/thread/1194630) | tree DP (take, skip), LC 337 | Ask first: a general graph is NP-hard; ring = House Robber II. |
-| 04 | [All paths lead to destination](ref/04-all-paths-lead-to-destination.py) | TT Infra R3, same post (LC 1059) | three-color DFS | Iterative version for 1e5 nodes. |
+| 04 | [All paths lead to destination](ref/04-all-paths-lead-to-destination.py) | TT Infra R3, same post (LC 1059) | recursive three-color DFS | Handle deep paths iteratively, then return a failing path. |
 | 05 | [Reverse the order of k-groups](ref/05-reverse-group-order.py) | [MLE / RS / RE R1, 2025 Q4](https://www.1point3acres.com/interview/thread/1180698) (LC 25 variant) | cut a group, push it on the front | LC 25 itself (`select/py/extend/06-linked-list/05`). |
 | 06 | [Count interesting subarrays](ref/06-count-interesting-subarrays.py) | MLE / RS / RE R3, same post (LC 2845 variant) | prefix count mod m + frequency map | Sum instead of count (LC 974 family). |
-| 07 | [Burst balloons](ref/07-burst-balloons.py) | TT Infra R2, 2026-10 (LC 312) | interval DP on the last balloon | Copy of `select`. |
-| 08 | [Search rotated array](ref/08-search-rotated-array.py) | [27NG SRE R1, 2026-12](https://www.1point3acres.com/interview/thread/1200437) (LC 33) | one half is always sorted | Copy of `select`; duplicates = LC 81. |
+| 07 | [Burst balloons](ref/07-burst-balloons.py) | TT Infra R2, 2026-10 (LC 312) | interval DP on the last balloon | Reconstruct an optimal burst order. |
+| 08 | [Search rotated array](ref/08-search-rotated-array.py) | [27NG SRE R1, 2026-12](https://www.1point3acres.com/interview/thread/1200437) (LC 33) | one half is always sorted | Handle duplicates (LC 81) or find the minimum (LC 153). |
 | 09 | [Attention in numpy](ref/09-attention-numpy.py) | MLE / RS / RE R2 ("MHA + vLLM"), PracHub ×2 | causal multi-head attention + KV-cache decode | GQA: repeat K / V heads per group. |
 | 10 | [KV block allocator](ref/10-kv-block-allocator.py) | Infra practice | free list + refcount + copy-on-write | Preempt the newest sequence when blocks run out. |
 | 11 | [Least-loaded router](ref/11-least-loaded-router.py) | Infra practice | two heaps, lazy deletion | Load in tokens, not requests. |
 | 12 | [Pipeline stage split](ref/12-pipeline-stage-split.py) | Infra practice | binary search on the answer (LC 410, 1011) | Return the cut points. |
-| 13 | [Prefix cache](ref/13-prefix-cache-lru.py) | Infra practice | chained block hash + `OrderedDict` LRU (LC 146) | Don't evict blocks that running requests use. |
-| 14 | [NVLink domains](ref/14-nvlink-domains.py) | Infra practice | union-find with a sum per root, best fit | Use a balanced tree keyed by (free, root) for logarithmic updates. |
+| 13 | [Prefix cache](ref/13-prefix-cache-lru.py) | Infra practice | exact prefix keys + doubly linked LRU (LC 146) | Don't evict blocks that running requests use. |
+| 14 | [NVLink domains](ref/14-nvlink-domains.py) | Infra practice | union-find with a sum per root, best fit | Index free capacity with a segment tree and break ties by minimum GPU id. |
 | 15 | [Continuous batching](ref/15-continuous-batching-sim.py) | Infra practice | step simulation, FIFO queue, capacity counter | Drop head-of-line blocking without starving big requests. |
-| 16 | [Latency sliding median](ref/16-latency-sliding-median.py) | Infra practice | sorted window with `bisect` (LC 480) | Two heaps with lazy deletion. |
+| 16 | [Latency sliding median](ref/16-latency-sliding-median.py) | Infra practice | sorted window with lower bound (LC 480) | Two heaps with lazy deletion. |
 | 17 | [Process tasks using servers](ref/17-process-tasks-using-servers.py) | LC 1882, recommended (not reported) | free heap + busy heap | Servers of different speeds. |
 | 18 | [Meeting rooms III](ref/18-meeting-rooms-iii.py) | LC 2402, recommended (not reported) | free-room heap + (end, room) heap | Rooms of different sizes. |
 | 19 | [Video watch time](ref/19-video-watch-time.py) | [New grad, Dec 2025](https://leetcode.com/discuss/post/7392324/) | subsequence DP | Clarify the cap and whether a video may follow itself. |
 | 20 | [Inventory checkout](ref/20-checkout.py) | [Backend new grad](https://leetcode.com/discuss/post/4595285/) | validate, then commit | Two buyers racing for one unit; one mutex over both passes. |
 | 21 | [Fuel grid](ref/21-fuel-grid.py) | [SDE screen, Apr 2026](https://www.1point3acres.com/bbs/thread-1172146-1-1.html) | Dijkstra over (cell, fuel) | Huge tanks: the cap and dominance rule. |
 | 22 | [Interview slots](ref/22-interview-slots.py) | [Phone screen, May 2022](https://leetcode.com/discuss/post/2064796/tiktok-phone-interview-schedule/) | bipartite matching | When two different start times still conflict. |
-| 23 | [Decode String](ref/23-decode-string.py) · LC 394 | [SDE II onsite](https://leetcode.com/discuss/post/2409908/) | Stack and parsing | `10[a2[b]]` · Reject output beyond a byte budget before allocating it. |
+| 23 | [Decode String](ref/23-decode-string.py) · LC 394 | [SDE II onsite](https://leetcode.com/discuss/post/2409908/) | Recursive parsing | `10[a2[b]]` · Reject output beyond a byte budget before allocating it. |
 | 24 | [Verify Preorder Serialization](ref/24-verify-preorder.py) · LC 331 | [SDE II onsite](https://leetcode.com/discuss/post/2409908/) | Tree invariant | `9,#,#,2,#` · Explain why checking only the final balance fails. |
 | 25 | [Word Search](ref/25-word-search.py) · LC 79 | [Android, similar only](https://leetcode.com/discuss/post/6802671/) | Backtracking | `AB on a two-cell row, search ABA` · Restore the board even after a successful search. |
 | 26 | [Course Schedule](ref/26-course-schedule.py) · LC 207 | Topic practice | Topological sort | `A cycle disconnected from course 0` · Return a valid order, then the earliest parallel finish time. |

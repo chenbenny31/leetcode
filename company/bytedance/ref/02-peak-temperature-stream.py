@@ -10,31 +10,35 @@ import heapq
 from collections import deque
 
 
-# core idea: discard expired fronts and dominated backs. Each reading leaves once.
-# T: O(1 amortized per reading), S: O(w readings in the window)
-class PeakTemperature:
-    def __init__(self, span):
-        self.span = span
-        # candidates in decreasing temperature order
-        self.q = deque()
+# T: O(n), S: O(w)  # w readings in the window
+# core idea: the front holds the peak. Each reading enters and leaves at most once.
+def peak_temperatures(readings, span):
+    q = deque()  # (time, temp), hottest first
+    out = []
+    for time, temp in readings:
+        # 1. Remove readings outside the window.
+        cutoff = time - span
+        while q and q[0][0] <= cutoff:
+            q.popleft()
 
-    def record(self, time, temp):
-        while self.q and self.q[0][0] <= time - self.span:
-            self.q.popleft()
-        while self.q and self.q[-1][1] <= temp:
-            self.q.pop()
-        self.q.append((time, temp))
-        return self.q[0][1]
+        # 2. A newer reading wins ties and expires no earlier.
+        while q and q[-1][1] <= temp:
+            q.pop()
+        q.append((time, temp))
+        out.append(q[0][1])
+    return out
+
+
+def test(label, readings, span, want):
+    ok = peak_temperatures(readings, span) == want
+    print(label, "PASS" if ok else "FAIL")
 
 
 def main():
-    peak = PeakTemperature(3)
-    print("first-8", peak.record(1, 8))
-    print("tie-8", peak.record(2, 8))
-    print("still-8", peak.record(4, 2))
-    print("expired-2", peak.record(5, 1))
-    print("same-time-9", peak.record(5, 9))
-    print("gap-negative", peak.record(9, -2))
+    test("empty", [], 3, [])
+    test("tie-expiry", [(1, 8), (2, 8), (4, 2), (5, 1)], 3, [8, 8, 8, 2])
+    test("same-time", [(5, 1), (5, 9), (5, 4)], 3, [1, 9, 9])
+    test("gap-negative", [(5, 9), (9, -2)], 3, [9, -2])
 
 
 main()
@@ -44,34 +48,59 @@ main()
 # Use a span of k with timestamps 0, 1, ... for the last k readings.
 
 
-# core idea: negating temperatures turns the second maximum into a minimum.
-# T: O(n), S: O(w) for w samples in the window
+# T: O(n), S: O(w)
+# core idea: keep high decreasing and low increasing.
 def temperature_ranges(readings, span):
-    high = PeakTemperature(span)
-    low = PeakTemperature(span)
+    high = deque()
+    low = deque()
     out = []
     for time, temp in readings:
-        out.append(high.record(time, temp) + low.record(time, -temp))
+        cutoff = time - span
+        while high and high[0][0] <= cutoff:
+            high.popleft()
+        while low and low[0][0] <= cutoff:
+            low.popleft()
+
+        while high and high[-1][1] <= temp:
+            high.pop()
+        while low and low[-1][1] >= temp:
+            low.pop()
+        high.append((time, temp))
+        low.append((time, temp))
+
+        max_temp = high[0][1]
+        min_temp = low[0][1]
+        out.append(max_temp - min_temp)
     return out
 
 
 # Lateness >= 0. No later timestamp may be below max_seen - lateness.
 # Emit peaks in event-time order, keeping arrival order for equal times.
-# T: O(n log(b + 2)), S: O(w + b) for b buffered readings
+# T: O(n log b), S: O(w + b)  # b is the peak buffer size
+# core idea: buffer late readings in a heap, then feed the deque in time order.
 def peaks_with_lateness(readings, span, lateness):
-    peak = PeakTemperature(span)
-    pending = []
+    q = deque()  # (time, temp), hottest first
+    pending = []  # (time, arrival index, temp)
     latest = float("-inf")
     out = []
-    for idx, (time, temp) in enumerate(readings):
+    for idx in range(len(readings)):
+        time, temp = readings[idx]
         if time < latest - lateness:
             raise ValueError("sample behind watermark")
         latest = max(latest, time)
         heapq.heappush(pending, (time, idx, temp))
-        while pending and pending[0][0] <= latest - lateness:
-            stamp, _, value = heapq.heappop(pending)
-            out.append(peak.record(stamp, value))
-    while pending:
-        stamp, _, value = heapq.heappop(pending)
-        out.append(peak.record(stamp, value))
+
+        # Future readings cannot precede the watermark.
+        watermark = latest - lateness
+        if idx == len(readings) - 1:
+            watermark = float("inf")  # flush all remaining readings
+
+        while pending and pending[0][0] <= watermark:
+            event_time, _, event_temp = heapq.heappop(pending)
+            while q and q[0][0] <= event_time - span:
+                q.popleft()
+            while q and q[-1][1] <= event_temp:
+                q.pop()
+            q.append((event_time, event_temp))
+            out.append(q[0][1])
     return out

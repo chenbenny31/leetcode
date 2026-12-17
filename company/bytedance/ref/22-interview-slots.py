@@ -11,25 +11,37 @@
 from collections import defaultdict
 
 
-# core idea: if a slot is taken, try moving its owner before giving up on the slot.
-# T: O(H + G + n * E), S: O(H + G + E) for H/G expanded slots, n guests, E edges
-def schedule(hosts, guests, t):
-    # available[start] = hosts free for the slot beginning at start
-    available = defaultdict(list)
-    for host, windows in hosts.items():
-        for lo, hi in windows:
-            for start in range(lo, hi, t):
-                available[start].append(host)
+# Overlapping windows for one person still describe one slot per start.
+def slot_starts(windows, t):
+    starts = set()
+    for lo, hi in windows:
+        for start in range(lo, hi, t):
+            starts.add(start)
+    return starts
 
+
+def hosts_by_start(hosts, t):
+    free = defaultdict(list)
+    for host, windows in hosts.items():
+        for start in slot_starts(windows, t):
+            free[start].append(host)
+    return free
+
+
+# A = calendar expansion work, E = compatible guest-slot pairs.
+# T: O(A + gE), S: O(A + E)  # g guests
+# core idea: if a slot is taken, try moving its owner before giving up on the slot.
+def schedule(hosts, guests, t):
+    # 1. Expand availability into compatible guest and slot pairs.
+    free = hosts_by_start(hosts, t)
     # graph[guest] links a guest to compatible (host, start) slots
     graph = defaultdict(list)
     for guest, windows in guests.items():
-        for lo, hi in windows:
-            for start in range(lo, hi, t):
-                for host in available.get(start, []):
-                    graph[guest].append((host, start))
+        for start in slot_starts(windows, t):
+            for host in free.get(start, []):
+                graph[guest].append((host, start))
 
-    # owner[slot] = guest currently assigned to that slot
+    # 2. Try to reassign a slot’s owner before taking the slot.
     owner = {}
 
     def dfs(guest, seen):
@@ -42,14 +54,15 @@ def schedule(hosts, guests, t):
                 return True
         return False
 
+    # 3. Each guest gets a fresh search through the current matching.
     for guest in guests:
         dfs(guest, set())
 
-    res = []
+    out = []
     for slot, guest in owner.items():
         host, start = slot
-        res.append([host, guest, [start, start + t]])
-    return res
+        out.append([host, guest, [start, start + t]])
+    return out
 
 
 def main():
@@ -67,81 +80,45 @@ main()
 
 # ==================== follow-up 3 ====================
 # Same aligned slots, nonnegative start times. Prefer the smallest sum of starts.
-# Residual reverse edges can have negative costs, so use Bellman-Ford.
+# The cost depends only on the slot, so try slots in chronological order.
 
 
-# core idea: augment a cheapest path until no path remains. Reverse edges undo
-# a previous assignment when a different combination fits one more guest.
-# T: O(expansion + (flow + 1) * V * E), S: O(V + E + expanded slots)
+# Each time prefix has a maximum matching, so the j-th booking is as early as possible.
+# T: O(A + sE), S: O(A + E)  # s compatible slots
+# core idea: reassign guests while keeping every earlier accepted slot occupied.
 def schedule_early(hosts, guests, t):
-    available = defaultdict(set)
-    for host, windows in hosts.items():
-        for lo, hi in windows:
-            for start in range(lo, hi, t):
-                available[start].add(host)
-
-    source = 0
-    sink = 1
-    # graph[u] holds [destination, cost, remaining capacity, reverse edge index].
-    graph = [[], []]
-
-    def connect(u, v, cost):
-        a = len(graph[u])
-        b = len(graph[v])
-        graph[u].append([v, cost, 1, b])
-        graph[v].append([u, -cost, 0, a])
-
-    slots = {}
-    choices = []
+    # 1. Expand availability into compatible guest and slot pairs.
+    free = hosts_by_start(hosts, t)
+    # graph[(start, host)] lists guests who can take that slot.
+    graph = defaultdict(list)
     for guest, windows in guests.items():
-        u = len(graph)
-        graph.append([])
-        connect(source, u, 0)
-        seen = set()
-        for lo, hi in windows:
-            for start in range(lo, hi, t):
-                if start in seen:
-                    continue
-                seen.add(start)
-                for host in available.get(start, ()):
-                    key = (host, start)
-                    if key not in slots:
-                        slots[key] = len(graph)
-                        graph.append([])
-                        connect(slots[key], sink, start)
-                    connect(u, slots[key], 0)
-                    choices.append((guest, host, start, graph[u][-1]))
+        for start in slot_starts(windows, t):
+            for host in free.get(start, []):
+                graph[(start, host)].append(guest)
 
-    n = len(graph)
-    while True:
-        dist = [float("inf")] * n
-        dist[source] = 0
-        prev = [None] * n
-        for _ in range(n - 1):
-            changed = False
-            for u in range(n):
-                for edge in graph[u]:
-                    v, cost, cap, rev = edge
-                    if cap and dist[u] + cost < dist[v]:
-                        dist[v] = dist[u] + cost
-                        prev[v] = (u, edge)
-                        changed = True
-            if not changed:
-                break
-        if prev[sink] is None:
-            break
-        cur = sink
-        while cur != source:
-            u, edge = prev[cur]
-            edge[2] = 0
-            graph[cur][edge[3]][2] = 1
-            cur = u
+    # 2. This time each slot searches for a guest.
+    booking = {}  # guest -> (start, host)
+
+    def dfs(slot, seen):
+        for guest in graph[slot]:
+            if guest in seen:
+                continue
+            seen.add(guest)
+            if guest not in booking or dfs(booking[guest], seen):
+                booking[guest] = slot
+                return True
+        return False
+
+    # 3. Try earlier slots first. Reassignments keep them occupied.
+    for slot in sorted(graph):
+        dfs(slot, set())
 
     out = []
-    for guest, host, start, edge in choices:
-        if edge[2] == 0:
-            out.append([host, guest, [start, start + t]])
+    for guest, slot in booking.items():
+        start, host = slot
+        out.append([host, guest, [start, start + t]])
     return out
+
 
 # follow-up:
 # 1. one interview per host total -> match guests to hosts, save one feasible time
