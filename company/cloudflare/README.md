@@ -2,19 +2,24 @@
 
 Read this before helping Siyue prep for Cloudflare. It is the only md in this company folder.
 
-## Upcoming rounds · December 2026 · Pacific time
+## Argo panel · Monday, December 21, 2026 · Pacific time
 
-| Day | Time | Round | Rehearsal |
+| Time | Round | Interviewers | Rehearsal |
 |---|---|---|---|
-| Fri Dec 18 | 06:00–06:30 | Orange Cloud | Prepare a disagreement, a mistake and how feedback changed your work. |
-| Mon Dec 21 | 10:00–11:15 | Systems Design | Walk through encrypted log delivery and a regional outage. |
-| Mon Dec 21 | 11:30–12:45 | Programming | Pair in Go on a stateful implementation. |
-| Mon Dec 21 | 13:00–13:45 | Product Manager | Explain a reliability trade-off through user impact, rollout and success metrics. |
+| 10:00–11:15 | Systems Design | Anjali Menon, Sarah Sanders | Extend an existing edge logging pipeline. Trace two acknowledgments and a WAN outage. |
+| 11:30–12:45 | Programming | Braden Ehrat, Spencer Wilson | Pair in Go. Agree on the window, implement the limiter and test overlapping rules. |
+| 13:00–13:45 | Product Manager | Ash Pallarito | Explain a user decision, then decide whether to roll back a regional regression. |
 
-The Python coding screen is complete. Plan for one remaining programming round,
-in **Go**. The Python bank below is historical reference. Start with
-[encrypted KV](ref/onsite-go/05-kv-store.go) and
-[rule limiter](ref/onsite-go/02-rule-rate-limiter.go). Exact panel questions are unknown.
+The Python screen and Dec 18 Orange Cloud (06:00–06:30 PT) are complete.
+Use Go on the local machine with screen sharing. The portal allows Go or Rust.
+Keep both 15-minute breaks free. The [panel notes](../../../interview/jd/cloudflare.md#panel)
+link to the interviewers, reports and three-hour plan in the sibling interview folder.
+
+**Start with [06 fixed-window limiter](ref/onsite-go/06-fixed-window-limiter.go)**.
+Use [02](ref/onsite-go/02-rule-rate-limiter.go) to rehearse the change to a sliding
+window. Then try [03 hit counter](ref/onsite-go/03-hit-counter.go) and
+[04 LRU](ref/onsite-go/04-lru-cache.go). The [Go table](#onsite-go) distinguishes
+reported prompts from practice choices. The Python bank remains screen reference.
 
 ## What we know
 
@@ -83,7 +88,17 @@ in **Go**. The Python bank below is historical reference. Start with
     cache, a URL shortener, a distributed key-value store, design Twitter.
   - Process notes: some teams have no coding round at all; several rounds end the
     process on one failure; teams use Go, Rust or C++, and one candidate wrote C++.
+
 ## Systems design · encrypted edge logs
+
+For the [75-minute drill](../../../interview/bagu/CF_SD.md#cf-2), start with existing
+edge logs and add centralized queries on premises. The [detailed report](https://leetcode.com/discuss/post/6796944/cloudflare-software-engineer-interview-o-yju9/)
+gives a one-minute average and 15-minute maximum. Ask where the clock stops.
+Practice measuring time to query. Return the edge ACK after durable replication,
+commit the consumer offset after the database write and expect replay between them.
+A site isolated for 20 minutes needs another path to meet the 15-minute bound.
+
+### Alternate practice assumptions
 
 Clarify volume, acceptable data loss, latency, regions, query patterns and the
 decryption boundary. The earlier on-premises report above and this practice SLA
@@ -127,8 +142,9 @@ hostname to verify certificate identity and the expected application response.
 - `ref/onsite-go/` — the only Go in this folder (2026-12-09: the other Go files were
   deleted; `git show 8f66624:company/cloudflare/ref/extend/go/<file>` prints one). Go
   versions for the pair-programming panel after the screen (2026-12-08): `01` ring
-  buffer, `02` rule rate limiter, `03` hit counter, `04` LRU, `05` KV store. Each is
-  `package main`; run one with `go run 01-ring-buffer.go`.
+  buffer, `02` sliding-window rule limiter, `03` hit counter, `04` LRU, `05` KV store,
+  `06` fixed-window rule limiter and optional `07` route cooldown. Each problem
+  has its own `main`. Run one at a time with `go run 01-ring-buffer.go`, for example.
 - `ref/extend/` — `02`, `04`, `08`, `19`: same family as a reported problem, but not
   reported themselves (audit 2026-12-06). The older C++ files (`ref/01`-`12`) were removed from disk on 2026-12-03
   (commit `c5f8f23`); `git show c5f8f23^:company/archive/cloudflare/ref/<file>` prints
@@ -136,11 +152,19 @@ hostname to verify certificate identity and the expected application response.
 
 ## How to run a session
 
-Practice one 75-minute Go session at a time. Spend 5 minutes agreeing on the
-API and failure cases, 35 implementing, 15 testing, 15 changing one constraint
-and 5 explaining trade-offs. Talk through each change with your partner.
-Run `gofmt -l FILE.go`, `go vet FILE.go` and `go run FILE.go` individually.
-Each file declares its own main. Leave personal prep files untouched.
+Use the [75-minute Go mock](../../../interview/coding/cloudflare_coding_round_notes.md#coding).
+Spend 6 minutes clarifying the API, 11 on a global limit, 21 on filters and atomic
+charging, 14 on table tests, 13 changing one constraint and 10 on trade-offs and
+questions. Run `gofmt -l FILE.go`, `go vet FILE.go` and `go run FILE.go` individually.
+Leave personal prep files untouched.
+
+From `ref/onsite-go/`, run [06's tests](ref/onsite-go/06-fixed-window-limiter_test.go)
+with the matching implementation. Other files have their own main and helpers.
+
+```sh
+go test -v 06-fixed-window-limiter.go 06-fixed-window-limiter_test.go
+go test -race -count=3 06-fixed-window-limiter.go 06-fixed-window-limiter_test.go
+```
 
 ## Code conventions
 
@@ -215,7 +239,9 @@ versions, with every guessed follow-up implemented, are in `_to_delete/cloudflar
   unnamed change to LC 622 (`15`). No report mentions concurrency or concept
   questions in a coding round; those came up in hiring-manager calls.
 
-### Onsite Go — `ref/onsite-go/` (2026-12-08)
+<a id="onsite-go"></a>
+
+### Onsite Go — `ref/onsite-go/` (2026-12-18)
 
 Use Go 1.24+ for the standard-library [PBKDF2](https://pkg.go.dev/crypto/pbkdf2)
 and [AES-GCM with automatic nonces](https://pkg.go.dev/crypto/cipher#NewGCMWithRandomNonce)
@@ -224,14 +250,28 @@ is 600,000 iterations. No external packages are required.
 
 | File | Problem | Why it is here |
 |---|---|---|
-| 01 | Ring buffer, greedy `Write` returns the count, `Read(n)`, one mutex | Manuel's screen problem 2026-12-08; the most reported Cloudflare problem |
-| 02 | Rate limiter with inclusive windows, filters and key fields | reported (must/03, LeetCode 2024-07) |
-| 03 | Hit counter over the last 300 s | reported (must/11) |
-| 04 | LRU cache with `container/list` | LRU is reported (must/18) |
-| 05 | Multi-user encrypted KV with injectable KDF and cipher, login, put/get/delete/list | screen family (must/09), extended for pairing |
+| [06](ref/onsite-go/06-fixed-window-limiter.go) | Fixed windows, shared or per IP, `Allow` returns true to admit | [Filters](https://www.1point3acres.com/bbs/thread-1161981-1-1.html) and [block decisions](https://www.1point3acres.com/bbs/thread-1145863-1-1.html) were reported. Window and charging rules are practice assumptions. |
+| [02](ref/onsite-go/02-rule-rate-limiter.go) | Inclusive sliding window, arbitrary key fields, `IsRateLimited` returns true to block | [Global → path → user + path → tenant + user + path](https://leetcode.com/discuss/post/6396271/Cloudflare-interview-experience/) |
+| [03](ref/onsite-go/03-hit-counter.go) | LC 362 queue, then a 300-slot counter | [Onsite report](https://leetcode.com/discuss/post/6796944/cloudflare-software-engineer-interview-o-yju9/). The slot follow-up is for practice. |
+| [04](ref/onsite-go/04-lru-cache.go) | LC 146, map and `container/list`, refresh on read or update | [Go LRU pairing report](https://www.interviewquery.com/guides/cloudflare-software-engineer/experiences/4854) |
+| [01](ref/onsite-go/01-ring-buffer.go) | Ring buffer with greedy `Write`, `Read(n)` and a mutex | Manuel's Dec 8 screen. Warm up with wraparound and thread safety. |
+| [05](ref/onsite-go/05-kv-store.go) | Multi-user encrypted KV with injectable KDF and cipher, login, put/get/delete/list | Screen family (must/09), extended for pairing |
+| [07](ref/onsite-go/07-route-cooldown.go) | First eligible route, cooldown per origin and route | Optional [Argo simulation](../../../interview/coding/cloudflare_coding_round_notes.md#route). The 30-second timer is a practice choice. |
 
-Which problem the panel uses is not known; these are the reported problems that fit a
-"practical, stateful" exercise. The thread-safety follow-up is first-hand only for 01.
+**Window check.** With a limit of one, W = 10 and a hit at t = 0, 06 allows
+another at t = 10. In 02, t = 0 still counts at t = 10 and expires at t = 11.
+In 03, a hit at t = 1 counts at t = 300 and expires at t = 301.
+
+**Overlap check.** Give all US traffic two requests and Ben one per IP. Reject
+Ben's second request from IP a, then admit him from IP b. The rejected request
+must leave the shared quota intact. The concurrent test checks seven admissions
+from 100 attempts at the same timestamp. Processing time must be nondecreasing.
+
+The [November report](https://www.interviewquery.com/guides/cloudflare-software-engineer/experiences/40253)
+describes a 60-minute limiter round. The [Go LRU report](https://www.interviewquery.com/guides/cloudflare-software-engineer/experiences/4854)
+describes 75 minutes of pairing and 60 of design. The reports do not confirm
+both 75-minute Argo rounds or their prompts. Only 01 has a thread-safety
+follow-up from our own screen.
 
 ### Extend — not reported, same family — `ref/extend/`
 

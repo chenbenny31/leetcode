@@ -63,6 +63,10 @@ don't add others (no per-problem notes).
 
 ## Round 2 — 2026-12-15 (Tue) 12:00–1:00 PT, Avani, HackerRank over Webex
 
+**Done 2026-12-15.** Asked: IPv4 + CIDR subnet membership in Python, then longest
+prefix match as a spoken follow-up: now `must/28`. Avani is on the C8000V routing
+platform group (the CSR 1000v successor), so the LinkedIn below was hers.
+
 What to expect (revised 2026-12-14 after his note):
 - The team is **networking software, not MCU firmware**: round 1 was the SD-WAN device
   team (controller pushes config, the device's control plane decides, then writes the
@@ -84,7 +88,7 @@ C, so the C versions went to `_to_delete/cisco_onsite_c_20261215/`). All PASS.
 
 | # | File | Why |
 |---|---|---|
-| 01 | `01-longest-prefix-match.py` | **my practice, not reported**: routing table lookup (networking flavor) |
+| 01 | `01-longest-prefix-match.py` | **my practice**; LPM was later asked as round 2's follow-up (`must/28`) |
 | 02 | `02-mac-learning-switch.py` | **my practice, not reported**: learning switch, "why a switch floods" |
 | 03 | `03-ipv4-checksum.py` | **my practice, not reported**: IPv4 header checksum |
 | 04 | `04-strobogrammatic.py` | PracHub Cisco list, 2026-11 (title + statement there; no first-hand post) |
@@ -163,6 +167,7 @@ The `prep/` column names his file (— = not written yet).
 | 13 | [13-todo-manager.py](ref/must/13-todo-manager.py) | onsite 2026-10, QA team (Python required) | Medium | dict id → task | class CRUD plus reconstructed `manageTasks` batch API, one result per op, errors leave tasks unchanged | — |
 | 14 | `14-lfu-cache.py` | ThousandEyes phone 2026-05 (LC 460); above NeetCode level: read, don't type | Hard | ordered keys per freq + min freq | tie → least recently used; clarify first | — |
 | 27 | [27-device-records.py](ref/must/27-device-records.py) | Your SD-WAN round, 2026-12-04 | Easy | parse then merge | first valid record wins, A wins ties across files | — |
+| 28 | [28-subnet-membership.py](ref/must/28-subnet-membership.py) | Your round 2 (Avani, C8000V), 2026-12-15 | Easy | shift away host bits | `/0`, `/32`, subnet with host bits set; follow-up: longest prefix match | — |
 
 ### Extend — same family, different technique — `ref/extend/`
 

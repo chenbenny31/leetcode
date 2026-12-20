@@ -98,6 +98,13 @@ func main() {
 	c.Put("c", 3)
 	check("get-refreshes", missing(c, "b") && has(c, "a", 1))
 
+	c = NewLRU(2)
+	c.Put("a", 1)
+	c.Put("b", 2)
+	c.Put("a", 11)
+	c.Put("c", 3)
+	check("update-refreshes", missing(c, "b") && has(c, "a", 11) && has(c, "c", 3))
+
 	c = NewLRU(0)
 	c.Put("a", 1)
 	check("zero-cap", missing(c, "a"))

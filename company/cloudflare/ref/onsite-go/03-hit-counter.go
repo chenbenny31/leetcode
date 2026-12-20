@@ -19,14 +19,19 @@ type HitCounter struct {
 	hits []int
 }
 
+func (h *HitCounter) expire(t int) {
+	for len(h.hits) > 0 && h.hits[0] <= t-window {
+		h.hits = h.hits[1:]
+	}
+}
+
 func (h *HitCounter) Hit(t int) {
+	h.expire(t)
 	h.hits = append(h.hits, t)
 }
 
 func (h *HitCounter) GetHits(t int) int {
-	for len(h.hits) > 0 && h.hits[0] <= t-window {
-		h.hits = h.hits[1:]
-	}
+	h.expire(t)
 	return len(h.hits)
 }
 
@@ -54,7 +59,40 @@ func main() {
 	burst.Hit(5)
 	check("same-second-counts-each", burst.GetHits(5) == 2)
 	check("same-second-expires-together", burst.GetHits(305) == 0)
+
+	var ring BucketHitCounter
+	ring.Hit(1)
+	ring.Hit(1)
+	ring.Hit(300)
+	check("ring-include-1", ring.GetHits(300) == 3)
+	check("ring-expire-1", ring.GetHits(301) == 1)
+	ring.Hit(301)
+	check("ring-reuse-slot", ring.GetHits(301) == 2)
+	check("ring-long-gap", ring.GetHits(999) == 0)
 }
 
-// follow-up (LC 362's own; the report says follow-ups were asked, not which):
-// 1. many hits per second -> 300 buckets: times[t % 300], counts[t % 300]
+// follow-up 1 (LC 362 practice, the report didn't name the follow-up)
+// core idea: keep one count per second, resetting the slot on its first hit each lap.
+// T: O(1) Hit, O(window) GetHits, S: O(window)
+// BucketHitCounter assumes nondecreasing, nonnegative integer seconds.
+type BucketHitCounter struct {
+	slots [window]struct{ sec, count int64 }
+}
+
+func (h *BucketHitCounter) Hit(t int64) {
+	s := &h.slots[t%window]
+	if s.sec != t {
+		s.sec, s.count = t, 0
+	}
+	s.count++
+}
+
+func (h *BucketHitCounter) GetHits(t int64) int64 {
+	var total int64
+	for _, s := range h.slots {
+		if d := t - s.sec; d >= 0 && d < window {
+			total += s.count
+		}
+	}
+	return total
+}

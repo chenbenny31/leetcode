@@ -23,13 +23,13 @@ reported variants that need different code); `must/00` is his own round 1.
   Wed 12-16 afternoon, moved from Mon** (Manas Taneja, Head of Infrastructure;
   `~/Code/interview/jd/ironsite.md`); **Cisco round 2 Tue 12-15 12:00-1:00** (Avani,
   HackerRank over Webex; the Fri 12-11 slot was cancelled; `~/Code/interview/jd/cisco.md`).
-  **Cloudflare Fri 12-18 06:00–06:30 Orange Cloud** (behavioral).
-  **Mon 12-21** Systems Design 10:00–11:15, Programming 11:30–12:45,
-  Product Manager 13:00–13:45. All PT on Google Meet. System design prep:
-  `~/Code/interview/bagu/CF_SD.md`; new coding drills `cloudflare/ref/must/20`-`24`. The Dec 8 ring-buffer
-  screen is complete. Prepare for a Go implementation pairing session in
-  [onsite-go](company/cloudflare/ref/onsite-go/) and use the
-  [round guide](company/cloudflare/README.md). Waiting: Moveworks round 1 (2026-11-30),
+  **Cloudflare Mon 12-21** [Systems Design 10:00–11:15](../interview/bagu/CF_SD.md#cf-2),
+  [Go pairing 11:30–12:45](../interview/coding/cloudflare_coding_round_notes.md#coding),
+  [Product Manager 13:00–13:45](../interview/bq/cloudflare/CLOUDFLARE_PM.md).
+  All PT on Google Meet. The Dec 8 ring-buffer screen and Dec 18 Orange Cloud
+  are complete. Start with [06 fixed-window limiter](company/cloudflare/ref/onsite-go/06-fixed-window-limiter.go).
+  See the [round guide](company/cloudflare/README.md) and [three-hour plan](../interview/jd/cloudflare.md#plan).
+  Waiting: Moveworks round 1 (2026-11-30),
   Gradient Robotics intro call (2026-12-07), Mechanize. Passed: Ironsite technical
   screen (2026-12-03), Cisco round 1 (2026-12-04). Google next round not scheduled;
   Amazon, PlusAI and Scientech are done.
@@ -157,10 +157,13 @@ reported variants that need different code); `must/00` is his own round 1.
     - Dec 16–17 · Rehearse Orange Cloud stories and pair on `onsite-go/05`.
       Start with the interfaces, then test failed login, isolation and tampering.
     - Fri Dec 18 · Orange Cloud 06:00–06:30. Later, draw the edge log pipeline.
-    - Sat Dec 19 · Run a 75-minute Go mock with `onsite-go/02`. Add a second
-      matching rule and check exact expiry and rejection without partial writes.
-    - Sun Dec 20 · Rehearse an outage and key rotation, then a PM trade-off.
-      Review ring buffer concurrency, hit counter and LRU if time permits.
+    - Sat Dec 19 · Run a 75-minute Go mock with `onsite-go/06`. Test overlapping
+      rules, exact reset and rejection without partial writes. Compare the return
+      value and expiry in `02`. Run the table and concurrency tests for `06`.
+    - Sun Dec 20 · Rehearse edge logs for 75 minutes. Trace both ACKs and calculate
+      catch-up time. Review the outage, key rotation and empty-config failure.
+      Tell the Amazon and Microsoft stories, then make a PM rollout decision.
+      With another hour, do hit counter `03` (15 min), LRU `04` (20 min), CDN cache (25 min).
     - Mon Dec 21 · Systems Design 10:00–11:15, Go pairing 11:30–12:45,
       Product Manager 13:00–13:45. Leave both 15-minute breaks free.
   - **After 12-04.** `select/README.md` Tier 1 in Python (`select/py/must/`), five files a day,
@@ -472,11 +475,13 @@ Open these after the ★★ rows: `04-binary-search/06-median-two-sorted-arrays`
 
 ## Part B — company sets
 
-- [ByteDance / TikTok](company/bytedance/README.md) — type 01–04 with follow-ups,
-  then 05–06 for fuel-state search, 3D DP and interview-slot matching.
+- [ByteDance / TikTok](company/bytedance/README.md) — files are numbered by evidence:
+  type 01–10 (your round, then the most reported AI Infra questions) with follow-ups,
+  then 32 for fuel-state search and 3D DP and 37 for interview-slot matching.
 - Google: `company/google/README.md` (study list `ref/` 00–133 in must / recommended /
   optional, Optional reports table).
-- [Cloudflare](company/cloudflare/README.md) — Go pairing in `ref/onsite-go/` 01–05.
+- [Cloudflare](company/cloudflare/README.md#onsite-go) — Go pairing in `ref/onsite-go/`.
+  Start with 06, compare 02, then 03 and 04. Route cooldown 07 is optional.
 
 ## Part C — reference only
 
