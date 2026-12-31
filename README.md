@@ -4,10 +4,10 @@
 
 ## Quick start
 
-From the repository root, run [Two Sum](topics/arrays-hashing/two-sum.py) and its examples with Python 3.
+From the repository root, run [Two Sum](topics/arrays-hashing/must/two-sum.py) and its examples with Python 3.
 
 ```sh
-python3 -B topics/arrays-hashing/two-sum.py
+python3 -B topics/arrays-hashing/must/two-sum.py
 ```
 
 Most examples print a label and `PASS` or `FAIL`. Linked-list examples can show actual and expected values side by side with `?=`. Each file calls `main()` when loaded, so importing it also runs its examples.
@@ -15,46 +15,50 @@ Most examples print a label and `PASS` or `FAIL`. Linked-list examples can show 
 To find a problem by LeetCode ID, search the title line. For example, to find LC 146, run
 
 ```sh
-grep -l '^# LC 146 ' topics/*/*.py
+grep -l '^# LC 146 ' topics/*/*/*.py
 ```
 
 ## How to practice
+
+Start with the 150 problems in `must/`. Each introduces a pattern you can reuse. Use the 350 problems in `extend/` to practice variations and less common cases. The topic index links directly to each set.
+
+For example, practice [Reverse Linked List](topics/linked-list/must/reverse-list.py) before [Reverse Nodes in k-Group](topics/linked-list/extend/reverse-k-group.py). The second problem adds group boundaries and a partial final group.
 
 1. Read the problem and `clarify` notes. Pick a small input that exposes an edge case.
 2. Write your solution, then compare the `design` and time and space bounds (`T` and `S`).
 3. Run the examples in `main()`. Try a follow-up by changing one constraint and explaining how it affects the algorithm.
 
-For example, [Two Sum](topics/arrays-hashing/two-sum.py) uses a hash map to find a complement. With sorted input, [Two Sum II](topics/two-pointers/two-sum-ii.py) uses two pointers and constant extra space. Watch the output convention, too. The first problem uses zero-based indices and the second uses one-based indices.
+For example, [Two Sum](topics/arrays-hashing/must/two-sum.py) uses a hash map to find a complement. With sorted input, [Two Sum II](topics/two-pointers/extend/two-sum-ii.py) uses two pointers and constant extra space. Watch the output convention, too. The first problem uses zero-based indices and the second uses one-based indices.
 
 Follow-ups appear after `main()`. A `# standalone:` path starts at [topics/](topics/) and points to a separate solution with its own examples.
 
 ## Topic index
 
-| Topic | Files | Representative problem | Technique |
-|---|---:|---|---|
-| [arrays-hashing](topics/arrays-hashing/) | 34 | [Two Sum](topics/arrays-hashing/two-sum.py) | Complement lookup |
-| [two-pointers](topics/two-pointers/) | 22 | [Container With Most Water](topics/two-pointers/container-most-water.py) | Eliminate the shorter side |
-| [sliding-window](topics/sliding-window/) | 17 | [Longest Substring Without Repeating Characters](topics/sliding-window/longest-substring-no-repeat.py) | Maintain a duplicate-free window |
-| [binary-search](topics/binary-search/) | 25 | [Capacity to Ship Packages Within D Days](topics/binary-search/capacity-to-ship-packages-within-d-days.py) | Binary search on the answer |
-| [stack](topics/stack/) | 27 | [Valid Parentheses](topics/stack/valid-parentheses.py) | Match nested delimiters |
-| [monotonic-sweep](topics/monotonic-sweep/) | 6 | [Shortest Subarray with Sum at Least K](topics/monotonic-sweep/shortest-subarray-sum-k.py) | Prefix sums and a monotonic deque |
-| [linked-list](topics/linked-list/) | 22 | [Reverse Linked List](topics/linked-list/reverse-list.py) | Rewire pointers in place |
-| [trees](topics/trees/) | 53 | [Binary Tree Level Order Traversal](topics/trees/level-order.py) | Breadth-first search by level |
-| [trie](topics/trie/) | 4 | [Word Search II](topics/trie/word-search-ii.py) | Prefix pruning during DFS |
-| [heap](topics/heap/) | 24 | [Kth Largest Element in an Array](topics/heap/kth-largest.py) | Bounded min-heap |
-| [intervals-greedy](topics/intervals-greedy/) | 27 | [Merge Intervals](topics/intervals-greedy/merge-intervals.py) | Sort and merge overlapping ranges |
-| [graphs](topics/graphs/) | 47 | [Number of Islands](topics/graphs/number-of-islands.py) | Flood fill |
-| [advanced-graphs](topics/advanced-graphs/) | 21 | [Network Delay Time](topics/advanced-graphs/network-delay.py) | Dijkstra’s algorithm |
-| [backtracking](topics/backtracking/) | 21 | [Combination Sum](topics/backtracking/combination-sum.py) | Explore choices with a remaining target |
-| [dp](topics/dp/) | 62 | [Coin Change](topics/dp/coin-change.py) | Minimum cost per amount |
-| [bit-math-matrix](topics/bit-math-matrix/) | 37 | [Counting Bits](topics/bit-math-matrix/counting-bits.py) | Reuse smaller bit counts |
-| [parser](topics/parser/) | 8 | [Number of Atoms](topics/parser/number-of-atoms.py) | Stack of frequency maps |
-| [string-matching](topics/string-matching/) | 5 | [Longest Duplicate Substring](topics/string-matching/longest-duplicate-substring.py) | Binary search and rolling hash |
-| [design](topics/design/) | 38 | [LRU Cache](topics/design/lru-cache.py) | Hash map and doubly linked list |
+| Topic | Must | Extend | Representative problem | Technique |
+|---|---:|---:|---|---|
+| [arrays-hashing](topics/arrays-hashing/) | [8](topics/arrays-hashing/must/) | [26](topics/arrays-hashing/extend/) | [Two Sum](topics/arrays-hashing/must/two-sum.py) | Complement lookup |
+| [two-pointers](topics/two-pointers/) | [10](topics/two-pointers/must/) | [12](topics/two-pointers/extend/) | [Container With Most Water](topics/two-pointers/must/container-most-water.py) | Eliminate the shorter side |
+| [sliding-window](topics/sliding-window/) | [6](topics/sliding-window/must/) | [11](topics/sliding-window/extend/) | [Longest Substring Without Repeating Characters](topics/sliding-window/must/longest-substring-no-repeat.py) | Maintain a duplicate-free window |
+| [binary-search](topics/binary-search/) | [7](topics/binary-search/must/) | [18](topics/binary-search/extend/) | [Capacity to Ship Packages Within D Days](topics/binary-search/extend/capacity-to-ship-packages-within-d-days.py) | Binary search on the answer |
+| [stack](topics/stack/) | [9](topics/stack/must/) | [18](topics/stack/extend/) | [Valid Parentheses](topics/stack/must/valid-parentheses.py) | Match nested delimiters |
+| [monotonic-sweep](topics/monotonic-sweep/) | [1](topics/monotonic-sweep/must/) | [5](topics/monotonic-sweep/extend/) | [Shortest Subarray with Sum at Least K](topics/monotonic-sweep/must/shortest-subarray-sum-k.py) | Prefix sums and a monotonic deque |
+| [linked-list](topics/linked-list/) | [6](topics/linked-list/must/) | [16](topics/linked-list/extend/) | [Reverse Linked List](topics/linked-list/must/reverse-list.py) | Rewire pointers in place |
+| [trees](topics/trees/) | [11](topics/trees/must/) | [42](topics/trees/extend/) | [Binary Tree Level Order Traversal](topics/trees/must/level-order.py) | Breadth-first search by level |
+| [trie](topics/trie/) | [3](topics/trie/must/) | [1](topics/trie/extend/) | [Word Search II](topics/trie/must/word-search-ii.py) | Prefix pruning during DFS |
+| [heap](topics/heap/) | [10](topics/heap/must/) | [14](topics/heap/extend/) | [Kth Largest Element in an Array](topics/heap/must/kth-largest.py) | Bounded min-heap |
+| [intervals-greedy](topics/intervals-greedy/) | [10](topics/intervals-greedy/must/) | [17](topics/intervals-greedy/extend/) | [Merge Intervals](topics/intervals-greedy/must/merge-intervals.py) | Sort and merge overlapping ranges |
+| [graphs](topics/graphs/) | [10](topics/graphs/must/) | [37](topics/graphs/extend/) | [Number of Islands](topics/graphs/must/number-of-islands.py) | Flood fill |
+| [advanced-graphs](topics/advanced-graphs/) | [7](topics/advanced-graphs/must/) | [14](topics/advanced-graphs/extend/) | [Network Delay Time](topics/advanced-graphs/must/network-delay.py) | Dijkstra’s algorithm |
+| [backtracking](topics/backtracking/) | [9](topics/backtracking/must/) | [12](topics/backtracking/extend/) | [Combination Sum](topics/backtracking/must/combination-sum.py) | Explore choices with a remaining target |
+| [dp](topics/dp/) | [17](topics/dp/must/) | [45](topics/dp/extend/) | [Coin Change](topics/dp/must/coin-change.py) | Minimum cost per amount |
+| [bit-math-matrix](topics/bit-math-matrix/) | [12](topics/bit-math-matrix/must/) | [25](topics/bit-math-matrix/extend/) | [Counting Bits](topics/bit-math-matrix/must/counting-bits.py) | Reuse smaller bit counts |
+| [parser](topics/parser/) | [1](topics/parser/must/) | [7](topics/parser/extend/) | [Number of Atoms](topics/parser/must/number-of-atoms.py) | Stack of frequency maps |
+| [string-matching](topics/string-matching/) | [1](topics/string-matching/must/) | [4](topics/string-matching/extend/) | [Longest Duplicate Substring](topics/string-matching/must/longest-duplicate-substring.py) | Binary search and rolling hash |
+| [design](topics/design/) | [12](topics/design/must/) | [26](topics/design/extend/) | [LRU Cache](topics/design/must/lru-cache.py) | Hash map and doubly linked list |
 
 ## Adding a problem
 
-Use `topics/<topic>/<problem-slug>.py`. Keep the LeetCode ID in the title comment and use an unnumbered filename. Start each file with three comment blocks.
+Choose `topics/<topic>/must/` for a core pattern or `topics/<topic>/extend/` for a variant. Keep the LeetCode ID in the title comment and use an unnumbered filename. Start each file with three comment blocks.
 
 - `# problem:` — title, inputs, output and rules
 - `# clarify:` — assumptions and edge cases
@@ -78,11 +82,11 @@ def main():
 main()
 ```
 
-For stateful problems, call the methods in `main()` and compare results with `test(label, got, want)`. For linked-list outputs, build the input in `main()` and use [`print_list(head, want)`](topics/linked-list/reverse-list.py) as the only helper.
+For stateful problems, call the methods in `main()` and compare results with `test(label, got, want)`. For linked-list outputs, build the input in `main()` and use [`print_list(head, want)`](topics/linked-list/must/reverse-list.py) as the only helper.
 
 Cover the normal path, meaningful boundaries and special cases without a fixed test count. Keep follow-ups after the `main()` call.
 
-When a variant deserves its own file, link it from the original problem with a `# standalone:` comment.
+When a variant deserves its own file, link it from the original problem with a comment such as `# standalone: two-pointers/extend/two-sum-ii.py`.
 
 ## License
 
